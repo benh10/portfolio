@@ -16,13 +16,20 @@ type DeckProps = {
   indexSlideId: string;
 };
 
+// Transition shape: at one slide away a card is shrunk by SHRINK, turned
+// TILT degrees and moved SPACING % of the screen, which puts it just off
+// screen at rest.
+const SHRINK = 0.3;
+const TILT = 28;
+const SPACING = 108;
+
 // A swipe must travel this far (px), or be a quick flick, to change slide.
 const SWIPE_DISTANCE = 60;
 const FLICK_VELOCITY = 0.4; // px per ms
 
 /**
- * Full-screen slide deck. One slide shows at a time; the track slides
- * sideways between them.
+ * Full-screen slide deck. One slide shows at a time; changing slide plays
+ * an Apple TV app-switcher style card transition.
  *
  * Desktop: arrows appear on hover at the slide's left and right edges, and
  * ← → (also ↑ ↓, Page Up/Down, Home/End) change slide.
@@ -34,6 +41,7 @@ const FLICK_VELOCITY = 0.4; // px per ms
 export function Deck({ slides, indexSlideId }: DeckProps) {
   const total = slides.length;
   const [current, setCurrent] = useState(0);
+  // Finger drag, as a fraction of the screen width.
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
 
@@ -105,7 +113,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
     if (s.axis !== "x") return;
     // Rubber-band past the first and last slide.
     const atEdge = (dx > 0 && current === 0) || (dx < 0 && current === total - 1);
-    setDragX(atEdge ? dx / 4 : dx);
+    setDragX((atEdge ? dx / 4 : dx) / window.innerWidth);
   };
 
   const endTouch = (e: React.PointerEvent, cancelled = false) => {
@@ -131,7 +139,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
 
   return (
     <main
-      className="group/deck relative h-svh touch-pan-y overflow-hidden select-none"
+      className="group/deck relative h-svh touch-pan-y overflow-hidden bg-ink select-none"
       aria-roledescription="carousel"
       aria-label="Portfolio"
       onPointerDown={onPointerDown}
@@ -165,37 +173,49 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         </button>
       </header>
 
-      {/* Track */}
-      <div
-        className={`flex h-full will-change-transform ${
-          dragging
-            ? ""
-            : "transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
-        }`}
-        style={{
-          transform: `translate3d(calc(${-current * 100}% + ${dragX}px), 0, 0)`,
-        }}
-      >
-        {slides.map((slide, i) => (
-          <section
-            key={slide.id}
-            id={slide.id}
-            className={`flex h-full w-full shrink-0 flex-col px-slide-x pb-slide-y ${
-              i === 0 ? "pt-slide-y" : "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
-            }`}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${total}: ${slide.label}`}
-            inert={i !== current}
-          >
-            <div className="flex min-h-0 flex-1 flex-col">{slide.content}</div>
-            <SlideFooter
-              label={slide.label}
-              slide={i + 1}
-              total={total}
-              hint={i === 0 ? <NavHint /> : undefined}
-            />
-          </section>
-        ))}
+      {/* Stage: every slide is a card placed by its distance from the
+          current one (p). The active card fills the screen; as it leaves,
+          it shrinks, rounds its corners and swings away in 3D while the
+          next card swings in and grows, like the Apple TV app switcher. */}
+      <div className="absolute inset-0 bg-ink perspective-[1800px]">
+        {slides.map((slide, i) => {
+          const p = i - current + dragX;
+          const d = Math.min(Math.abs(p), 1.5);
+          const hidden = Math.abs(p) >= 1.5;
+          return (
+            <section
+              key={slide.id}
+              id={slide.id}
+              className={`absolute inset-0 flex origin-center flex-col overflow-hidden bg-page px-slide-x pb-slide-y backface-hidden ${
+                i === 0 ? "pt-slide-y" : "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
+              } ${
+                dragging
+                  ? ""
+                  : "transition-[transform,border-radius,opacity] duration-[480ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+              }`}
+              style={{
+                transform: `translate3d(${p * SPACING}%, 0, 0) rotateY(${
+                  -Math.max(-1, Math.min(1, p)) * TILT
+                }deg) scale(${1 - Math.min(d, 1) * SHRINK})`,
+                borderRadius: `${Math.min(d, 1) * 3}vw`,
+                zIndex: 100 - Math.round(d * 10),
+                visibility: hidden ? "hidden" : undefined,
+              }}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${total}: ${slide.label}`}
+              aria-hidden={i !== current}
+              inert={i !== current}
+            >
+              <div className="flex min-h-0 flex-1 flex-col">{slide.content}</div>
+              <SlideFooter
+                label={slide.label}
+                slide={i + 1}
+                total={total}
+                hint={i === 0 ? <NavHint /> : undefined}
+              />
+            </section>
+          );
+        })}
       </div>
 
       {/* Hover arrows (mouse and trackpad only) */}
