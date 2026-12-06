@@ -34,8 +34,8 @@ const FLICK_VELOCITY = 0.4; // px per ms
  * ← → (also ↑ ↓, Page Up/Down, Home/End) change slide.
  * Touch: swipe left or right; the slide follows the finger.
  *
- * After the intro slide, a small wordmark (back to the start) sits top left
- * and an index icon (jumps to the index slide) sits top right.
+ * A small wordmark (back to the first slide) sits top left and an index
+ * icon (jumps to the index slide) sits top right.
  */
 export function Deck({ slides, indexSlideId }: DeckProps) {
   const total = slides.length;
@@ -134,7 +134,6 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
     0,
     slides.findIndex((s) => s.id === indexSlideId),
   );
-  const pastIntro = current > 0;
 
   return (
     <main
@@ -155,13 +154,8 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         }
       }}
     >
-      {/* Header: shows once you leave the intro. */}
-      <header
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y transition duration-500 ease-out motion-reduce:transition-none ${
-          pastIntro ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"
-        }`}
-        inert={!pastIntro}
-      >
+      {/* Header: small wordmark (back to the first slide) and index icon. */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y">
         <button
           type="button"
           onClick={() => go(0)}
@@ -240,7 +234,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         />
       </div>
 
-      {/* Navigation hint, top center on the intro. Pulses a few times
+      {/* Navigation hint, top center on the first slide. Pulses a few times
           shortly after first load, then fades away once you move on. */}
       <div
         className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-slide-y font-mono text-tag whitespace-nowrap text-ink-label uppercase transition-opacity duration-300 ${
@@ -248,7 +242,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         }`}
         aria-hidden={current !== 0}
       >
-        <p className="animate-hint-pulse">
+        <p className="animate-hint-pulse flex h-wordmark items-center">
           <NavHint />
         </p>
       </div>
