@@ -228,20 +228,20 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
           label={slides[current]?.label ?? ""}
           slide={current + 1}
           total={total}
-          hint={
-            <span
-              className={`inline-block transition-opacity duration-300 ${
-                current === 0 ? "opacity-100" : "opacity-0"
-              }`}
-              aria-hidden={current !== 0}
-            >
-              {/* Pulses a few times shortly after first load. */}
-              <span className="animate-hint-pulse inline-block">
-                <NavHint />
-              </span>
-            </span>
-          }
         />
+      </div>
+
+      {/* Navigation hint, top center on the intro. Pulses a few times
+          shortly after first load, then fades away once you move on. */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-slide-y font-mono text-tag whitespace-nowrap text-ink-label uppercase transition-opacity duration-300 ${
+          current === 0 ? "opacity-100" : "opacity-0"
+        }`}
+        aria-hidden={current !== 0}
+      >
+        <p className="animate-hint-pulse">
+          <NavHint />
+        </p>
       </div>
 
       {/* Hover arrows (mouse and trackpad only) */}
