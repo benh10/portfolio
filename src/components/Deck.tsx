@@ -19,6 +19,8 @@ type DeckProps = {
 // Transition: the incoming slide fades in while drifting SHIFT % in from
 // the side you're heading to; the outgoing one fades out the other way.
 const SHIFT = 4;
+const REVEAL_MASK =
+  "linear-gradient(to bottom, #000 33.33%, transparent 66.67%)";
 
 // A swipe must travel this far (px), or be a quick flick, to change slide.
 const SWIPE_DISTANCE = 60;
@@ -180,16 +182,26 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
             <section
               key={slide.id}
               id={slide.id}
-              className={`absolute inset-0 flex flex-col bg-page px-slide-x pb-slide-y ${
+              className={`absolute inset-0 flex flex-col px-slide-x pb-[calc(var(--spacing-slide-y)+var(--spacing-footer))] ${
                 i === 0 ? "pt-slide-y" : "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
               } ${
                 dragging
                   ? ""
-                  : "transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
+                  : "transition-[transform,opacity,mask-position] duration-[420ms] ease-out motion-reduce:transition-none"
               }`}
               style={{
                 transform: `translate3d(${Math.max(-1, Math.min(1, p)) * SHIFT}%, 0, 0)`,
                 opacity: 1 - d,
+                // Top-to-bottom reveal: a tall gradient mask (opaque top
+                // third, clear bottom third) slides down as d goes 1 → 0.
+                maskImage: REVEAL_MASK,
+                WebkitMaskImage: REVEAL_MASK,
+                maskSize: "100% 300%",
+                WebkitMaskSize: "100% 300%",
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                maskPosition: `0 ${d * 100}%`,
+                WebkitMaskPosition: `0 ${d * 100}%`,
                 zIndex: d < 0.5 ? 2 : 1,
                 visibility: d >= 1 ? "hidden" : undefined,
               }}
@@ -199,15 +211,28 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
               inert={i !== current}
             >
               <div className="flex min-h-0 flex-1 flex-col">{slide.content}</div>
-              <SlideFooter
-                label={slide.label}
-                slide={i + 1}
-                total={total}
-                hint={i === 0 ? <NavHint /> : undefined}
-              />
             </section>
           );
         })}
+      </div>
+
+      {/* Status bar: stays put; only its label, count and progress change. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
+        <SlideFooter
+          label={slides[current]?.label ?? ""}
+          slide={current + 1}
+          total={total}
+          hint={
+            <span
+              className={`inline-block transition-opacity duration-300 ${
+                current === 0 ? "opacity-100" : "opacity-0"
+              }`}
+              aria-hidden={current !== 0}
+            >
+              <NavHint />
+            </span>
+          }
+        />
       </div>
 
       {/* Hover arrows (mouse and trackpad only) */}

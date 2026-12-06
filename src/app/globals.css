@@ -58,6 +58,8 @@
   /* Room the header takes above slide content (wordmark + gap) */
   --spacing-header: calc(var(--text-wordmark) + clamp(24px, 2.5vw, 48px));
   --spacing-wordmark: var(--text-wordmark);
+  /* Height of the fixed status bar (2px rule + 8px gap + tag line) */
+  --spacing-footer: calc(var(--text-tag) + 10px);
 }
 
 /* Font families come from next/font in layout.tsx. */
