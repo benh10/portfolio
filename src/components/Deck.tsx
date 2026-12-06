@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { SlideFooter } from "@/components/SlideFooter";
+import { ProgressRail, SlideFooter } from "@/components/SlideFooter";
 
 export type Slide = {
   id: string;
@@ -292,7 +292,10 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         })}
       </div>
 
-      {/* Status bar: stays put; only its label, count and progress change. */}
+      {/* Progress: a vertical rail in the right margin, filling top to bottom. */}
+      <ProgressRail slide={current + 1} total={total} />
+
+      {/* Status line: the current slide's label and the slide count. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
         <SlideFooter
           label={slides[current]?.label ?? ""}
