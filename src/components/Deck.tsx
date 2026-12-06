@@ -229,7 +229,10 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
               }`}
               aria-hidden={current !== 0}
             >
-              <NavHint />
+              {/* Pulses a few times shortly after first load. */}
+              <span className="animate-hint-pulse inline-block">
+                <NavHint />
+              </span>
             </span>
           }
         />
