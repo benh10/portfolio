@@ -26,12 +26,21 @@ const REVEAL_MASK =
 const SWIPE_DISTANCE = 60;
 const FLICK_VELOCITY = 0.4; // px per ms
 
+// Wheel / trackpad: one gesture moves one slide. Scroll this far (px) to
+// trigger; then ignore the wheel until it has been quiet for WHEEL_QUIET ms
+// (so trackpad inertia can't skip slides), and at least WHEEL_MIN_GAP ms.
+const WHEEL_THRESHOLD = 40;
+const WHEEL_QUIET = 180;
+const WHEEL_MIN_GAP = 450;
+
 /**
  * Full-screen slide deck. One slide shows at a time; changing slide is a
  * quick crossfade that drifts in from the direction of travel.
  *
  * Desktop: arrows appear on hover at the slide's left and right edges, and
  * ← → (also ↑ ↓, Page Up/Down, Home/End) change slide.
+ * Mouse wheel or trackpad scroll (either axis) also moves one slide per
+ * gesture.
  * Touch: swipe left or right; the slide follows the finger.
  *
  * A small wordmark (back to the first slide) sits top left and an index
@@ -88,6 +97,42 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [total]);
+
+  // Mouse wheel / trackpad
+  useEffect(() => {
+    let acc = 0;
+    let locked = false;
+    let lockedAt = 0;
+    let last = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch zoom
+      e.preventDefault();
+      const now = e.timeStamp;
+      const quiet = now - last;
+      last = now;
+      if (locked) {
+        if (quiet < WHEEL_QUIET || now - lockedAt < WHEEL_MIN_GAP) return;
+        locked = false;
+      }
+      if (quiet > WHEEL_QUIET) acc = 0;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+      const delta =
+        (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
+      acc += delta;
+      if (Math.abs(acc) < WHEEL_THRESHOLD) return;
+      const dir = acc > 0 ? 1 : -1;
+      acc = 0;
+      locked = true;
+      lockedAt = now;
+      setCurrent((c) => {
+        const next = Math.max(0, Math.min(total - 1, c + dir));
+        if (next !== 0) setNavigated(true);
+        return next;
+      });
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
   }, [total]);
 
   // Touch swipe. touch-action: pan-y leaves vertical gestures (and pinch
