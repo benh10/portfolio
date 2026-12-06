@@ -189,7 +189,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
               key={slide.id}
               id={slide.id}
               className={`absolute inset-0 flex flex-col px-slide-x pb-[calc(var(--spacing-slide-y)+var(--spacing-footer))] ${
-                i === 0 ? "pt-slide-y" : "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
+                "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
               } ${
                 dragging
                   ? ""
