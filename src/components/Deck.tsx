@@ -164,9 +164,15 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         <button
           type="button"
           onClick={() => go(indexSlide)}
-          className="pointer-events-auto -m-2 flex cursor-pointer p-2 transition-opacity hover:opacity-60"
+          // Hidden while the Index slide itself is showing.
+          className={`-m-2 flex cursor-pointer p-2 transition-opacity duration-300 ${
+            current === indexSlide
+              ? "pointer-events-none opacity-0"
+              : "pointer-events-auto hover:opacity-60"
+          }`}
           aria-label="Index of work"
-          aria-current={current === indexSlide ? "page" : undefined}
+          tabIndex={current === indexSlide ? -1 : undefined}
+          aria-hidden={current === indexSlide}
         >
           <IndexIcon />
         </button>
