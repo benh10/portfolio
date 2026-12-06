@@ -1,19 +1,15 @@
-import { SlideFooter } from "@/components/SlideFooter";
+import { Deck, type Slide } from "@/components/Deck";
+import { AboutSlide } from "@/components/slides/AboutSlide";
+import { IndexSlide } from "@/components/slides/IndexSlide";
+import { IntroSlide } from "@/components/slides/IntroSlide";
 
-// Slides in the Figma V5 layout. Update as sections are built.
-const SLIDE_TOTAL = 24;
+// Slides in the Figma V5 order. Add project slides here as they're built.
+const slides: Slide[] = [
+  { id: "intro", label: "Design Engineer", content: <IntroSlide /> },
+  { id: "about", label: "About", content: <AboutSlide /> },
+  { id: "index", label: "Index", content: <IndexSlide /> },
+];
 
 export default function Home() {
-  return (
-    <main>
-      <section className="flex min-h-svh flex-col px-slide-x py-slide-y">
-        <h1 className="my-auto -ml-[0.036em] font-headline text-display-2xl font-extrabold uppercase">
-          Ben
-          <br />
-          Holland
-        </h1>
-        <SlideFooter label="Design Engineer" slide={1} total={SLIDE_TOTAL} />
-      </section>
-    </main>
-  );
+  return <Deck slides={slides} indexSlideId="index" />;
 }
