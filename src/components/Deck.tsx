@@ -16,20 +16,17 @@ type DeckProps = {
   indexSlideId: string;
 };
 
-// Transition shape: at one slide away a card is shrunk by SHRINK, turned
-// TILT degrees and moved SPACING % of the screen, which puts it just off
-// screen at rest.
-const SHRINK = 0.3;
-const TILT = 28;
-const SPACING = 108;
+// Transition: the incoming slide fades in while drifting SHIFT % in from
+// the side you're heading to; the outgoing one fades out the other way.
+const SHIFT = 4;
 
 // A swipe must travel this far (px), or be a quick flick, to change slide.
 const SWIPE_DISTANCE = 60;
 const FLICK_VELOCITY = 0.4; // px per ms
 
 /**
- * Full-screen slide deck. One slide shows at a time; changing slide plays
- * an Apple TV app-switcher style card transition.
+ * Full-screen slide deck. One slide shows at a time; changing slide is a
+ * quick crossfade that drifts in from the direction of travel.
  *
  * Desktop: arrows appear on hover at the slide's left and right edges, and
  * ← → (also ↑ ↓, Page Up/Down, Home/End) change slide.
@@ -139,7 +136,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
 
   return (
     <main
-      className="group/deck relative h-svh touch-pan-y overflow-hidden bg-ink select-none"
+      className="group/deck relative h-svh touch-pan-y overflow-hidden bg-page select-none"
       aria-roledescription="carousel"
       aria-label="Portfolio"
       onPointerDown={onPointerDown}
@@ -173,33 +170,28 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         </button>
       </header>
 
-      {/* Stage: every slide is a card placed by its distance from the
-          current one (p). The active card fills the screen; as it leaves,
-          it shrinks, rounds its corners and swings away in 3D while the
-          next card swings in and grows, like the Apple TV app switcher. */}
-      <div className="absolute inset-0 bg-ink perspective-[1800px]">
+      {/* Stage: slides are stacked; each one's opacity and offset come from
+          its distance from the current slide (p). */}
+      <div className="absolute inset-0">
         {slides.map((slide, i) => {
           const p = i - current + dragX;
-          const d = Math.min(Math.abs(p), 1.5);
-          const hidden = Math.abs(p) >= 1.5;
+          const d = Math.min(Math.abs(p), 1);
           return (
             <section
               key={slide.id}
               id={slide.id}
-              className={`absolute inset-0 flex origin-center flex-col overflow-hidden bg-page px-slide-x pb-slide-y backface-hidden ${
+              className={`absolute inset-0 flex flex-col bg-page px-slide-x pb-slide-y ${
                 i === 0 ? "pt-slide-y" : "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
               } ${
                 dragging
                   ? ""
-                  : "transition-[transform,border-radius,opacity] duration-[480ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                  : "transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
               }`}
               style={{
-                transform: `translate3d(${p * SPACING}%, 0, 0) rotateY(${
-                  -Math.max(-1, Math.min(1, p)) * TILT
-                }deg) scale(${1 - Math.min(d, 1) * SHRINK})`,
-                borderRadius: `${Math.min(d, 1) * 3}vw`,
-                zIndex: 100 - Math.round(d * 10),
-                visibility: hidden ? "hidden" : undefined,
+                transform: `translate3d(${Math.max(-1, Math.min(1, p)) * SHIFT}%, 0, 0)`,
+                opacity: 1 - d,
+                zIndex: d < 0.5 ? 2 : 1,
+                visibility: d >= 1 ? "hidden" : undefined,
               }}
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${total}: ${slide.label}`}
