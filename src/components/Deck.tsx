@@ -166,7 +166,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
       }}
     >
       {/* Header: small wordmark (back to the first slide) and index icon. */}
-      <header className="animate-nav-in pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y">
         <button
           type="button"
           onClick={() => go(0)}
@@ -237,7 +237,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
       </div>
 
       {/* Status bar: stays put; only its label, count and progress change. */}
-      <div className="animate-nav-in pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
         <SlideFooter
           label={slides[current]?.label ?? ""}
           slide={current + 1}
