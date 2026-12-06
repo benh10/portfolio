@@ -1,5 +1,6 @@
 import { Deck, type Slide } from "@/components/Deck";
 import { AboutSlide } from "@/components/slides/AboutSlide";
+import { ContactSlide } from "@/components/slides/ContactSlide";
 import { IndexSlide } from "@/components/slides/IndexSlide";
 import { IntroSlide } from "@/components/slides/IntroSlide";
 
@@ -8,6 +9,7 @@ const slides: Slide[] = [
   { id: "intro", label: "Design Engineer", content: <IntroSlide /> },
   { id: "about", label: "About", content: <AboutSlide /> },
   { id: "index", label: "Index", content: <IndexSlide /> },
+  { id: "contact", label: "Contact", content: <ContactSlide /> },
 ];
 
 export default function Home() {
