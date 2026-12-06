@@ -234,15 +234,16 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         />
       </div>
 
-      {/* Navigation hint, top center on the first slide. Pulses a few times
-          shortly after first load, then fades away once you move on. */}
+      {/* Navigation hint, middle of the right edge on the first slide, where
+          the only way is forward. Pulses a few times shortly after first
+          load, then fades away once you move on. */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-slide-y font-mono text-tag whitespace-nowrap text-ink-label uppercase transition-opacity duration-300 ${
+        className={`pointer-events-none absolute top-1/2 right-slide-x z-10 -translate-y-1/2 font-mono text-tag whitespace-nowrap text-ink-label uppercase transition-opacity duration-300 ${
           current === 0 ? "opacity-100" : "opacity-0"
         }`}
         aria-hidden={current !== 0}
       >
-        <p className="animate-hint-pulse flex h-wordmark items-center">
+        <p className="animate-hint-pulse flex items-center">
           <NavHint />
         </p>
       </div>
@@ -294,17 +295,15 @@ function ArrowButton({
   );
 }
 
-/** Footer hint on the intro: keys on desktop, swipe on touch. */
+/** Forward-only hint: the → key on desktop, swipe on touch. */
 function NavHint() {
   return (
     <>
       <span className="hidden items-center gap-2 pointer-fine:inline-flex">
-        <Kbd>←</Kbd>
+        <span>Next</span>
         <Kbd>→</Kbd>
-        <span>to navigate</span>
       </span>
       <span className="inline-flex items-center gap-2 pointer-fine:hidden">
-        <span aria-hidden="true">←</span>
         <span>Swipe</span>
         <span aria-hidden="true">→</span>
       </span>
