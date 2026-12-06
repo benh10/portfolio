@@ -74,3 +74,26 @@
     @apply bg-page font-sans font-medium text-ink antialiased;
   }
 }
+
+/* Navigation hint: a few soft pulses shortly after first load. */
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+}
+
+.animate-hint-pulse {
+  animation: hint-pulse 1.2s ease-in-out 1.2s 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hint-pulse {
+    animation: none;
+  }
+}
