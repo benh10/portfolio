@@ -75,7 +75,19 @@
   }
 }
 
-/* Navigation hint: a few soft pulses shortly after first load. */
+/*
+ * First load is staged: the slide content shows at once, then the top and
+ * bottom bars fade in, then the navigation hint fades in and pulses.
+ */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes hint-pulse {
   0%,
   100% {
@@ -88,12 +100,19 @@
   }
 }
 
-.animate-hint-pulse {
-  animation: hint-pulse 1.2s ease-in-out 1.2s 3;
+.animate-nav-in {
+  animation: fade-in 0.6s ease-out 0.8s both;
+}
+
+.animate-hint-in {
+  animation:
+    fade-in 0.5s ease-out 1.8s both,
+    hint-pulse 1.2s ease-in-out 2.4s 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-hint-pulse {
+  .animate-nav-in,
+  .animate-hint-in {
     animation: none;
   }
 }
