@@ -1,0 +1,291 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { SlideFooter } from "@/components/SlideFooter";
+
+export type Slide = {
+  id: string;
+  /** Footer label, e.g. "About". */
+  label: string;
+  content: ReactNode;
+};
+
+type DeckProps = {
+  slides: Slide[];
+  /** Slide the header's index icon jumps to. */
+  indexSlideId: string;
+};
+
+// A swipe must travel this far (px), or be a quick flick, to change slide.
+const SWIPE_DISTANCE = 60;
+const FLICK_VELOCITY = 0.4; // px per ms
+
+/**
+ * Full-screen slide deck. One slide shows at a time; the track slides
+ * sideways between them.
+ *
+ * Desktop: arrows appear on hover at the slide's left and right edges, and
+ * ← → (also ↑ ↓, Page Up/Down, Home/End) change slide.
+ * Touch: swipe left or right; the slide follows the finger.
+ *
+ * After the intro slide, a small wordmark (back to the start) sits top left
+ * and an index icon (jumps to the index slide) sits top right.
+ */
+export function Deck({ slides, indexSlideId }: DeckProps) {
+  const total = slides.length;
+  const [current, setCurrent] = useState(0);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const go = useCallback(
+    (i: number) => setCurrent(Math.max(0, Math.min(total - 1, i))),
+    [total],
+  );
+
+  // Keyboard
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, [contenteditable]")) return;
+
+      const step: Record<string, number> = {
+        ArrowRight: 1,
+        ArrowDown: 1,
+        PageDown: 1,
+        ArrowLeft: -1,
+        ArrowUp: -1,
+        PageUp: -1,
+      };
+      if (e.key in step) {
+        e.preventDefault();
+        setCurrent((c) => Math.max(0, Math.min(total - 1, c + step[e.key])));
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setCurrent(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setCurrent(total - 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [total]);
+
+  // Touch swipe. touch-action: pan-y leaves vertical gestures (and pinch
+  // zoom) to the browser; horizontal ones come to us.
+  const touch = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    t: number;
+    axis: "x" | "y" | null;
+  } | null>(null);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== "touch" || touch.current) return;
+    touch.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      t: e.timeStamp,
+      axis: null,
+    };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const s = touch.current;
+    if (!s || s.id !== e.pointerId) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!s.axis && Math.hypot(dx, dy) > 8) {
+      s.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (s.axis === "x") setDragging(true);
+    }
+    if (s.axis !== "x") return;
+    // Rubber-band past the first and last slide.
+    const atEdge = (dx > 0 && current === 0) || (dx < 0 && current === total - 1);
+    setDragX(atEdge ? dx / 4 : dx);
+  };
+
+  const endTouch = (e: React.PointerEvent, cancelled = false) => {
+    const s = touch.current;
+    if (!s || s.id !== e.pointerId) return;
+    touch.current = null;
+    if (s.axis === "x" && !cancelled) {
+      const dx = e.clientX - s.x;
+      const v = Math.abs(dx) / Math.max(1, e.timeStamp - s.t);
+      if (Math.abs(dx) > SWIPE_DISTANCE || v > FLICK_VELOCITY) {
+        go(current + (dx < 0 ? 1 : -1));
+      }
+    }
+    setDragging(false);
+    setDragX(0);
+  };
+
+  const indexSlide = Math.max(
+    0,
+    slides.findIndex((s) => s.id === indexSlideId),
+  );
+  const pastIntro = current > 0;
+
+  return (
+    <main
+      className="group/deck relative h-svh touch-pan-y overflow-hidden select-none"
+      aria-roledescription="carousel"
+      aria-label="Portfolio"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={(e) => endTouch(e)}
+      onPointerCancel={(e) => endTouch(e, true)}
+    >
+      {/* Header: shows once you leave the intro. */}
+      <header
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y transition duration-500 ease-out motion-reduce:transition-none ${
+          pastIntro ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"
+        }`}
+        inert={!pastIntro}
+      >
+        <button
+          type="button"
+          onClick={() => go(0)}
+          className="pointer-events-auto -ml-[0.036em] cursor-pointer font-headline text-wordmark font-extrabold uppercase"
+          aria-label="Ben Holland, back to start"
+        >
+          Ben Holland
+        </button>
+        <button
+          type="button"
+          onClick={() => go(indexSlide)}
+          className="pointer-events-auto -m-2 flex cursor-pointer p-2 transition-opacity hover:opacity-60"
+          aria-label="Index of work"
+          aria-current={current === indexSlide ? "page" : undefined}
+        >
+          <IndexIcon />
+        </button>
+      </header>
+
+      {/* Track */}
+      <div
+        className={`flex h-full will-change-transform ${
+          dragging
+            ? ""
+            : "transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
+        }`}
+        style={{
+          transform: `translate3d(calc(${-current * 100}% + ${dragX}px), 0, 0)`,
+        }}
+      >
+        {slides.map((slide, i) => (
+          <section
+            key={slide.id}
+            id={slide.id}
+            className={`flex h-full w-full shrink-0 flex-col px-slide-x pb-slide-y ${
+              i === 0 ? "pt-slide-y" : "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
+            }`}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${total}: ${slide.label}`}
+            inert={i !== current}
+          >
+            <div className="flex min-h-0 flex-1 flex-col">{slide.content}</div>
+            <SlideFooter
+              label={slide.label}
+              slide={i + 1}
+              total={total}
+              hint={i === 0 ? <NavHint /> : undefined}
+            />
+          </section>
+        ))}
+      </div>
+
+      {/* Hover arrows (mouse and trackpad only) */}
+      <ArrowButton dir="prev" disabled={current === 0} onClick={() => go(current - 1)} />
+      <ArrowButton dir="next" disabled={current === total - 1} onClick={() => go(current + 1)} />
+
+      <p className="sr-only" aria-live="polite">
+        {`Slide ${current + 1} of ${total}: ${slides[current]?.label}`}
+      </p>
+    </main>
+  );
+}
+
+function ArrowButton({
+  dir,
+  disabled,
+  onClick,
+}: {
+  dir: "prev" | "next";
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={dir === "prev" ? "Previous slide (←)" : "Next slide (→)"}
+      title={dir === "prev" ? "Previous (←)" : "Next (→)"}
+      className={`absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-page/80 text-ink opacity-0 backdrop-blur-sm transition-opacity duration-300 pointer-fine:flex hover:bg-page focus-visible:opacity-100 disabled:pointer-events-none group-hover/deck:opacity-100 disabled:group-hover/deck:opacity-0 ${
+        dir === "prev" ? "left-[calc(var(--spacing-slide-x)/2-1.75rem)]" : "right-[calc(var(--spacing-slide-x)/2-1.75rem)]"
+      }`}
+    >
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+        className={dir === "prev" ? "rotate-180" : undefined}
+      >
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  );
+}
+
+/** Footer hint on the intro: keys on desktop, swipe on touch. */
+function NavHint() {
+  return (
+    <>
+      <span className="hidden items-center gap-2 pointer-fine:inline-flex">
+        <Kbd>←</Kbd>
+        <Kbd>→</Kbd>
+        <span>to navigate</span>
+      </span>
+      <span className="inline-flex items-center gap-2 pointer-fine:hidden">
+        <span aria-hidden="true">←</span>
+        <span>Swipe</span>
+        <span aria-hidden="true">→</span>
+      </span>
+    </>
+  );
+}
+
+function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="inline-flex h-[1.75em] min-w-[1.75em] items-center justify-center rounded-[3px] border border-hairline font-mono tracking-normal">
+      {children}
+    </kbd>
+  );
+}
+
+/** Index icon: a numbered list, like the index slide. */
+function IndexIcon() {
+  return (
+    <svg
+      className="size-wordmark"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <rect x="2" y="4" width="4" height="2.5" />
+      <rect x="9" y="4" width="13" height="2.5" />
+      <rect x="2" y="10.75" width="4" height="2.5" />
+      <rect x="9" y="10.75" width="13" height="2.5" />
+      <rect x="2" y="17.5" width="4" height="2.5" />
+      <rect x="9" y="17.5" width="13" height="2.5" />
+    </svg>
+  );
+}
