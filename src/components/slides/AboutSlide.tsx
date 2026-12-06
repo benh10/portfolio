@@ -5,7 +5,7 @@ export function AboutSlide() {
       <h1 className="font-headline text-headline leading-none font-extrabold">
         I’m Ben, <span className="text-ink-secondary">a design engineer in San Francisco.</span>
       </h1>
-      <div className="grid gap-gutter text-subhead md:grid-cols-2">
+      <div className="animate-subhead-in grid gap-gutter text-subhead md:grid-cols-2">
         <p className="text-ink-secondary">
           I design and build digital products, from the brand to the code.
         </p>
