@@ -145,6 +145,15 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
       onPointerMove={onPointerMove}
       onPointerUp={(e) => endTouch(e)}
       onPointerCancel={(e) => endTouch(e, true)}
+      onClick={(e) => {
+        // In-deck links: href="#slide-id" jumps to that slide.
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+        const i = a ? slides.findIndex((s) => `#${s.id}` === a.getAttribute("href")) : -1;
+        if (i >= 0) {
+          e.preventDefault();
+          go(i);
+        }
+      }}
     >
       {/* Header: shows once you leave the intro. */}
       <header
