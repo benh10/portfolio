@@ -41,7 +41,7 @@ const WHEEL_MIN_GAP = 450;
  * ← → (also ↑ ↓, Page Up/Down, Home/End) change slide.
  * Mouse wheel or trackpad scroll (either axis) also moves one slide per
  * gesture.
- * Touch: swipe left or right; the slide follows the finger.
+ * Touch: swipe left/right (the slide follows the finger) or up/down.
  *
  * A small wordmark (back to the first slide) sits top left and an index
  * icon (jumps to the index slide) sits top right.
@@ -135,8 +135,10 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
     return () => window.removeEventListener("wheel", onWheel);
   }, [total]);
 
-  // Touch swipe. touch-action: pan-y leaves vertical gestures (and pinch
-  // zoom) to the browser; horizontal ones come to us.
+  // Touch swipe, horizontal or vertical. touch-action: pinch-zoom leaves
+  // only pinch zoom to the browser; every swipe comes to us. Horizontal
+  // swipes drag the slide with the finger; vertical ones change slide on
+  // release, like a scroll.
   const touch = useRef<{
     id: number;
     x: number;
@@ -175,11 +177,12 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
     const s = touch.current;
     if (!s || s.id !== e.pointerId) return;
     touch.current = null;
-    if (s.axis === "x" && !cancelled) {
-      const dx = e.clientX - s.x;
-      const v = Math.abs(dx) / Math.max(1, e.timeStamp - s.t);
-      if (Math.abs(dx) > SWIPE_DISTANCE || v > FLICK_VELOCITY) {
-        go(current + (dx < 0 ? 1 : -1));
+    if (s.axis && !cancelled) {
+      // Left or up goes forward; right or down goes back.
+      const d = s.axis === "x" ? e.clientX - s.x : e.clientY - s.y;
+      const v = Math.abs(d) / Math.max(1, e.timeStamp - s.t);
+      if (Math.abs(d) > SWIPE_DISTANCE || v > FLICK_VELOCITY) {
+        go(current + (d < 0 ? 1 : -1));
       }
     }
     setDragging(false);
@@ -193,7 +196,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
 
   return (
     <main
-      className="group/deck relative h-svh touch-pan-y overflow-hidden bg-page select-none"
+      className="group/deck relative h-svh touch-pinch-zoom overflow-hidden bg-page select-none"
       aria-roledescription="carousel"
       aria-label="Portfolio"
       onPointerDown={onPointerDown}
