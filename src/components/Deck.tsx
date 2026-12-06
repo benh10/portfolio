@@ -40,12 +40,18 @@ const FLICK_VELOCITY = 0.4; // px per ms
 export function Deck({ slides, indexSlideId }: DeckProps) {
   const total = slides.length;
   const [current, setCurrent] = useState(0);
+  // Set once the visitor first leaves the first slide; the hint never returns.
+  const [navigated, setNavigated] = useState(false);
   // Finger drag, as a fraction of the screen width.
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
 
   const go = useCallback(
-    (i: number) => setCurrent(Math.max(0, Math.min(total - 1, i))),
+    (i: number) => {
+      const next = Math.max(0, Math.min(total - 1, i));
+      if (next !== 0) setNavigated(true);
+      setCurrent(next);
+    },
     [total],
   );
 
@@ -66,12 +72,17 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
       };
       if (e.key in step) {
         e.preventDefault();
-        setCurrent((c) => Math.max(0, Math.min(total - 1, c + step[e.key])));
+        setCurrent((c) => {
+          const next = Math.max(0, Math.min(total - 1, c + step[e.key]));
+          if (next !== 0) setNavigated(true);
+          return next;
+        });
       } else if (e.key === "Home") {
         e.preventDefault();
         setCurrent(0);
       } else if (e.key === "End") {
         e.preventDefault();
+        if (total > 1) setNavigated(true);
         setCurrent(total - 1);
       }
     };
@@ -155,7 +166,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
       }}
     >
       {/* Header: small wordmark (back to the first slide) and index icon. */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y">
+      <header className="animate-nav-in pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y">
         <button
           type="button"
           onClick={() => go(0)}
@@ -226,7 +237,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
       </div>
 
       {/* Status bar: stays put; only its label, count and progress change. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
+      <div className="animate-nav-in pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
         <SlideFooter
           label={slides[current]?.label ?? ""}
           slide={current + 1}
@@ -234,19 +245,20 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         />
       </div>
 
-      {/* Navigation hint, middle of the right edge on the first slide, where
-          the only way is forward. Pulses a few times shortly after first
-          load, then fades away once you move on. */}
-      <div
-        className={`pointer-events-none absolute top-1/2 right-slide-x z-10 -translate-y-1/2 font-mono text-tag whitespace-nowrap text-ink-label uppercase transition-opacity duration-300 ${
-          current === 0 ? "opacity-100" : "opacity-0"
-        }`}
-        aria-hidden={current !== 0}
-      >
-        <p className="animate-hint-pulse flex items-center">
-          <NavHint />
-        </p>
-      </div>
+      {/* Navigation hint, middle of the right edge, forward only. Shown only
+          on first load, after the content and both bars: it fades in, pulses
+          a few times, and goes for good once the visitor moves on. */}
+      {!navigated && (
+        <div
+          className={`pointer-events-none absolute top-1/2 right-slide-x z-10 -translate-y-1/2 font-mono text-tag whitespace-nowrap text-ink-label uppercase transition-opacity duration-300 ${
+            current === 0 ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <p className="animate-hint-in flex items-center">
+            <NavHint />
+          </p>
+        </div>
+      )}
 
       {/* Hover arrows (mouse and trackpad only) */}
       <ArrowButton dir="prev" disabled={current === 0} onClick={() => go(current - 1)} />
