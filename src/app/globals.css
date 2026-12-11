@@ -18,6 +18,8 @@
   --color-ink-label: #12121299;
   --color-hairline: #12121226;
   --color-strong: #121212;
+  /* AI mark: electric indigo */
+  --color-ai: #4636f0;
 
   /* Type: Portfolio/* text styles */
   --text-display-2xl: min(21.875vw, 38.8889svh); /* 420px on a 1920 x 1080 slide */
@@ -26,6 +28,10 @@
 
   --text-headline: clamp(48px, 7.5vw, 144px);
   --text-headline--line-height: 0.95;
+
+  /* Project name on a brief slide */
+  --text-title: clamp(40px, 5vw, 96px);
+  --text-title--line-height: 0.95;
 
   --text-subhead: clamp(19px, 2.5vw, 48px);
   --text-subhead--line-height: 1.15;
@@ -41,6 +47,11 @@
 
   --text-mono-l: clamp(18px, 2.9167vw, 56px);
   --text-mono-l--line-height: 0.95;
+
+  /* Short captions, e.g. the Soccer Fours "Before" line */
+  --text-body: clamp(16px, 1.6667vw, 32px);
+  --text-body--line-height: 1.19;
+  --text-body--letter-spacing: -0.01em;
 
   --text-tag: clamp(11px, 0.8333vw, 16px);
   --text-tag--line-height: 1;

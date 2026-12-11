@@ -8,7 +8,16 @@ export type Slide = {
   /** Footer label, e.g. "About". */
   label: string;
   content: ReactNode;
+  /** Full-bleed slide: content runs edge to edge and the status line and
+   *  progress rail hide (Figma: footer hidden on true full bleed). */
+  bleed?: boolean;
+  /** Dark image under the header: header switches to light ink. */
+  dark?: boolean;
 };
+
+// Slides this far from the current one are mounted (so images load just
+// ahead of the visitor); slides once mounted stay mounted.
+const MOUNT_AHEAD = 2;
 
 type DeckProps = {
   slides: Slide[];
@@ -54,6 +63,14 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
   // Finger drag, as a fraction of the screen width.
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
+  // Slides whose content has been mounted so far. Updated during render
+  // when the current slide moves somewhere new.
+  const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set());
+  if (!mounted.has(current)) {
+    const next = new Set(mounted);
+    for (let i = current - MOUNT_AHEAD; i <= current + MOUNT_AHEAD; i++) next.add(i);
+    setMounted(next);
+  }
 
   const go = useCallback(
     (i: number) => {
@@ -63,6 +80,28 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
     },
     [total],
   );
+
+  // Deep links: #slide-id opens that slide (e.g. benholland.io/#keen), and
+  // the address bar follows the current slide so it can be shared.
+  useEffect(() => {
+    const fromHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const i = id ? slides.findIndex((s) => s.id === id) : -1;
+      if (i >= 0) go(i);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, [slides, go]);
+
+  useEffect(() => {
+    const id = slides[current]?.id;
+    const url =
+      current === 0 || !id
+        ? window.location.pathname + window.location.search
+        : `#${id}`;
+    window.history.replaceState(window.history.state, "", url);
+  }, [current, slides]);
 
   // Keyboard
   useEffect(() => {
@@ -189,6 +228,9 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
     setDragX(0);
   };
 
+  const bleed = !!slides[current]?.bleed;
+  const dark = !!slides[current]?.dark;
+
   const indexSlide = Math.max(
     0,
     slides.findIndex((s) => s.id === indexSlideId),
@@ -217,16 +259,18 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
           Hidden on the first slide; secondary gray so it sits behind the
           slide content in the hierarchy. */}
       <header
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y text-ink-secondary transition-opacity duration-300 ${
-          current === 0 ? "invisible opacity-0" : ""
-        }`}
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y transition-[opacity,color] duration-300 ${
+          dark ? "text-white/75" : "text-ink-secondary"
+        } ${current === 0 ? "invisible opacity-0" : ""}`}
         aria-hidden={current === 0}
         inert={current === 0}
       >
         <button
           type="button"
           onClick={() => go(0)}
-          className="pointer-events-auto -ml-[0.036em] cursor-pointer font-headline text-wordmark font-extrabold uppercase transition-colors hover:text-ink"
+          className={`pointer-events-auto -ml-[0.036em] cursor-pointer font-headline text-wordmark font-extrabold uppercase transition-colors ${
+            dark ? "hover:text-white" : "hover:text-ink"
+          }`}
           aria-label="Ben Holland, back to start"
         >
           Ben Holland
@@ -238,7 +282,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
           className={`-m-2 flex cursor-pointer p-2 transition-[opacity,color] duration-300 ${
             current === indexSlide
               ? "pointer-events-none opacity-0"
-              : "pointer-events-auto hover:text-ink"
+              : `pointer-events-auto ${dark ? "hover:text-white" : "hover:text-ink"}`
           }`}
           aria-label="Index of work"
           tabIndex={current === indexSlide ? -1 : undefined}
@@ -257,7 +301,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
           return (
             <section
               key={slide.id}
-              id={slide.id}
+              id={`slide-${slide.id}`}
               className={`absolute inset-0 flex flex-col px-slide-x pb-[calc(var(--spacing-slide-y)+var(--spacing-footer))] ${
                 "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
               } ${
@@ -286,17 +330,25 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
               aria-hidden={i !== current}
               inert={i !== current}
             >
-              <div className="flex min-h-0 flex-1 flex-col">{slide.content}</div>
+              {mounted.has(i) || Math.abs(i - current) <= MOUNT_AHEAD ? (
+                <div className="flex min-h-0 flex-1 flex-col">{slide.content}</div>
+              ) : null}
             </section>
           );
         })}
       </div>
 
       {/* Progress: a vertical rail in the right margin, filling top to bottom. */}
-      <ProgressRail slide={current + 1} total={total} />
+      <div className={`transition-opacity duration-300 ${bleed ? "opacity-0" : ""}`}>
+        <ProgressRail slide={current + 1} total={total} />
+      </div>
 
       {/* Status line: the current slide's label and the slide count. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y transition-opacity duration-300 ${
+          bleed ? "opacity-0" : ""
+        }`}
+      >
         <SlideFooter
           label={slides[current]?.label ?? ""}
           slide={current + 1}

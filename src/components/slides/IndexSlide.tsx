@@ -1,49 +1,51 @@
-type Entry = { title: string; marker: string; href?: string };
+import Image from "next/image";
+import { PROJECTS } from "@/content/projects";
+
+type Entry = { title: string; marker: string; href: string; preview?: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-const PROJECTS = ["Soccer Fours", "Keen", "SPIL Expo", "Positive Space"];
-
-// Projects link to their slides once those are built. "#slide-id" links
-// are handled by the Deck, which jumps to that slide.
+// "#slide-id" links are handled by the Deck, which jumps to that slide.
 const ENTRIES: Entry[] = [
-  ...PROJECTS.map((title, i) => ({ title, marker: pad(i + 1) })),
+  ...PROJECTS.map((p, i) => {
+    const brief = p.slides.find((s) => s.kind === "brief");
+    return {
+      title: p.title,
+      marker: pad(i + 1),
+      href: `#${p.slug}`,
+      preview: brief && "image" in brief ? brief.image.src : undefined,
+    };
+  }),
   { title: "Contact", marker: "→", href: "#contact" },
 ];
 
-/** Figma "Index - 1": the list of projects, plus Contact. */
+/** Figma "Index": the projects, each with a small brand preview, plus Contact. */
 export function IndexSlide() {
   return (
     <ol className="flex flex-1 flex-col pb-slide-y">
-      {ENTRIES.map(({ title, marker, href }) => {
-        const row = (
-          <>
+      {ENTRIES.map(({ title, marker, href, preview }) => (
+        <li
+          key={title}
+          className="flex min-h-0 flex-1 overflow-hidden border-hairline uppercase not-first:border-t"
+        >
+          <a
+            href={href}
+            className="group flex flex-1 items-center gap-gutter transition-opacity hover:opacity-60"
+          >
             <span className="w-[3ch] shrink-0 font-mono text-mono-l font-bold text-ink-tertiary md:w-[calc(24%)]">
               {marker}
             </span>
-            <span className="font-headline text-headline leading-[0.95] font-extrabold whitespace-nowrap">
+            <span className="flex-1 font-headline text-headline leading-[0.95] font-extrabold whitespace-nowrap">
               {title}
             </span>
-          </>
-        );
-        return (
-          <li
-            key={title}
-            className="flex min-h-0 flex-1 overflow-hidden border-hairline uppercase not-first:border-t"
-          >
-            {href ? (
-              <a
-                href={href}
-                className="flex flex-1 items-center gap-gutter transition-opacity hover:opacity-60"
-              >
-                {row}
-              </a>
-            ) : (
-              <div className="flex flex-1 items-center gap-gutter">{row}</div>
+            {preview && (
+              <span className="relative hidden aspect-[110/138] h-[min(62%,138px)] shrink-0 overflow-hidden sm:block">
+                <Image src={preview} alt="" fill sizes="120px" className="object-cover" />
+              </span>
             )}
-          </li>
-        );
-      })}
+          </a>
+        </li>
+      ))}
     </ol>
   );
 }
