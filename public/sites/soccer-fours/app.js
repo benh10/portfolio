@@ -30,7 +30,7 @@ function renderRows(){
   $('[data-rows]').innerHTML =
     NIGHTS.map(n => row(n.time, bar('BOOK','bar--night',`data-book="${n.id}"`),
       cap(n.place), meter(n.left))).join('') +
-    row('ALL WINTER', bar('PASS','bar--chalk','data-open-pass'), 'Season pass, Mon or Wed, from $120');
+    row('ALL WINTER', bar('PASS','bar--chalk','data-open-pass'), 'Season pass from $120');
   $('[data-pass-rows]').innerHTML = PASSES.map(p =>
     row(p.title, bar(p.price,'bar--night',`data-buy="${p.id}"`), p.chalk ? 'Beach Chalet and Franklin Square' : `${cap(p.place)} · ${cap(p.meta)}`)).join('');
 }
