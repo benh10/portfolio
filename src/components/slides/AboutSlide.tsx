@@ -9,10 +9,6 @@ export function AboutSlide() {
         <p className="text-ink-secondary">
           I design &amp; build products, from the brand to the code.
         </p>
-        <p>
-          <span className="block text-ink-tertiary">Previously at</span>
-          Roblox, Meta and Oculus.
-        </p>
       </div>
     </div>
   );
