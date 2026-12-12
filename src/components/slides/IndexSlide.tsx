@@ -1,18 +1,20 @@
 import Image from "next/image";
+import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 
 type Entry = { title: string; marker: string; href: string; preview?: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// "#slide-id" links are handled by the Deck, which jumps to that slide.
+// Projects open their own scrolling page; "#contact" is handled by the
+// Deck, which jumps to that slide.
 const ENTRIES: Entry[] = [
   ...PROJECTS.map((p, i) => {
     const brief = p.slides.find((s) => s.kind === "brief");
     return {
       title: p.title,
       marker: pad(i + 1),
-      href: `#${p.slug}`,
+      href: `/${p.slug}`,
       preview: brief && "image" in brief ? brief.image.src : undefined,
     };
   }),
@@ -28,7 +30,7 @@ export function IndexSlide() {
           key={title}
           className="flex min-h-0 flex-1 overflow-hidden border-hairline uppercase not-first:border-t"
         >
-          <a
+          <Link
             href={href}
             className="group flex flex-1 items-center gap-gutter transition-opacity hover:opacity-60"
           >
@@ -43,7 +45,7 @@ export function IndexSlide() {
                 <Image src={preview} alt="" fill sizes="120px" className="object-cover" />
               </span>
             )}
-          </a>
+          </Link>
         </li>
       ))}
     </ol>
