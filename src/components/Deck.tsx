@@ -235,10 +235,9 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
       }}
     >
       {/* Header: small wordmark (back to the first slide) and index icon.
-          Hidden on the first slide; secondary gray so it sits behind the
-          slide content in the hierarchy. */}
+          Hidden on the first slide; brand black. */}
       <header
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y text-ink-secondary transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-slide-x pt-slide-y text-ink transition-opacity duration-300 ${
           current === 0 ? "invisible opacity-0" : ""
         }`}
         aria-hidden={current === 0}
@@ -247,7 +246,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         <button
           type="button"
           onClick={() => go(0)}
-          className="pointer-events-auto -ml-[0.036em] cursor-pointer font-headline text-wordmark font-extrabold uppercase transition-colors hover:text-ink"
+          className="pointer-events-auto -ml-[0.036em] cursor-pointer font-headline text-wordmark font-extrabold uppercase transition-opacity hover:opacity-60"
           aria-label="Ben Holland, back to start"
         >
           Ben Holland
@@ -259,7 +258,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
           className={`-m-2 flex cursor-pointer p-2 transition-[opacity,color] duration-300 ${
             current === indexSlide
               ? "pointer-events-none opacity-0"
-              : "pointer-events-auto hover:text-ink"
+              : "pointer-events-auto hover:opacity-60"
           }`}
           aria-label="Index of work"
           tabIndex={current === indexSlide ? -1 : undefined}

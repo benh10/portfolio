@@ -14,20 +14,19 @@ import { LiveSite } from "@/components/project/LiveSite";
  * deck) and a rail in the right margin shows how far down you are.
  */
 export function ProjectPage({ project, next }: { project: Project; next: Project }) {
-  const steps = project.slides.map((s) => s.step);
   return (
     <>
-      <header className="flex items-center justify-between px-slide-x pt-slide-y pb-[clamp(24px,2.5vw,48px)] text-ink-secondary">
+      <header className="flex items-center justify-between px-slide-x pt-slide-y pb-[clamp(24px,2.5vw,48px)] text-ink">
         <Link
           href="/"
-          className="-ml-[0.036em] font-headline text-wordmark font-extrabold uppercase transition-colors hover:text-ink"
+          className="-ml-[0.036em] font-headline text-wordmark font-extrabold uppercase transition-opacity hover:opacity-60"
           aria-label="Ben Holland, home"
         >
           Ben Holland
         </Link>
         <Link
           href="/#index"
-          className="-m-2 flex p-2 transition-colors hover:text-ink"
+          className="-m-2 flex p-2 transition-opacity hover:opacity-60"
           aria-label="Index of work"
         >
           <IndexIcon />
@@ -56,7 +55,7 @@ export function ProjectPage({ project, next }: { project: Project; next: Project
         <NextProject project={next} />
       </main>
 
-      <ProjectStatus title={project.title} steps={steps} />
+      <ProjectStatus />
     </>
   );
 }
