@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Img, Project, ProjectSlide, ScreenVideo } from "@/content/projects";
-import { IndexIcon } from "@/components/IndexIcon";
+import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
 import { Carousel } from "@/components/project/Carousel";
 
@@ -16,22 +16,7 @@ import { Carousel } from "@/components/project/Carousel";
 export function ProjectPage({ project, next }: { project: Project; next: Project }) {
   return (
     <>
-      <header className="flex items-center justify-between px-slide-x pt-slide-y pb-[max(24px,calc(48*var(--px)))] text-ink">
-        <Link
-          href="/"
-          className="-ml-[0.036em] font-headline text-wordmark font-extrabold uppercase transition-opacity hover:opacity-60"
-          aria-label="Ben Holland, home"
-        >
-          Ben Holland
-        </Link>
-        <Link
-          href="/#index"
-          className="-m-2 flex p-2 transition-opacity hover:opacity-60"
-          aria-label="Index of work"
-        >
-          <IndexIcon />
-        </Link>
-      </header>
+      <SiteHeader />
 
       <main className="flex flex-col gap-section pb-section">
         {groupSlides(project.slides).map((group) => {
@@ -95,7 +80,7 @@ function SectionBody({
       return <Brief project={project} image={slide.image} eager={first} />;
     case "concept":
       return (
-        <div className="reveal flex flex-col gap-[max(16px,calc(32*var(--px)))] py-[max(48px,calc(192*var(--px)))]">
+        <div className="flex flex-col gap-[max(16px,calc(32*var(--px)))] py-[max(48px,calc(192*var(--px)))]">
           <h2 className="font-headline text-headline leading-none font-extrabold">{slide.name}</h2>
           <p className="max-w-[calc(1240*var(--px))] text-subhead text-ink-secondary max-md:max-w-none">
             {slide.text}
@@ -104,7 +89,7 @@ function SectionBody({
       );
     case "before":
       return (
-        <div className="reveal grid gap-gutter md:grid-cols-[minmax(0,1fr)_minmax(0,46.5%)]">
+        <div className="grid gap-gutter md:grid-cols-[minmax(0,1fr)_minmax(0,46.5%)]">
           <p className="max-w-[calc(520*var(--px))] text-body text-ink-secondary max-md:max-w-none">
             {slide.text}
           </p>
@@ -113,13 +98,13 @@ function SectionBody({
       );
     case "box":
       return (
-        <div className="reveal">
+        <div>
           <Picture image={slide.image} sizes="(min-width: 1100px) 1040px, 100vw" videos={slide.videos} />
         </div>
       );
     case "bleed":
       return (
-        <div className="reveal">
+        <div>
           <Picture image={slide.image} sizes="(min-width: 1100px) 1040px, 100vw" />
         </div>
       );

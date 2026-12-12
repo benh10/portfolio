@@ -58,7 +58,7 @@ export function Carousel({ images, label }: { images: Img[]; label: string }) {
     <>
       <MobileGallery images={images} label={label} />
       <div
-        className="reveal flex flex-col gap-gutter max-md:hidden"
+        className="flex flex-col gap-gutter max-md:hidden"
         role="group"
         aria-roledescription="carousel"
         aria-label={label}
@@ -137,7 +137,7 @@ function MobileGallery({ images, label }: { images: Img[]; label: string }) {
   };
 
   return (
-    <div className="reveal px-slide-x md:hidden">
+    <div className="px-slide-x md:hidden">
       <button
         type="button"
         onClick={show}

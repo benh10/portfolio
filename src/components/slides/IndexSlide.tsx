@@ -6,8 +6,7 @@ type Entry = { title: string; marker: string; href: string; preview?: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// Projects open their own scrolling page; "#contact" is handled by the
-// Deck, which jumps to that slide.
+// Projects open their own scrolling page; "#contact" scrolls to Contact.
 const ENTRIES: Entry[] = [
   ...PROJECTS.map((p, i) => {
     const brief = p.slides.find((s) => s.kind === "brief");
@@ -32,7 +31,7 @@ export function IndexSlide() {
         >
           <Link
             href={href}
-            className="group flex flex-1 items-center gap-gutter transition-opacity hover:opacity-60"
+            className="group flex flex-1 items-center gap-gutter py-[max(12px,calc(24*var(--px)))] transition-opacity hover:opacity-60"
           >
             <span className="w-[3ch] shrink-0 font-mono text-mono-l font-bold text-ink-tertiary md:w-[calc(24%)]">
               {marker}
@@ -41,7 +40,7 @@ export function IndexSlide() {
               {title}
             </span>
             {preview && (
-              <span className="relative hidden aspect-[110/138] h-[min(62%,138px)] shrink-0 overflow-hidden sm:block">
+              <span className="relative hidden aspect-[110/138] h-[max(48px,calc(110*var(--px)))] shrink-0 overflow-hidden sm:block">
                 <Image src={preview} alt="" fill sizes="120px" className="object-cover" />
               </span>
             )}

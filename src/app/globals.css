@@ -176,27 +176,7 @@
     hint-pulse 1.2s ease-in-out 3.1s 3;
 }
 
-/*
- * Project pages: sections ease up into place as they scroll into view.
- * Browsers without scroll-driven animations just show them.
- */
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(48px);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal-up linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 60%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
   .animate-subhead-in,
   .animate-rule-in,
   .animate-footer-text-in,
