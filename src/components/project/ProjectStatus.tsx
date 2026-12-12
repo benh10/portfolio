@@ -53,7 +53,7 @@ export function ProjectStatus({ title, steps }: { title: string; steps: string[]
   return (
     <>
       <div
-        className={`pointer-events-none fixed top-[calc(var(--spacing-slide-y)+var(--spacing-header))] right-[calc(var(--spacing-slide-x)/2-1px)] bottom-[calc(var(--spacing-slide-y)+var(--spacing-footer))] z-10 w-0.5 transition-opacity duration-300 ${
+        className={`pointer-events-none fixed top-[calc(var(--spacing-slide-y)+var(--spacing-header))] right-[calc(var(--spacing-slide-x)-var(--page-margin)/2-1px)] bottom-[calc(var(--spacing-slide-y)+var(--spacing-footer))] z-10 w-0.5 transition-opacity duration-300 ${
           bleed ? "opacity-0" : ""
         }`}
         aria-hidden="true"

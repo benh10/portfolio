@@ -2,7 +2,7 @@
 export function AboutPortfolioSlide() {
   return (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="max-w-[92vw] text-subhead font-semibold">
+      <p className="max-w-[min(92vw,1600px)] text-subhead font-semibold">
         After eight years engineering at Oculus, Meta and Roblox, I wanted to train my eye
         as much as my code.
         <span className="mt-[0.6em] block text-ink-secondary">

@@ -29,7 +29,7 @@ export function SlideFooter({ label, slide, total }: SlideFooterProps) {
 export function ProgressRail({ slide, total }: Omit<SlideFooterProps, "label">) {
   return (
     <div
-      className="animate-rule-in pointer-events-none absolute top-[calc(var(--spacing-slide-y)+var(--spacing-header))] right-[calc(var(--spacing-slide-x)/2-1px)] bottom-[calc(var(--spacing-slide-y)+var(--spacing-footer))] z-0 w-0.5"
+      className="animate-rule-in pointer-events-none absolute top-[calc(var(--spacing-slide-y)+var(--spacing-header))] right-[calc(var(--spacing-slide-x)-var(--page-margin)/2-1px)] bottom-[calc(var(--spacing-slide-y)+var(--spacing-footer))] z-0 w-0.5"
       aria-hidden="true"
     >
       <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-hairline" />

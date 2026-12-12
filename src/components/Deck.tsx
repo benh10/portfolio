@@ -368,7 +368,7 @@ function ArrowButton({
       aria-label={dir === "prev" ? "Previous slide (←)" : "Next slide (→)"}
       title={dir === "prev" ? "Previous (←)" : "Next (→)"}
       className={`absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-page/80 text-ink opacity-0 backdrop-blur-sm transition-opacity duration-300 pointer-fine:flex hover:bg-page focus-visible:opacity-100 disabled:pointer-events-none group-hover/deck:opacity-100 disabled:group-hover/deck:opacity-0 ${
-        dir === "prev" ? "left-[calc(var(--spacing-slide-x)/2-1.75rem)]" : "right-[calc(var(--spacing-slide-x)/2-1.75rem)]"
+        dir === "prev" ? "left-[calc(var(--spacing-slide-x)-var(--page-margin)/2-1.75rem)]" : "right-[calc(var(--spacing-slide-x)-var(--page-margin)/2-1.75rem)]"
       }`}
     >
       <svg

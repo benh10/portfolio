@@ -41,7 +41,7 @@ export function ProjectPage({ project, next }: { project: Project; next: Project
               data-step={i}
               data-bleed={slide.kind === "bleed" || undefined}
               aria-label={slide.step}
-              className={slide.kind === "bleed" ? "" : "px-slide-x"}
+              className={slide.kind === "bleed" ? "mx-auto w-full max-w-(--bleed-max)" : "px-slide-x"}
             >
               <SectionBody project={project} slide={slide} first={i === 0} />
             </section>
@@ -77,7 +77,7 @@ function SectionBody({
       return (
         <div className="reveal flex flex-col gap-[clamp(16px,1.6667vw,32px)] py-[clamp(48px,10vw,192px)]">
           <h2 className="font-headline text-headline leading-none font-extrabold">{slide.name}</h2>
-          <p className="max-w-[64.5833vw] text-subhead text-ink-secondary max-md:max-w-none">
+          <p className="max-w-[min(64.5833vw,1240px)] text-subhead text-ink-secondary max-md:max-w-none">
             {slide.text}
           </p>
         </div>
@@ -85,7 +85,7 @@ function SectionBody({
     case "before":
       return (
         <div className="reveal grid gap-gutter md:grid-cols-[minmax(0,1fr)_minmax(0,46.5%)]">
-          <p className="max-w-[27.0833vw] text-body text-ink-secondary max-md:max-w-none">
+          <p className="max-w-[min(27.0833vw,520px)] text-body text-ink-secondary max-md:max-w-none">
             {slide.text}
           </p>
           <Picture image={slide.image} sizes="(min-width: 768px) 45vw, 100vw" />
@@ -106,7 +106,7 @@ function SectionBody({
 function Brief({ project, image, eager }: { project: Project; image: Img; eager: boolean }) {
   return (
     <div className="flex flex-col-reverse gap-gutter md:grid md:h-[calc(100svh-var(--spacing-header)-2*var(--spacing-slide-y)-var(--spacing-footer))] md:min-h-[28rem] md:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="flex flex-col justify-end gap-[clamp(16px,1.6667vw,32px)] md:max-w-[46.875vw]">
+      <div className="flex flex-col justify-end gap-[clamp(16px,1.6667vw,32px)] md:max-w-[min(46.875vw,900px)]">
         <h1 className="font-headline text-title leading-none font-extrabold uppercase">
           {project.title}
         </h1>
