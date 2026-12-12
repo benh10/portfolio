@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Img, Project, ProjectSlide, ScreenVideo } from "@/content/projects";
@@ -34,15 +35,21 @@ export function ProjectPage({ project, next }: { project: Project; next: Project
 
       <main className="flex flex-col gap-section pb-section">
         {project.slides.map((slide, i) => (
-          <section
-            key={i}
-            data-step={i}
-            data-bleed={slide.kind === "bleed" || undefined}
-            aria-label={slide.step}
-            className={slide.kind === "bleed" ? "" : "px-slide-x"}
-          >
-            <SectionBody project={project} slide={slide} first={i === 0} />
-          </section>
+          <Fragment key={i}>
+            <section
+              data-step={i}
+              data-bleed={slide.kind === "bleed" || undefined}
+              aria-label={slide.step}
+              className={slide.kind === "bleed" ? "" : "px-slide-x"}
+            >
+              <SectionBody project={project} slide={slide} first={i === 0} />
+            </section>
+            {project.liveSite?.afterStep === slide.step && (
+              <section data-step={i} aria-label={`${slide.step}, live`}>
+                <LiveSite {...project.liveSite} />
+              </section>
+            )}
+          </Fragment>
         ))}
 
         <NextProject project={next} />
@@ -160,6 +167,36 @@ function Picture({
           aria-hidden="true"
         />
       ))}
+    </div>
+  );
+}
+
+/**
+ * The coded site running live in a phone-sized frame, so it can be
+ * scrolled and tapped in place, with Expand to open it full screen.
+ */
+function LiveSite({ src, title }: { src: string; title: string }) {
+  return (
+    <div className="reveal flex flex-col items-center gap-gutter px-slide-x">
+      <div className="w-[min(390px,100%)] overflow-hidden rounded-[44px] border-[10px] border-ink bg-ink shadow-[0_24px_64px_-24px_rgb(0_0_0/0.35)]">
+        <iframe
+          src={src}
+          title={title}
+          loading="lazy"
+          className="block h-[min(844px,78svh)] w-full rounded-[34px] bg-white"
+        />
+      </div>
+      <a
+        href={src}
+        target="_blank"
+        rel="noreferrer"
+        className="group inline-flex items-center gap-2 font-mono text-tag uppercase text-ink-label transition-colors hover:text-ink"
+      >
+        Expand
+        <svg viewBox="0 0 16 16" className="size-[1.1em]" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <path d="M9.5 2.5h4v4M13.5 2.5 8 8M6.5 13.5h-4v-4M2.5 13.5 8 8" />
+        </svg>
+      </a>
     </div>
   );
 }

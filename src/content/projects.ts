@@ -36,6 +36,9 @@ export type Project = {
   title: string;
   summary: string;
   slides: ProjectSlide[];
+  /** A working coded site, shown live in a phone frame after the slide
+   *  with this step, with a button to open it full screen. */
+  liveSite?: { src: string; afterStep: string; title: string };
 };
 
 const BOX = { w: 3520, h: 1808 };
@@ -70,6 +73,11 @@ export const PROJECTS: Project[] = [
     title: "Soccer Fours",
     summary:
       "Turning a San Francisco 4v4 pickup soccer nonprofit into a club people want to join.",
+    liveSite: {
+      src: "/sites/soccer-fours",
+      afterStep: "Website",
+      title: "The Soccer Fours mobile site, live",
+    },
     slides: [
       {
         kind: "brief",
