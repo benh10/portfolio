@@ -14,38 +14,33 @@ const SLASH = '<i class="slash"></i>';
 const $ = (s, r=document) => r.querySelector(s);
 
 function bar(label, cls, attrs=''){
-  return `<button class="bar bar--m ${cls}" ${attrs}><span class="label">${label}</span><i class="arrow"></i></button>`;
+  return `<button class="bar bar--s ${cls}" ${attrs}><span class="label">${label}</span><i class="arrow"></i></button>`;
 }
 function meter(left){
-  return `<div class="meter" data-left="${left}" aria-label="${left} of 40 spots left">${'<i></i>'.repeat(40)}</div>`;
+  // 10 leaning blocks, one per 4 spots
+  return `<div class="spots"><div class="meter" data-left="${Math.round(left/4)}" aria-hidden="true">${'<i></i>'.repeat(10)}</div><span class="body small">${left} spots left</span></div>`;
 }
 function renderRows(){
-  const el = $('[data-rows]');
-  el.innerHTML = NIGHTS.map(n => `
+  // one quiet row per night: name + small BOOK bar, one line of body text, a thin spots meter
+  const row = (title, button, line, extra='') => `
     <div class="row">
-      <h3 class="hl h28 time">${n.time}</h3>
-      ${bar('BOOK','bar--night',`data-book="${n.id}"`)}
-      <div class="meta"><span class="label l12">${n.place}</span><span class="label l12">${n.left} LEFT ${SLASH} $12</span></div>
-      ${meter(n.left)}
-    </div>`).join('') + `
-    <div class="row">
-      <h3 class="hl h28 time">ALL WINTER</h3>
-      ${bar('PASS','bar--chalk','data-open-pass')}
-      <div class="meta"><span class="label l12">SEASON PASS ${SLASH} MON OR WED</span><span class="label l12">FROM $120</span></div>
+      <div class="info"><h3 class="hl h22 time">${title}</h3><p class="body small">${line}</p>${extra}</div>
+      ${button}
     </div>`;
-  $('[data-pass-rows]').innerHTML = PASSES.map(p => `
-    <div class="row">
-      <h3 class="hl h28 time">${p.time}</h3>
-      ${bar('BUY', p.chalk ? 'bar--chalk':'bar--night', `data-buy="${p.id}"`)}
-      <div class="meta"><span class="label l12">${p.place} ${SLASH} ${p.meta}</span><span class="label l12">${p.price}</span></div>
-    </div>`).join('');
+  $('[data-rows]').innerHTML =
+    NIGHTS.map(n => row(n.time, bar('BOOK','bar--night',`data-book="${n.id}"`),
+      cap(n.place), meter(n.left))).join('') +
+    row('ALL WINTER', bar('PASS','bar--chalk','data-open-pass'), 'Season pass, Mon or Wed, from $120');
+  $('[data-pass-rows]').innerHTML = PASSES.map(p =>
+    row(p.title, bar(p.price,'bar--night',`data-buy="${p.id}"`), p.chalk ? 'Beach Chalet and Franklin Square' : `${cap(p.place)} · ${cap(p.meta)}`)).join('');
 }
+const cap = s => s.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\bSq\b/,'Square');
 
 // spots meters fill tick by tick when they scroll into view
 function fillMeter(m){
   const left = +m.dataset.left, ticks = [...m.children];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  ticks.forEach((t,i) => { if(i < left) reduce ? t.classList.add('on') : setTimeout(() => t.classList.add('on'), 18*i); });
+  ticks.forEach((t,i) => { if(i < left) reduce ? t.classList.add('on') : setTimeout(() => t.classList.add('on'), 60*i); });
 }
 function observe(){
   const io = new IntersectionObserver(es => es.forEach(e => {
@@ -123,3 +118,6 @@ function toggleMenu(force){
 
 renderRows();
 observe();
+// review shortcuts: #demo-pass, #demo-checkout, #demo-done open a flow screen directly
+({ '#demo-pass':()=>open('sheet-pass'), '#demo-checkout':()=>checkout(NIGHTS[0],'night'),
+   '#demo-done':()=>{ checkout(NIGHTS[0],'night'); $('#name').value='Ben'; done(); } })[location.hash]?.();
