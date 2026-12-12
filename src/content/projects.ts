@@ -4,7 +4,8 @@
  *
  * Images are the deck's own slides exported at 2x from Figma and cropped:
  * - "box" slides: the 1760 x 904 content box inside the 80 / 64 margins
- * - "bleed" slides: the whole 1920 x 1080 slide, shown edge to edge
+ * - "bleed" slides: the whole 1920 x 1080 slide, shown edge to edge (or,
+ *   for slides on a coloured field, y 32-1000 so the footer band drops out)
  * - brief / before slides: just the hero image; their text is live HTML
  * Re-export from Figma when the deck changes.
  */
@@ -40,6 +41,8 @@ export type Project = {
 const BOX = { w: 3520, h: 1808 };
 const FULL = { w: 3840, h: 2160 };
 const HERO = { w: 1446, h: 1808 };
+/** A slide on a coloured field, less its footer band: shown edge to edge. */
+const PANEL = { w: 3840, h: 1936 };
 
 const img = (src: string, size: { w: number; h: number }, alt: string): Img => ({
   src: `/work/${src}.webp`,
@@ -89,6 +92,16 @@ export const PROJECTS: Project[] = [
         kind: "box",
         step: "Process",
         image: img("soccer-fours/04-process", BOX, "Story sketches and two early poster directions"),
+      },
+      {
+        kind: "bleed",
+        step: "Logo",
+        image: img("soccer-fours/05-logo", PANEL, "The Soccer Fours wordmark on electric blue"),
+      },
+      {
+        kind: "bleed",
+        step: "Colour + type",
+        image: img("soccer-fours/06-colour-type", PANEL, "Pickup Soccer set in the condensed headline face, with blue, volt, orange, lilac and chalk swatches"),
       },
       {
         kind: "bleed",
@@ -159,15 +172,30 @@ export const PROJECTS: Project[] = [
         image: img("keen/03-process", FULL, "Hand-drawn pouch layout sketches in marker"),
       },
       {
+        kind: "bleed",
+        step: "Logo",
+        image: img("keen/04-logo", PANEL, "The bubbly Keen wordmark on orange"),
+      },
+      {
+        kind: "bleed",
+        step: "Illustrations",
+        image: img("keen/05-illustrations", PANEL, "Three dog illustrations: sitting good, the beg face, and leaping for a treat"),
+      },
+      {
+        kind: "box",
+        step: "Flavours",
+        image: img("keen/06-flavours", BOX, "All three flavour pouches: Turmeric Chicken & Pumpkin, PB&J and Duck Confit"),
+      },
+      {
+        kind: "bleed",
+        step: "Packaging",
+        image: img("keen/07-box", FULL, "A taped Keen shipping box: Baked dog biscuits, the good stuff"),
+      },
+      {
         kind: "box",
         step: "Website",
         image: img("keen/04-website", BOX, "The Keen website on a laptop and a phone"),
         videos: [laptopScreen("keen/04-website-desktop"), phoneScreen("keen/04-website-phone")],
-      },
-      {
-        kind: "box",
-        step: "Packaging",
-        image: img("keen/05-packaging", BOX, "Yellow Turmeric Chicken & Pumpkin pouch next to a taped Keen shipping box"),
       },
       {
         kind: "bleed",
@@ -199,6 +227,16 @@ export const PROJECTS: Project[] = [
       },
       {
         kind: "bleed",
+        step: "Logo",
+        image: img("spil-expo/04-logo", PANEL, "The SPIL wordmark in white on green"),
+      },
+      {
+        kind: "bleed",
+        step: "Colour + type",
+        image: img("spil-expo/05-colour-type", PANEL, "The Escape to Play lockup with green, blue, red and yellow swatches"),
+      },
+      {
+        kind: "bleed",
         step: "Posters",
         image: img("spil-expo/04-posters", FULL, "A wall of Escape to Play posters with a person walking past"),
       },
@@ -214,15 +252,20 @@ export const PROJECTS: Project[] = [
         dark: true,
       },
       {
+        kind: "bleed",
+        step: "Main stage",
+        image: img("spil-expo/08-main-stage", FULL, "A speaker card for Sofie Larsen on the main stage screen"),
+        dark: true,
+      },
+      {
         kind: "box",
         step: "Merch",
         image: img("spil-expo/07-merch", BOX, "All-over print tees and a Find the Fun tote"),
       },
       {
         kind: "bleed",
-        step: "Main stage",
-        image: img("spil-expo/08-main-stage", FULL, "A speaker card for Sofie Larsen on the main stage screen"),
-        dark: true,
+        step: "Brand world",
+        image: img("spil-expo/11-brand-world", FULL, "A phone pass, lanyard badges and a Collect all six pin card on SPIL blue"),
       },
     ],
   },
@@ -247,6 +290,16 @@ export const PROJECTS: Project[] = [
         kind: "box",
         step: "Process",
         image: img("positive-space/03-process", BOX, "Wireframes of the booking app"),
+      },
+      {
+        kind: "bleed",
+        step: "Logo",
+        image: img("positive-space/04-logo", PANEL, "The +space wordmark in cream on plum"),
+      },
+      {
+        kind: "bleed",
+        step: "Colour + icons",
+        image: img("positive-space/05-colour-icons", PANEL, "Six line spot icons above the colour split: 75% neutral, 20% plum, 5% yellow"),
       },
       {
         kind: "box",
