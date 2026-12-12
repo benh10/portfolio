@@ -48,7 +48,7 @@ function observe(){
     if(e.target.classList.contains('meter')) fillMeter(e.target); else e.target.classList.add('in');
     io.unobserve(e.target);
   }), { threshold:.4 });
-  document.querySelectorAll('.meter,[data-grow]').forEach(n => io.observe(n));
+  document.querySelectorAll('.meter').forEach(n => io.observe(n));
 }
 
 // ---------- sheets ----------

@@ -157,16 +157,4 @@ a{color:inherit;text-decoration:none}
 .done-actions{position:absolute;left:var(--m);bottom:calc(40*var(--u));display:flex;flex-direction:column;align-items:flex-start}
 .linkish{opacity:.8}
 
-/* ---------- axis motion (design-engineer bit) ---------- */
-@media (prefers-reduced-motion: no-preference){
-  .hero-4v4{animation:stretch 1.1s cubic-bezier(.2,.8,.2,1) both .15s}
-  @keyframes stretch{
-    from{font-variation-settings:var(--base-axes),"wght" 400,"wdth" 25,"YTUC" 760,"slnt" 0;opacity:0}
-    to{font-variation-settings:var(--base-axes),"wght" 800,"wdth" 61.1,"YTUC" 760,"slnt" 0;opacity:1}}
-  .bar--hero{animation:lean .7s cubic-bezier(.2,.8,.2,1) both .7s}
-  @keyframes lean{from{clip-path:polygon(var(--s) 0,var(--s) 0,0 100%,0 100%)}to{clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}}
-  [data-grow]{transition:font-variation-settings .9s cubic-bezier(.2,.8,.2,1);
-    font-variation-settings:var(--base-axes),"wght" 300,"wdth" 25,"YTUC" 760,"slnt" 0}
-  [data-grow].in{font-variation-settings:var(--base-axes),"wght" 800,"wdth" 37.3,"YTUC" 760,"slnt" 0}
-}
 @media (min-width:481px){body{padding:0}}
