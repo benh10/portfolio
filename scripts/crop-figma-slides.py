@@ -1,3 +1,4 @@
+"""DEPRECATED for the 34-slide deck (Dec 12): see scripts/crop-figma-slides-v34.py."""
 """Crop the Figma slide exports (2x) into web images for the portfolio site.
 usage: python3 -I process.py SRC_DIR OUT_DIR"""
 import sys, os, json

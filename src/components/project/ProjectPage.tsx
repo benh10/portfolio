@@ -19,51 +19,30 @@ export function ProjectPage({ project, next }: { project: Project; next: Project
       <SiteHeader />
 
       <main className="flex flex-col gap-section pb-section">
-        {groupSlides(project.slides).map((group) => {
-          const first = group[0];
-          const slide = first.slide;
-          const live = group.find((g) => project.liveSite?.afterStep === g.slide.step);
-          return (
-            <Fragment key={first.i}>
-              {group.length > 1 ? (
-                <section data-step={first.i} aria-label={group.map((g) => g.slide.step).join(", ")}>
-                  <Carousel
-                    label={group.map((g) => g.slide.step).join(", ")}
-                    images={group.map((g) => ("image" in g.slide ? g.slide.image : null)).filter((x): x is Img => !!x)}
-                  />
-                </section>
-              ) : (
-                <section data-step={first.i} aria-label={slide.step} className="px-slide-x">
-                  <SectionBody project={project} slide={slide} first={first.i === 0} />
-                </section>
-              )}
-              {live && project.liveSite && (
-                <section data-step={live.i} aria-label={`${live.slide.step}, live`}>
-                  <LiveSite {...project.liveSite} />
-                </section>
-              )}
-            </Fragment>
-          );
-        })}
+        {project.slides.map((slide, i) => (
+          <Fragment key={i}>
+            {slide.kind === "gallery" ? (
+              <section data-step={i} aria-label={slide.step}>
+                <Carousel label={slide.step} images={slide.images} />
+              </section>
+            ) : (
+              <section data-step={i} aria-label={slide.step} className="px-slide-x">
+                <SectionBody project={project} slide={slide} first={i === 0} />
+              </section>
+            )}
+            {project.liveSite?.afterStep === slide.step && (
+              <section data-step={i} aria-label={`${slide.step}, live`}>
+                <LiveSite {...project.liveSite} />
+              </section>
+            )}
+          </Fragment>
+        ))}
 
         <NextProject project={next} />
       </main>
 
     </>
   );
-}
-
-/** Runs of slides that share a `carousel` key become one group. */
-function groupSlides(slides: ProjectSlide[]) {
-  const groups: { slide: ProjectSlide; i: number }[][] = [];
-  slides.forEach((slide, i) => {
-    const key = "carousel" in slide ? slide.carousel : undefined;
-    const last = groups.at(-1);
-    const lastSlide = last?.[0].slide;
-    if (key && last && lastSlide && "carousel" in lastSlide && lastSlide.carousel === key) last.push({ slide, i });
-    else groups.push([{ slide, i }]);
-  });
-  return groups;
 }
 
 function SectionBody({
@@ -80,11 +59,18 @@ function SectionBody({
       return <Brief project={project} image={slide.image} eager={first} />;
     case "concept":
       return (
-        <div className="flex flex-col gap-[max(16px,calc(32*var(--px)))] py-[max(48px,calc(192*var(--px)))]">
-          <h2 className="font-headline text-headline leading-none font-extrabold">{slide.name}</h2>
-          <p className="max-w-[calc(1240*var(--px))] text-subhead text-ink-secondary max-md:max-w-none">
-            {slide.text}
-          </p>
+        <div
+          className={`grid items-center gap-[max(24px,calc(64*var(--px)))] ${
+            slide.image ? "md:grid-cols-[minmax(0,1fr)_minmax(0,40%)]" : "py-[max(48px,calc(192*var(--px)))]"
+          }`}
+        >
+          <div className="flex flex-col gap-[max(16px,calc(32*var(--px)))]">
+            <h2 className="font-headline text-headline leading-none font-extrabold">{slide.name}</h2>
+            <p className="max-w-[calc(1240*var(--px))] text-subhead text-ink-secondary max-md:max-w-none">
+              {slide.text}
+            </p>
+          </div>
+          {slide.image && <Picture image={slide.image} sizes="(min-width: 768px) 420px, 100vw" />}
         </div>
       );
     case "before":
@@ -102,6 +88,8 @@ function SectionBody({
           <Picture image={slide.image} sizes="(min-width: 1100px) 1040px, 100vw" videos={slide.videos} />
         </div>
       );
+    case "gallery":
+      return null;
     case "bleed":
       return (
         <div>

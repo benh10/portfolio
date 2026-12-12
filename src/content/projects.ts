@@ -26,11 +26,12 @@ export type ScreenVideo = {
 
 export type ProjectSlide =
   | { kind: "brief"; step: string; image: Img }
-  | { kind: "concept"; step: string; name: string; text: string }
+  | { kind: "concept"; step: string; name: string; text: string; image?: Img }
   | { kind: "before"; step: string; text: string; image: Img }
-  | { kind: "box"; step: string; image: Img; videos?: ScreenVideo[]; carousel?: string }
-  | { kind: "bleed"; step: string; image: Img; dark?: boolean; carousel?: string };
-// Consecutive slides with the same `carousel` key share one carousel.
+  | { kind: "box"; step: string; image: Img; videos?: ScreenVideo[] }
+  | { kind: "bleed"; step: string; image: Img; dark?: boolean }
+  /** The pieces of one slide, shown as a sideways carousel. */
+  | { kind: "gallery"; step: string; images: Img[] };
 
 export type Project = {
   slug: string;
@@ -68,6 +69,10 @@ const screen = (src: string, x: number, y: number, w: number, h: number, radius?
 const laptopScreen = (src: string) => screen(src, 216, 156, 1208, 692);
 const phoneScreen = (src: string) => screen(src, 1476, 242, 328, 710, 0.12);
 
+const g = (src: string, w: number, h: number, alt: string) => img(src, { w, h }, alt);
+
+// Seven sections per project, in the deck's order (Dec 12, 34-slide deck):
+// Brief, Concept, Process, System, then the work, ending on a brand world.
 export const PROJECTS: Project[] = [
   {
     slug: "soccer-fours",
@@ -76,7 +81,7 @@ export const PROJECTS: Project[] = [
       "Turning a San Francisco 4v4 pickup soccer nonprofit into a club people want to join.",
     liveSite: {
       src: "/sites/soccer-fours",
-      afterStep: "Website",
+      afterStep: "Website + booking",
       title: "The Soccer Fours site, live",
     },
     slides: [
@@ -86,45 +91,25 @@ export const PROJECTS: Project[] = [
         image: img("soccer-fours/01-brief", HERO, "Four players in coloured Soccer Fours bibs walking off a floodlit pitch at night"),
       },
       {
-        kind: "before",
-        step: "Before",
-        text: "The old site: one long page of text and a hexagon logo.",
-        image: img("soccer-fours/02-before", { w: 1638, h: 1808 }, "Screenshot of the old Soccer Fours website, a long page of text"),
-      },
-      {
         kind: "concept",
         step: "Concept",
         name: "Keep It Moving.",
         text: "Pickup soccer with the welcoming, no-ego vibe of the best dance floor. Work on your moves and let loose.",
+        image: g("soccer-fours/02-concept", 1446, 1808, "Overhead shot of a 4v4 game on a green rooftop pitch"),
       },
       {
-        kind: "box",
-        step: "Inspiration",
-        carousel: "story",
-        image: img("soccer-fours/03b-inspiration", BOX, "Inspiration: a Sweat tour poster, a Nike Vamos poster and an overhead shot of a small-sided game"),
-      },
-      {
-        kind: "box",
-        step: "Story wireframes",
-        carousel: "story",
-        image: img("soccer-fours/03c-story-wireframes", BOX, "Four Instagram story wireframes: Bib on ball in, a pitch diagram, No score no keeper no drama, and Mondays @7pm"),
-      },
-      {
-        kind: "box",
+        kind: "gallery",
         step: "Process",
-        image: img("soccer-fours/04-process", BOX, "Story sketches and two early poster directions"),
+        images: [
+          g("soccer-fours/03-process-1", 1488, 1580, "A pen storyboard for a set of Instagram stories"),
+          g("soccer-fours/03-process-2", 888, 1576, "Story wireframe: Play like nobody’s watching"),
+          g("soccer-fours/03-process-3", 888, 1576, "Story wireframe: stick-figure players, one hour of nonstop 4v4 under the lights"),
+        ],
       },
       {
         kind: "bleed",
-        step: "Logo",
-        carousel: "brand",
-        image: img("soccer-fours/05-logo", PANEL, "The Soccer Fours wordmark on electric blue"),
-      },
-      {
-        kind: "bleed",
-        step: "Colour + type",
-        carousel: "brand",
-        image: img("soccer-fours/06-colour-type", PANEL, "Pickup Soccer set in the condensed headline face, with blue, volt, orange, lilac and chalk swatches"),
+        step: "System",
+        image: img("soccer-fours/04-system", PANEL, "The Soccer Fours logo, Pickup Soccer type and the blue, volt, orange, lilac and chalk palette on black"),
       },
       {
         kind: "bleed",
@@ -132,45 +117,18 @@ export const PROJECTS: Project[] = [
         image: img("soccer-fours/05-poster-wall", FULL, "A brick wall pasted with a grid of Soccer Fours posters"),
       },
       {
-        kind: "box",
-        step: "Lightbox",
-        image: img("soccer-fours/06-lightbox", BOX, "A man walks past a 4v4 Pickup Soccer lightbox on a tiled wall"),
-      },
-      {
-        kind: "box",
-        step: "Stories",
-        carousel: "stories",
-        image: img("soccer-fours/07-stories", BOX, "Three Instagram stories: 4v4 Mon + Wed 7PM, No keeper no score just vibes, Move your body"),
-      },
-      {
-        kind: "box",
-        step: "Stories",
-        carousel: "stories",
-        image: img("soccer-fours/08-stories-2", BOX, "Three more Instagram stories: 2x a week, Grab a bib $12 per session, and a Soccer Fours sign-off over players on the pitch"),
-      },
-      {
-        kind: "box",
-        step: "Website",
-        image: img("soccer-fours/09-website", BOX, "The new Soccer Fours website on a laptop and a phone"),
-        videos: [
-          laptopScreen("soccer-fours/09-website-desktop"),
-          phoneScreen("soccer-fours/09-website-phone"),
+        kind: "gallery",
+        step: "Website + booking",
+        images: [
+          g("soccer-fours/06-website", 1940, 1044, "The new Soccer Fours website on a laptop: 4v4"),
+          g("soccer-fours/06-booking-1", 702, 1448, "Booking on a phone: pick a night, Monday or Wednesday 7PM"),
+          g("soccer-fours/06-booking-2", 702, 1448, "Booking confirmed on a phone: See you Monday"),
         ],
-      },
-      {
-        kind: "box",
-        step: "Booking flow",
-        image: img("soccer-fours/10-booking", BOX, "Six phone screens of the booking flow, from Grab a bib story to booking, payment, confirmation and a game day reminder"),
-      },
-      {
-        kind: "box",
-        step: "Playlists",
-        image: img("soccer-fours/11-playlists", BOX, "Three Spotify playlists: Warm Up, Game On and Cool Down"),
       },
       {
         kind: "bleed",
         step: "Brand world",
-        image: img("soccer-fours/12-brand-world", FULL, "A graffiti wall layered with Soccer Fours posters"),
+        image: img("soccer-fours/07-brand-world", FULL, "A street wall layered with Soccer Fours posters, flyers and lightbox signs"),
       },
     ],
   },
@@ -190,45 +148,31 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "The Beg Face.",
         text: "The look every dog pulls the second it hears the bag. Treats this good make even a well-behaved dog lose its manners.",
+        image: g("keen/02-concept", 1446, 1688, "A sheet of rubber-hose cartoon characters"),
       },
       {
-        kind: "box",
-        step: "Inspiration",
-        image: img("keen/02b-inspiration", BOX, "Inspiration: a sheet of rubber-hose cartoon characters and a bright green Snuggle Up Strips ad"),
-      },
-      {
-        kind: "bleed",
+        kind: "gallery",
         step: "Process",
-        carousel: "process",
-        image: img("keen/03-process", FULL, "Hand-drawn pouch layout sketches in marker"),
+        images: [
+          g("keen/03-process-1", 2410, 1808, "Marker sketches of two Keen pouch layouts"),
+          g("keen/03-process-2", 940, 774, "An early Keen pouch"),
+          g("keen/03-process-3", 940, 986, "A later Keen pouch with the dog peeking over the window"),
+        ],
       },
       {
         kind: "box",
-        step: "Iterations",
-        carousel: "process",
-        image: img("keen/03b-iterations", BOX, "Three iterations of the Keen pouch, from early layout to the final Duck Confit design"),
+        step: "System",
+        image: img("keen/04-system", BOX, "The Keen wordmark on orange above three dog illustrations"),
       },
       {
-        kind: "bleed",
-        step: "Logo",
-        carousel: "brand",
-        image: img("keen/04-logo", PANEL, "The bubbly Keen wordmark on orange"),
-      },
-      {
-        kind: "bleed",
-        step: "Illustrations",
-        carousel: "brand",
-        image: img("keen/05-illustrations", PANEL, "Three dog illustrations: sitting good, the beg face, and leaping for a treat"),
-      },
-      {
-        kind: "box",
-        step: "Flavours",
-        image: img("keen/06-flavours", BOX, "All three flavour pouches: Turmeric Chicken & Pumpkin, PB&J and Duck Confit"),
-      },
-      {
-        kind: "bleed",
-        step: "Packaging",
-        image: img("keen/07-box", FULL, "A taped Keen shipping box: Baked dog biscuits, the good stuff"),
+        kind: "gallery",
+        step: "Flavours + packaging",
+        images: [
+          g("keen/05-box", 1320, 880, "A taped Keen shipping box: the good stuff"),
+          g("keen/05-chicken", 1320, 880, "Yellow Turmeric Chicken & Pumpkin pouch"),
+          g("keen/05-pbj", 1320, 880, "Pink Peanut Butter & Jelly pouch"),
+          g("keen/05-duck", 1320, 880, "Orange Duck Confit & Caviar pouch"),
+        ],
       },
       {
         kind: "box",
@@ -258,35 +202,21 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "Escape to Play.",
         text: "Take the shapes of games, like asteroids, skill trees and maps, and rebuild them by hand in neon tape.",
+        image: g("spil-expo/02-concept", 1392, 1808, "Inspiration: a Sundance Film Festival poster with a black sunburst on orange"),
       },
       {
-        kind: "box",
-        step: "Inspiration",
-        image: img("spil-expo/02b-inspiration", BOX, "Inspiration: Read This typographic poster, a Sundance Film Festival poster and a Freiburg festival poster"),
-      },
-      {
-        kind: "box",
+        kind: "gallery",
         step: "Process",
-        carousel: "process",
-        image: img("spil-expo/03-process", { w: 3680, h: 1936 }, "Three poster directions: Ready Set Play, High Score and Go Beyond"),
+        images: [
+          g("spil-expo/03-process-1", 868, 1190, "Poster iteration: Ready Set Play"),
+          g("spil-expo/03-process-2", 876, 1190, "Poster iteration: High Score"),
+          g("spil-expo/03-process-3", 1680, 1190, "Poster iterations: Connect IRL and Escape to Play"),
+        ],
       },
       {
         kind: "box",
-        step: "Iterations",
-        carousel: "process",
-        image: img("spil-expo/03b-iterations", BOX, "Poster iterations: Connect IRL, Escape to Play and Find the Fun, with maze and network line art"),
-      },
-      {
-        kind: "bleed",
-        step: "Logo",
-        carousel: "brand",
-        image: img("spil-expo/04-logo", PANEL, "The SPIL wordmark in white on green"),
-      },
-      {
-        kind: "bleed",
-        step: "Colour + type",
-        carousel: "brand",
-        image: img("spil-expo/05-colour-type", PANEL, "The Escape to Play lockup with green, blue, red and yellow swatches"),
+        step: "System",
+        image: img("spil-expo/04-system", BOX, "Escape to Play type, the SPIL logo and the green, blue, red and yellow palette"),
       },
       {
         kind: "bleed",
@@ -294,26 +224,12 @@ export const PROJECTS: Project[] = [
         image: img("spil-expo/04-posters", FULL, "A wall of Escape to Play posters with a person walking past"),
       },
       {
-        kind: "box",
-        step: "Arrival",
-        image: img("spil-expo/05-arrival", BOX, "A phone ticket and lanyard badges for players, exhibitors and press"),
-      },
-      {
-        kind: "bleed",
-        step: "Wayfinding",
-        image: img("spil-expo/06-wayfinding", FULL, "A dark expo hall with Main Stage signs and coloured floor lines"),
-        dark: true,
-      },
-      {
-        kind: "bleed",
-        step: "Main stage",
-        image: img("spil-expo/08-main-stage", FULL, "A speaker card for Sofie Larsen on the main stage screen"),
-        dark: true,
-      },
-      {
-        kind: "box",
-        step: "Merch",
-        image: img("spil-expo/07-merch", BOX, "All-over print tees and a Find the Fun tote"),
+        kind: "gallery",
+        step: "Wayfinding + main stage",
+        images: [
+          g("spil-expo/06-wayfinding", 1736, 1158, "A dark expo hall with Main Stage signs and coloured floor lines"),
+          g("spil-expo/06-main-stage", 1736, 1158, "A speaker card for Sofie Larsen on the main stage screen"),
+        ],
       },
       {
         kind: "bleed",
@@ -338,52 +254,25 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "Fill in the Blank.",
         text: "Every empty building is a blank waiting to be filled. Owners provide the space, creatives supply the idea, and the city gets to see what comes next.",
-      },
-      {
-        kind: "box",
-        step: "Inspiration",
-        carousel: "story",
-        image: img("positive-space/02b-inspiration", BOX, "Inspiration: a bold Joy poster, a round window framing flowers and yellow cut-out figures on a street"),
-      },
-      {
-        kind: "box",
-        step: "Sketches",
-        carousel: "story",
-        image: img("positive-space/02c-sketches", BOX, "Three pages of pen sketches exploring the Positive Space idea and layouts"),
-      },
-      {
-        kind: "box",
-        step: "Early direction",
-        carousel: "story",
-        image: img("positive-space/02d-early-direction", BOX, "Early direction: Exhibit it, Sell it, Teach it, Host it, with empty shops relabelled as studios and supper clubs"),
+        image: g("positive-space/02-concept", 1400, 1808, "Inspiration: a bold Joy poster with nested orange squares on purple"),
       },
       {
         kind: "box",
         step: "Process",
-        image: img("positive-space/03-process", BOX, "Wireframes of the booking app"),
-      },
-      {
-        kind: "bleed",
-        step: "Logo",
-        carousel: "brand",
-        image: img("positive-space/04-logo", PANEL, "The +space wordmark in cream on plum"),
-      },
-      {
-        kind: "bleed",
-        step: "Colour + icons",
-        carousel: "brand",
-        image: img("positive-space/05-colour-icons", PANEL, "Six line spot icons above the colour split: 75% neutral, 20% plum, 5% yellow"),
+        image: img("positive-space/03-process", BOX, "Pen sketches, early posters (Exhibit it, Sell it, Teach it, Host it) and app wireframes"),
       },
       {
         kind: "box",
-        step: "Campaign",
-        image: img("positive-space/04-campaign", BOX, "A wall of purple and yellow Positive Space posters"),
+        step: "System",
+        image: img("positive-space/04-system", BOX, "The +space logo on plum, six line icons and the neutral, plum and yellow palette"),
       },
       {
-        kind: "bleed",
-        step: "Hoarding",
-        image: img("positive-space/05-hoarding", FULL, "A street hoarding: A table for six, this Saturday"),
-        dark: true,
+        kind: "gallery",
+        step: "Campaign",
+        images: [
+          g("positive-space/05-campaign-1", 1736, 1158, "A street wall of purple and yellow Positive Space posters"),
+          g("positive-space/05-campaign-2", 1736, 1158, "A street hoarding: A table for six, this Saturday"),
+        ],
       },
       {
         kind: "bleed",
