@@ -28,8 +28,9 @@ export type ProjectSlide =
   | { kind: "brief"; step: string; image: Img }
   | { kind: "concept"; step: string; name: string; text: string }
   | { kind: "before"; step: string; text: string; image: Img }
-  | { kind: "box"; step: string; image: Img; videos?: ScreenVideo[] }
-  | { kind: "bleed"; step: string; image: Img; dark?: boolean };
+  | { kind: "box"; step: string; image: Img; videos?: ScreenVideo[]; carousel?: string }
+  | { kind: "bleed"; step: string; image: Img; dark?: boolean; carousel?: string };
+// Consecutive slides with the same `carousel` key share one carousel.
 
 export type Project = {
   slug: string;
@@ -99,11 +100,13 @@ export const PROJECTS: Project[] = [
       {
         kind: "box",
         step: "Inspiration",
+        carousel: "story",
         image: img("soccer-fours/03b-inspiration", BOX, "Inspiration: a Sweat tour poster, a Nike Vamos poster and an overhead shot of a small-sided game"),
       },
       {
         kind: "box",
         step: "Story wireframes",
+        carousel: "story",
         image: img("soccer-fours/03c-story-wireframes", BOX, "Four Instagram story wireframes: Bib on ball in, a pitch diagram, No score no keeper no drama, and Mondays @7pm"),
       },
       {
@@ -114,11 +117,13 @@ export const PROJECTS: Project[] = [
       {
         kind: "bleed",
         step: "Logo",
+        carousel: "brand",
         image: img("soccer-fours/05-logo", PANEL, "The Soccer Fours wordmark on electric blue"),
       },
       {
         kind: "bleed",
         step: "Colour + type",
+        carousel: "brand",
         image: img("soccer-fours/06-colour-type", PANEL, "Pickup Soccer set in the condensed headline face, with blue, volt, orange, lilac and chalk swatches"),
       },
       {
@@ -134,11 +139,13 @@ export const PROJECTS: Project[] = [
       {
         kind: "box",
         step: "Stories",
+        carousel: "stories",
         image: img("soccer-fours/07-stories", BOX, "Three Instagram stories: 4v4 Mon + Wed 7PM, No keeper no score just vibes, Move your body"),
       },
       {
         kind: "box",
         step: "Stories",
+        carousel: "stories",
         image: img("soccer-fours/08-stories-2", BOX, "Three more Instagram stories: 2x a week, Grab a bib $12 per session, and a Soccer Fours sign-off over players on the pitch"),
       },
       {
@@ -192,21 +199,25 @@ export const PROJECTS: Project[] = [
       {
         kind: "bleed",
         step: "Process",
+        carousel: "process",
         image: img("keen/03-process", FULL, "Hand-drawn pouch layout sketches in marker"),
       },
       {
         kind: "box",
         step: "Iterations",
+        carousel: "process",
         image: img("keen/03b-iterations", BOX, "Three iterations of the Keen pouch, from early layout to the final Duck Confit design"),
       },
       {
         kind: "bleed",
         step: "Logo",
+        carousel: "brand",
         image: img("keen/04-logo", PANEL, "The bubbly Keen wordmark on orange"),
       },
       {
         kind: "bleed",
         step: "Illustrations",
+        carousel: "brand",
         image: img("keen/05-illustrations", PANEL, "Three dog illustrations: sitting good, the beg face, and leaping for a treat"),
       },
       {
@@ -256,21 +267,25 @@ export const PROJECTS: Project[] = [
       {
         kind: "box",
         step: "Process",
+        carousel: "process",
         image: img("spil-expo/03-process", { w: 3680, h: 1936 }, "Three poster directions: Ready Set Play, High Score and Go Beyond"),
       },
       {
         kind: "box",
         step: "Iterations",
+        carousel: "process",
         image: img("spil-expo/03b-iterations", BOX, "Poster iterations: Connect IRL, Escape to Play and Find the Fun, with maze and network line art"),
       },
       {
         kind: "bleed",
         step: "Logo",
+        carousel: "brand",
         image: img("spil-expo/04-logo", PANEL, "The SPIL wordmark in white on green"),
       },
       {
         kind: "bleed",
         step: "Colour + type",
+        carousel: "brand",
         image: img("spil-expo/05-colour-type", PANEL, "The Escape to Play lockup with green, blue, red and yellow swatches"),
       },
       {
@@ -327,16 +342,19 @@ export const PROJECTS: Project[] = [
       {
         kind: "box",
         step: "Inspiration",
+        carousel: "story",
         image: img("positive-space/02b-inspiration", BOX, "Inspiration: a bold Joy poster, a round window framing flowers and yellow cut-out figures on a street"),
       },
       {
         kind: "box",
         step: "Sketches",
+        carousel: "story",
         image: img("positive-space/02c-sketches", BOX, "Three pages of pen sketches exploring the Positive Space idea and layouts"),
       },
       {
         kind: "box",
         step: "Early direction",
+        carousel: "story",
         image: img("positive-space/02d-early-direction", BOX, "Early direction: Exhibit it, Sell it, Teach it, Host it, with empty shops relabelled as studios and supper clubs"),
       },
       {
@@ -347,11 +365,13 @@ export const PROJECTS: Project[] = [
       {
         kind: "bleed",
         step: "Logo",
+        carousel: "brand",
         image: img("positive-space/04-logo", PANEL, "The +space wordmark in cream on plum"),
       },
       {
         kind: "bleed",
         step: "Colour + icons",
+        carousel: "brand",
         image: img("positive-space/05-colour-icons", PANEL, "Six line spot icons above the colour split: 75% neutral, 20% plum, 5% yellow"),
       },
       {

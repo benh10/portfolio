@@ -2,8 +2,8 @@
 
 /*
  * Design tokens from the Ben_Portfolio Figma file (V5, light).
- * Figma sizes are drawn on a 1920 x 1080 slide, so type and spacing scale
- * with the viewport and stop at the Figma value: px / 1920 = vw.
+ * Figma sizes are drawn on a 1920 x 1080 slide; type and spacing scale
+ * with the content column (see --px below).
  *
  * Every token is a CSS variable, so a theme can override them, e.g.
  * [data-theme="dark"] { --color-page: ...; --color-ink: ...; }
@@ -22,54 +22,54 @@
   --color-ai: #4636f0;
 
   /* Type: Portfolio/* text styles */
-  --text-display-2xl: min(21.875vw, 38.8889svh); /* 420px on a 1920 x 1080 slide */
+  --text-display-2xl: min(calc(420 * var(--px)), 38.8889svh); /* 420px on a 1920 x 1080 slide */
   --text-display-2xl--line-height: 0.84;
   --text-display-2xl--letter-spacing: -0.015em;
 
-  --text-headline: clamp(48px, 7.5vw, 144px);
+  --text-headline: max(44px, calc(144 * var(--px)));
   --text-headline--line-height: 0.95;
 
   /* Project name on a brief slide */
-  --text-title: clamp(40px, 5vw, 96px);
+  --text-title: max(40px, calc(96 * var(--px)));
   --text-title--line-height: 0.95;
 
-  --text-subhead: clamp(19px, 2.5vw, 48px);
+  --text-subhead: max(19px, calc(48 * var(--px)));
   --text-subhead--line-height: 1.15;
   --text-subhead--letter-spacing: -0.02em;
 
-  --text-copy-m: clamp(18px, 2.0833vw, 40px);
+  --text-copy-m: max(18px, calc(40 * var(--px)));
   --text-copy-m--line-height: 1.18;
   --text-copy-m--letter-spacing: -0.015em;
 
-  --text-mono-xl: clamp(48px, 5vw, 96px);
+  --text-mono-xl: max(40px, calc(96 * var(--px)));
   --text-mono-xl--line-height: 0.92;
   --text-mono-xl--letter-spacing: -0.02em;
 
-  --text-mono-l: clamp(18px, 2.9167vw, 56px);
+  --text-mono-l: max(18px, calc(56 * var(--px)));
   --text-mono-l--line-height: 0.95;
 
   /* Short captions, e.g. the Soccer Fours "Before" line */
-  --text-body: clamp(16px, 1.6667vw, 32px);
+  --text-body: max(16px, calc(32 * var(--px)));
   --text-body--line-height: 1.19;
   --text-body--letter-spacing: -0.01em;
 
-  --text-tag: clamp(11px, 0.8333vw, 16px);
+  --text-tag: max(11px, calc(16 * var(--px)));
   --text-tag--line-height: 1;
   --text-tag--letter-spacing: 0.08em;
 
   /* Small wordmark in the header after the intro slide */
-  --text-wordmark: clamp(22px, 1.875vw, 36px);
+  --text-wordmark: max(20px, calc(36 * var(--px)));
   --text-wordmark--line-height: 1;
 
   /* Layout: page margins come from breakpoints (see :root below) */
   --spacing-slide-x: max(var(--page-margin), calc((100vw - var(--page-max)) / 2));
-  --spacing-slide-y: clamp(24px, 3.3333vw, 64px);
-  --spacing-gutter: clamp(16px, 1.25vw, 24px);
+  --spacing-slide-y: max(24px, calc(64 * var(--px)));
+  --spacing-gutter: max(12px, calc(24 * var(--px)));
   --spacing-gap-lg: 32px;
   /* Space between sections on a project page */
-  --spacing-section: clamp(48px, 6.6667vw, 128px);
+  --spacing-section: max(48px, calc(128 * var(--px)));
   /* Room the header takes above slide content (wordmark + gap) */
-  --spacing-header: calc(var(--text-wordmark) + clamp(24px, 2.5vw, 48px));
+  --spacing-header: calc(var(--text-wordmark) + max(24px, calc(48 * var(--px))));
   --spacing-wordmark: var(--text-wordmark);
   /* Height reserved for the bottom status line (tag line + breathing room) */
   --spacing-footer: calc(var(--text-tag) + 10px);
@@ -83,15 +83,24 @@
 }
 
 /*
- * Page margins by breakpoint. Content never grows past --page-max (the
- * 1760px content box of the 1920 Figma slide): on wider screens the extra
- * room goes into the margins, so the page stays centred. Full-bleed images
- * stop at --bleed-max.
+ * Page margins by breakpoint. Content never grows past --page-max: on
+ * wider screens the extra room goes into the margins, so the page stays a
+ * centred column (sized after Collins' case studies, Ben Dec 12).
+ *
+ * --content is the column's width, and --px is one Figma pixel scaled to
+ * it (the Figma content box is 1760 wide), so type and spacing keep the
+ * deck's proportions inside the column.
  */
 :root {
-  --page-max: 1760px;
-  --bleed-max: 1920px;
+  --page-max: 1040px;
   --page-margin: 20px;
+  --content: min(100vw - 2 * var(--page-margin), var(--page-max));
+  --px: calc(var(--content) / 1760);
+  /* Carousel card height: the next card peeks in at the right */
+  --carousel-h: min(calc(var(--content) * 0.46), 70svh);
+}
+@media (max-width: 767px) {
+  :root { --carousel-h: calc(var(--content) * 0.62); }
 }
 @media (min-width: 640px) {
   :root { --page-margin: 32px; }
