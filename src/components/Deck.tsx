@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { IndexIcon } from "@/components/IndexIcon";
-import { ProgressRail, SlideFooter } from "@/components/SlideFooter";
 
 export type Slide = {
   id: string;
@@ -278,7 +277,7 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
             <section
               key={slide.id}
               id={`slide-${slide.id}`}
-              className={`absolute inset-0 flex flex-col px-slide-x pb-[calc(var(--spacing-slide-y)+var(--spacing-footer))] ${
+              className={`absolute inset-0 flex flex-col px-slide-x pb-slide-y ${
                 "pt-[calc(var(--spacing-slide-y)+var(--spacing-header))]"
               } ${
                 dragging
@@ -312,18 +311,6 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         })}
       </div>
 
-      {/* Progress: a vertical rail in the right margin, filling top to bottom. */}
-      <ProgressRail slide={current + 1} total={total} />
-
-      {/* Status line: the current slide's label and the slide count. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-slide-x pb-slide-y">
-        <SlideFooter
-          label={slides[current]?.label ?? ""}
-          slide={current + 1}
-          total={total}
-        />
-      </div>
-
       {/* Navigation hint, middle of the right edge, forward only. Shown only
           on first load, after the content and both bars: it fades in, pulses
           a few times, and goes for good once the visitor moves on. */}
@@ -339,50 +326,10 @@ export function Deck({ slides, indexSlideId }: DeckProps) {
         </div>
       )}
 
-      {/* Hover arrows (mouse and trackpad only) */}
-      <ArrowButton dir="prev" disabled={current === 0} onClick={() => go(current - 1)} />
-      <ArrowButton dir="next" disabled={current === total - 1} onClick={() => go(current + 1)} />
-
       <p className="sr-only" aria-live="polite">
         {`Slide ${current + 1} of ${total}: ${slides[current]?.label}`}
       </p>
     </main>
-  );
-}
-
-function ArrowButton({
-  dir,
-  disabled,
-  onClick,
-}: {
-  dir: "prev" | "next";
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={dir === "prev" ? "Previous slide (←)" : "Next slide (→)"}
-      title={dir === "prev" ? "Previous (←)" : "Next (→)"}
-      className={`absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-page/80 text-ink opacity-0 backdrop-blur-sm transition-opacity duration-300 pointer-fine:flex hover:bg-page focus-visible:opacity-100 disabled:pointer-events-none group-hover/deck:opacity-100 disabled:group-hover/deck:opacity-0 ${
-        dir === "prev" ? "left-[calc(var(--spacing-slide-x)-var(--page-margin)/2-1.75rem)]" : "right-[calc(var(--spacing-slide-x)-var(--page-margin)/2-1.75rem)]"
-      }`}
-    >
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden="true"
-        className={dir === "prev" ? "rotate-180" : undefined}
-      >
-        <path d="M4 12h15M13 6l6 6-6 6" />
-      </svg>
-    </button>
   );
 }
 
