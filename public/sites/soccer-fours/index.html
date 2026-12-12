@@ -19,6 +19,11 @@
     <div class="scrim-bottom"></div>
     <nav class="nav">
       <a href="#top" class="logo"><img src="/sites/soccer-fours/img/badge.svg" alt="SoccerFours"></a>
+      <div class="nav-links">
+        <a href="#nights" class="label l14 chalk">UPCOMING</a>
+        <a href="#nights" class="label l14 chalk" data-open-pass>SEASON PASS</a>
+        <a href="#who" class="label l14 chalk">ABOUT</a>
+      </div>
       <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </nav>
     <div class="hero-type">
@@ -34,9 +39,9 @@
   </div>
 
   <!-- 02 PICK A NIGHT -->
-  <section id="nights" class="band orange pad">
-    <h2 class="hl h28">PICK A NIGHT</h2>
-    <p class="body mt12">Mondays and Wednesdays, 7–8PM. $12.</p>
+  <section id="nights" class="band orange pad nights">
+    <div class="intro"><h2 class="hl h28">PICK A NIGHT</h2>
+    <p class="body mt12">Mondays and Wednesdays, 7–8PM. $12.</p></div>
     <div class="rows mt32" data-rows></div>
   </section>
 
@@ -58,7 +63,7 @@
   </section>
 
   <!-- 04 WHO -->
-  <section id="who" class="band volt">
+  <section id="who" class="band volt split">
     <div class="pad">
       <h2 class="hl h28">EVERYONE'S WELCOME</h2>
       <p class="label l12 mt24">ALL LEVELS <i class="slash"></i> CO-ED <i class="slash"></i> COME SOLO</p>
@@ -68,7 +73,7 @@
   </section>
 
   <!-- 05 WHERE -->
-  <section class="band night pad">
+  <section class="band night pad where">
     <h2 class="hl h28 chalk">WHERE WE PLAY</h2>
     <div class="venue mt32">
       <img src="/sites/soccer-fours/img/beach.jpg" alt="Beach Chalet fields at dusk">
@@ -87,7 +92,7 @@
   </section>
 
   <!-- 06 GOOD TO KNOW -->
-  <section class="band chalkbg pad">
+  <section class="band chalkbg pad faq-band">
     <h2 class="hl h28">GOOD TO KNOW</h2>
     <dl class="faq mt32">
       <dt class="body strong">What do I bring?</dt><dd class="body">Cleats, water and something you can run in. We bring bibs, balls and goals.</dd>
@@ -99,7 +104,7 @@
   </section>
 
   <!-- 07 ACT -->
-  <section class="band lilac">
+  <section class="band lilac split">
     <div class="pad">
       <h2 class="hl h28">GRAB A BIB, HOP ON</h2>
       <p class="label l12 mt16">$12 PER SESSION <i class="slash"></i> APPLE PAY</p>
@@ -110,11 +115,13 @@
 
   <!-- 08 FOOTER -->
   <footer class="band night pad foot">
-    <img class="foot-logo" src="/sites/soccer-fours/img/badge.svg" alt="SoccerFours">
-    <p class="hl h28 chalk mt40">SEE YOU THERE</p>
+    <div><img class="foot-logo" src="/sites/soccer-fours/img/badge.svg" alt="SoccerFours">
+    <p class="hl h28 chalk mt40">SEE YOU THERE</p></div>
+    <div class="foot-info">
     <p class="label l12 chalk mt32">INSTAGRAM <i class="slash"></i> @SOCCERFOURS</p>
     <p class="label l12 chalk mt12">SOCCERFOURS.ORG</p>
     <p class="body small chalk dim mt40">Design prototype. Booking and payment are not live.</p>
+    </div>
   </footer>
 </div>
 
