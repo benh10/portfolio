@@ -58,7 +58,7 @@
   --text-tag--letter-spacing: 0.08em;
 
   /* Small wordmark in the header after the intro slide */
-  --text-wordmark: max(20px, calc(36 * var(--px)));
+  --text-wordmark: max(28px, calc(60 * var(--px)));
   --text-wordmark--line-height: 1;
 
   /* Layout: page margins come from breakpoints (see :root below) */
