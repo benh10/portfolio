@@ -86,7 +86,6 @@ a{color:inherit;text-decoration:none}
 .menu-btn{width:calc(28*var(--u));height:calc(20*var(--u));display:flex;flex-direction:column;justify-content:space-between}
 .menu-btn span{display:block;height:calc(3*var(--u));background:var(--chalk)}
 .hero-type{position:relative;padding:0 var(--m) max(calc(28*var(--u)), env(safe-area-inset-bottom))}
-.hero-kicker{margin-bottom:min(calc(24*var(--u)), 3svh)}
 .hero-4v4{
   font-size:min(calc(245 * var(--u)), 30svh);line-height:1;color:var(--chalk);letter-spacing:0;font-weight:800;
   font-variation-settings:var(--base-axes),"wght" 800,"wdth" 61.1,"YTUC" 760,"slnt" 0;
