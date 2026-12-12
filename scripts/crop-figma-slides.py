@@ -50,10 +50,20 @@ SPEC = {
  'ps07': ('positive-space','05-hoarding',FULL,'bleed'),
  'ps08': ('positive-space','06-app',FULL,'bleed'),
  'ps09': ('positive-space','07-welcome-kit',FULL,'bleed'),
+# Concept-story slides added Dec 12 (58-slide deck), named by Figma node.
+ 'sf-insp 6283:462': ('soccer-fours','03b-inspiration',BOX,'box'),
+ 'sf-wire 6283:476': ('soccer-fours','03c-story-wireframes',BOX,'box'),
+ 'keen-insp 6283:520': ('keen','02b-inspiration',BOX,'box'),
+ 'keen-iter 6283:533': ('keen','03b-iterations',BOX,'box'),
+ 'spil-insp 5946:543': ('spil-expo','02b-inspiration',BOX,'box'),
+ 'spil-iter 6283:547': ('spil-expo','03b-iterations',BOX,'box'),
+ 'ps-insp 6283:560': ('positive-space','02b-inspiration',BOX,'box'),
+ 'ps-sketch 6283:574': ('positive-space','02c-sketches',BOX,'box'),
+ 'ps-early 6283:588': ('positive-space','02d-early-direction',BOX,'box'),
 }
 meta = {}
 for name, (proj, slug, crop, mode) in SPEC.items():
-    im = Image.open(f'{src}/{name}.png').convert('RGB')
+    im = Image.open(f'{src}/{name.split()[0]}.png').convert('RGB')
     c = im.crop(tuple(v * S for v in crop))
     os.makedirs(f'{out}/{proj}', exist_ok=True)
     path = f'{out}/{proj}/{slug}.webp'

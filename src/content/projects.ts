@@ -98,6 +98,16 @@ export const PROJECTS: Project[] = [
       },
       {
         kind: "box",
+        step: "Inspiration",
+        image: img("soccer-fours/03b-inspiration", BOX, "Inspiration: a Sweat tour poster, a Nike Vamos poster and an overhead shot of a small-sided game"),
+      },
+      {
+        kind: "box",
+        step: "Story wireframes",
+        image: img("soccer-fours/03c-story-wireframes", BOX, "Four Instagram story wireframes: Bib on ball in, a pitch diagram, No score no keeper no drama, and Mondays @7pm"),
+      },
+      {
+        kind: "box",
         step: "Process",
         image: img("soccer-fours/04-process", BOX, "Story sketches and two early poster directions"),
       },
@@ -129,7 +139,7 @@ export const PROJECTS: Project[] = [
       {
         kind: "box",
         step: "Stories",
-        image: img("soccer-fours/08-stories-2", BOX, "Three more Instagram stories: 2x a week, Grab a bib $12 per session, and the Soccer Fours sign-off"),
+        image: img("soccer-fours/08-stories-2", BOX, "Three more Instagram stories: 2x a week, Grab a bib $12 per session, and a Soccer Fours sign-off over players on the pitch"),
       },
       {
         kind: "box",
@@ -143,7 +153,7 @@ export const PROJECTS: Project[] = [
       {
         kind: "box",
         step: "Booking flow",
-        image: img("soccer-fours/10-booking", BOX, "Six phone screens of the booking flow, from story link to game day reminder"),
+        image: img("soccer-fours/10-booking", BOX, "Six phone screens of the booking flow, from Grab a bib story to booking, payment, confirmation and a game day reminder"),
       },
       {
         kind: "box",
@@ -175,9 +185,19 @@ export const PROJECTS: Project[] = [
         text: "The look every dog pulls the second it hears the bag. Treats this good make even a well-behaved dog lose its manners.",
       },
       {
+        kind: "box",
+        step: "Inspiration",
+        image: img("keen/02b-inspiration", BOX, "Inspiration: a sheet of rubber-hose cartoon characters and a bright green Snuggle Up Strips ad"),
+      },
+      {
         kind: "bleed",
         step: "Process",
         image: img("keen/03-process", FULL, "Hand-drawn pouch layout sketches in marker"),
+      },
+      {
+        kind: "box",
+        step: "Iterations",
+        image: img("keen/03b-iterations", BOX, "Three iterations of the Keen pouch, from early layout to the final Duck Confit design"),
       },
       {
         kind: "bleed",
@@ -230,8 +250,18 @@ export const PROJECTS: Project[] = [
       },
       {
         kind: "box",
+        step: "Inspiration",
+        image: img("spil-expo/02b-inspiration", BOX, "Inspiration: Read This typographic poster, a Sundance Film Festival poster and a Freiburg festival poster"),
+      },
+      {
+        kind: "box",
         step: "Process",
         image: img("spil-expo/03-process", { w: 3680, h: 1936 }, "Three poster directions: Ready Set Play, High Score and Go Beyond"),
+      },
+      {
+        kind: "box",
+        step: "Iterations",
+        image: img("spil-expo/03b-iterations", BOX, "Poster iterations: Connect IRL, Escape to Play and Find the Fun, with maze and network line art"),
       },
       {
         kind: "bleed",
@@ -293,6 +323,21 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "Fill in the Blank.",
         text: "Every empty building is a blank waiting to be filled. Owners provide the space, creatives supply the idea, and the city gets to see what comes next.",
+      },
+      {
+        kind: "box",
+        step: "Inspiration",
+        image: img("positive-space/02b-inspiration", BOX, "Inspiration: a bold Joy poster, a round window framing flowers and yellow cut-out figures on a street"),
+      },
+      {
+        kind: "box",
+        step: "Sketches",
+        image: img("positive-space/02c-sketches", BOX, "Three pages of pen sketches exploring the Positive Space idea and layouts"),
+      },
+      {
+        kind: "box",
+        step: "Early direction",
+        image: img("positive-space/02d-early-direction", BOX, "Early direction: Exhibit it, Sell it, Teach it, Host it, with empty shops relabelled as studios and supper clubs"),
       },
       {
         kind: "box",
