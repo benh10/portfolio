@@ -95,7 +95,6 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "Keep It Moving.",
         text: "Pickup soccer with the welcoming, no-ego vibe of the best dance floor. Work on your moves and let loose.",
-        image: g("soccer-fours/02-concept", 1446, 1808, "Overhead shot of a 4v4 game on a green rooftop pitch"),
       },
       {
         kind: "gallery",
@@ -148,7 +147,6 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "The Beg Face.",
         text: "The look every dog pulls the second it hears the bag. Treats this good make even a well-behaved dog lose its manners.",
-        image: g("keen/02-concept", 1446, 1688, "A sheet of rubber-hose cartoon characters"),
       },
       {
         kind: "gallery",
@@ -202,7 +200,6 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "Escape to Play.",
         text: "Take the shapes of games, like asteroids, skill trees and maps, and rebuild them by hand in neon tape.",
-        image: g("spil-expo/02-concept", 1392, 1808, "Inspiration: a Sundance Film Festival poster with a black sunburst on orange"),
       },
       {
         kind: "gallery",
@@ -254,7 +251,6 @@ export const PROJECTS: Project[] = [
         step: "Concept",
         name: "Fill in the Blank.",
         text: "Every empty building is a blank waiting to be filled. Owners provide the space, creatives supply the idea, and the city gets to see what comes next.",
-        image: g("positive-space/02-concept", 1400, 1808, "Inspiration: a bold Joy poster with nested orange squares on purple"),
       },
       {
         kind: "box",
