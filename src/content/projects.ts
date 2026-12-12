@@ -38,6 +38,8 @@ export type Project = {
   title: string;
   summary: string;
   slides: ProjectSlide[];
+  /** The large preview on the home page's project list. */
+  cover: Img;
   /** A working coded site, shown live in a phone frame after the slide
    *  with this step, with a button to open it full screen. */
   liveSite?: { src: string; afterStep: string; title: string };
@@ -84,6 +86,7 @@ export const PROJECTS: Project[] = [
       afterStep: "Website + booking",
       title: "The Soccer Fours site, live",
     },
+    cover: img("soccer-fours/07-brand-world", FULL, "A street wall layered with Soccer Fours posters, flyers and lightbox signs"),
     slides: [
       {
         kind: "brief",
@@ -136,6 +139,7 @@ export const PROJECTS: Project[] = [
     title: "Keen",
     summary:
       "Launching human-grade Melbourne dog treats with packaging and a website that stand out on the shelf.",
+    cover: img("keen/06-bowls", FULL, "Two orange Keen dog bowls"),
     slides: [
       {
         kind: "brief",
@@ -189,6 +193,7 @@ export const PROJECTS: Project[] = [
     slug: "spil-expo",
     title: "SPIL Expo",
     summary: "Giving a brand-new Copenhagen gaming expo an identity people notice.",
+    cover: img("spil-expo/11-brand-world", FULL, "A phone pass, lanyard badges and a Collect all six pin card on SPIL blue"),
     slides: [
       {
         kind: "brief",
@@ -240,6 +245,7 @@ export const PROJECTS: Project[] = [
     title: "Positive Space",
     summary:
       "Turning Sheffield’s empty buildings into homes for local creatives, with a brand and booking app.",
+    cover: img("positive-space/07-welcome-kit", FULL, "The Positive Space welcome kit booklet with a key on a yellow background"),
     slides: [
       {
         kind: "brief",
