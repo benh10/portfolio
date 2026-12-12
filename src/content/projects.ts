@@ -76,7 +76,7 @@ export const PROJECTS: Project[] = [
     liveSite: {
       src: "/sites/soccer-fours",
       afterStep: "Website",
-      title: "The Soccer Fours mobile site, live",
+      title: "The Soccer Fours site, live",
     },
     slides: [
       {

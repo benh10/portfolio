@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, ScreenVideo } from "@/content/projects";
 import { IndexIcon } from "@/components/IndexIcon";
 import { ProjectStatus } from "@/components/project/ProjectStatus";
+import { LiveSite } from "@/components/project/LiveSite";
 
 /**
  * A case study as one long scrolling page: the deck's slides in order,
@@ -167,36 +168,6 @@ function Picture({
           aria-hidden="true"
         />
       ))}
-    </div>
-  );
-}
-
-/**
- * The coded site running live in a phone-sized frame, so it can be
- * scrolled and tapped in place, with Expand to open it full screen.
- */
-function LiveSite({ src, title }: { src: string; title: string }) {
-  return (
-    <div className="reveal flex flex-col items-center gap-gutter px-slide-x">
-      <div className="w-[min(390px,100%)] overflow-hidden rounded-[44px] border-[10px] border-ink bg-ink shadow-[0_24px_64px_-24px_rgb(0_0_0/0.35)]">
-        <iframe
-          src={src}
-          title={title}
-          loading="lazy"
-          className="block h-[min(844px,78svh)] w-full rounded-[34px] bg-white"
-        />
-      </div>
-      <a
-        href={src}
-        target="_blank"
-        rel="noreferrer"
-        className="group inline-flex items-center gap-2 font-mono text-tag uppercase text-ink-label transition-colors hover:text-ink"
-      >
-        Expand
-        <svg viewBox="0 0 16 16" className="size-[1.1em]" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <path d="M9.5 2.5h4v4M13.5 2.5 8 8M6.5 13.5h-4v-4M2.5 13.5 8 8" />
-        </svg>
-      </a>
     </div>
   );
 }
