@@ -9,7 +9,7 @@ const VENUES = [
 ];
 // every dated session the page can book (placeholder dates: the next three weeks)
 const NIGHTS = VENUES.flatMap(v => v.dates.map(([date,ymd,left]) => ({
-  id:`${v.id}-${ymd}`, date, day:v.day, place:v.place, left, maps:v.maps, time:date, start:`${ymd}T190000`, end:`${ymd}T200000` })))
+  id:`${v.id}-${ymd}`, date, day:v.day, place:v.place, area:v.area, left, maps:v.maps, time:date, start:`${ymd}T190000`, end:`${ymd}T200000` })))
   .sort((a,b) => a.start.localeCompare(b.start));
 const PASSES = [
   { id:'pmon', time:'MON', place:'BEACH CHALET', meta:'30 NOV – 22 FEB', price:'$132', desc:'12 sessions · Mondays', title:'MONDAYS', maps:VENUES[0].maps },
@@ -75,7 +75,7 @@ function checkout(item, kind){
   if(kind === 'night'){
     $('[data-co-kicker]').textContent = item.date;
     $('[data-co-title]').textContent = '7–8PM';
-    $('[data-co-place]').innerHTML = item.place + (item.id==='mon' ? ` ${SLASH} GOLDEN GATE PARK` : ` ${SLASH} MISSION`);
+    $('[data-co-place]').innerHTML = item.place + ` ${SLASH} ${item.area}`;
     $('[data-co-desc]').textContent = '1 session · 60 min';
     $('[data-co-price]').textContent = '$12';
   } else {
