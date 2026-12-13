@@ -117,14 +117,14 @@ a{color:inherit;text-decoration:none}
 /* ---------- pick a night: next two nights as buttons (Figma H3b) + later dates list ---------- */
 .booking{margin-top:calc(32*var(--u))}
 .next{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(12*var(--u))}
-.night-btn{--lean:calc(12*var(--u));display:flex;align-items:stretch;width:100%;padding:0;background:none;border:0;color:var(--night);text-align:left;cursor:pointer;font:inherit}
+.night-btn{display:flex;align-items:stretch;width:100%;padding:0;background:none;border:0;color:var(--night);text-align:left;cursor:pointer;font:inherit}
 .night-btn .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(4*var(--u));padding:calc(16*var(--u)) calc(14*var(--u));background:#fff}
 .night-btn .d-full{display:none}
 .night-btn .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .night-btn .muted,.date-row .muted{opacity:.6}
 .few{font-weight:600}
-.night-btn .go{display:flex;align-items:center;gap:calc(8*var(--u));padding:0 calc(8*var(--u) + var(--lean));margin-left:calc(-1 * var(--lean));
-  background:var(--night);color:var(--chalk);clip-path:polygon(var(--lean) 0,100% 0,calc(100% - var(--lean)) 100%,0 100%);white-space:nowrap}
+.night-btn .go{display:flex;align-items:center;gap:calc(8*var(--u));padding:0 calc(16*var(--u));
+  background:var(--night);color:var(--chalk);white-space:nowrap}
 .night-btn .go .arrow{--cap:14}
 .night-btn:hover .go .arrow,.date-row:hover .book .arrow,.text-link:hover .arrow{transform:translateX(3px)}
 .more-links{display:flex;gap:calc(24*var(--u));margin-top:calc(24*var(--u))}
@@ -213,10 +213,9 @@ a{color:inherit;text-decoration:none}
   .nights{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g)}
   .nights .intro{grid-column:1 / 7}
   .nights .booking{grid-column:7 / 13;margin-top:0}
-  .night-btn{--lean:calc(15*var(--u))}
   .night-btn .info{padding:calc(20*var(--u)) calc(24*var(--u))}
   .night-btn .d-full{display:inline}.night-btn .d-short{display:none}
-  .night-btn .go{padding:0 calc(20*var(--u) + var(--lean))}
+  .night-btn .go{padding:0 calc(28*var(--u))}
   .date-row{padding:calc(20*var(--u)) 0}
   .row{padding:calc(28*var(--u)) 0}
   .row .bar,.row .bar .label{--h:44;--cap:18}
