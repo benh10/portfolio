@@ -26,7 +26,7 @@ export function CopyEmail({ email }: { email: string }) {
       onClick={copy}
       data-track="Contact click"
       data-track-link="Email copy"
-      className="group inline-flex cursor-pointer items-center gap-[0.35em] text-copy-m font-bold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
+      className="group inline-flex cursor-pointer items-center gap-[0.35em] font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
       aria-label={copied ? `${email} copied` : `Copy ${email}`}
     >
       <ReplyArrow />

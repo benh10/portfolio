@@ -166,6 +166,54 @@
    top of the index, which fades in once the intro has finished. */
 .home-main {
   --home-gap: max(72px, calc(200 * var(--px)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-gap);
+}
+/* Phones/tablets: the side column dissolves so the order is
+   intro, index, contact. */
+.home-side {
+  display: contents;
+}
+.home-about {
+  order: 1;
+}
+.home-index {
+  order: 2;
+}
+.home-contact {
+  order: 3;
+}
+/* Desktop: two columns. Left = intro + contact, pinned while the index
+   (right) scrolls; the index rows are already sized to one screen. */
+@media (min-width: 1024px) {
+  .home-main {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0;
+    align-items: start;
+  }
+  .home-side {
+    position: sticky;
+    top: var(--spacing-header);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100svh - var(--spacing-header) - 2 * var(--spacing-slide-y));
+  }
+  .home-side > section {
+    padding-right: max(24px, calc(80 * var(--px)));
+  }
+  .home-index {
+    padding-left: 0;
+  }
+  .home-about.intro-peek {
+    min-height: 0;
+    padding-top: 0;
+  }
+  .home-contact {
+    padding-bottom: 0;
+  }
 }
 .intro-peek {
   --peek-h: max(72px, 12svh);
