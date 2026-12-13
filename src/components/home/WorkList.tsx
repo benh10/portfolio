@@ -11,12 +11,12 @@ const ENGINEERING = [
   },
   {
     name: "Meta",
-    summary: "Instagram on the web, safer DMs, encrypted backups.",
+    summary: "Instagram web, safer DMs, encrypted backups.",
     src: "/work/engineering/meta.webp",
   },
   {
     name: "Oculus",
-    summary: "Web apps on Quest, watching together in VR.",
+    summary: "Web apps and watching together in VR.",
     src: "/work/engineering/oculus.webp",
   },
 ];
@@ -57,7 +57,7 @@ export function WorkList() {
                     {p.title}
                   </span>
                   <span className="work-summary truncate text-ink-secondary max-sm:hidden">
-                    {p.summary}
+                    {p.blurb}
                   </span>
                 </span>
               </Link>
