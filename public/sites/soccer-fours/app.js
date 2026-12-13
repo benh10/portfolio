@@ -42,7 +42,7 @@ function renderRows(){
   $('[data-next]').innerHTML = NIGHTS.slice(0,2).map(n => `
     <button class="night-btn" data-book="${n.id}">
       <span class="info"><span class="body strong"><span class="d-full">${full(n)}</span><span class="d-short">${nice(n.date)}</span></span>
-        <span class="body small"><span class="muted">${cap(n.place)} / 7–8PM</span>${spots(n,'<span class="d-full">spots </span>left')}</span></span>
+        <span class="body small"><span class="muted">${cap(n.place)}<span class="d-full"> / 7–8PM</span></span>${spots(n,'<span class="d-full">spots </span>left')}</span></span>
       <span class="go label l14">BOOK<span class="d-full"> $12</span> <i class="arrow"></i></span>
     </button>`).join('');
   const weeks = [['NEXT WEEK', NIGHTS.slice(2,4)], ['WEEK AFTER', NIGHTS.slice(4,6)]];
