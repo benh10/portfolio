@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Metrics } from "@/components/Metrics";
+import { introOnceScript } from "@/components/home/IntroOnce";
 
 // Big Shoulders' opsz axis replaces "Big Shoulders Display": at display
 // sizes the browser picks the display cut on its own (font-optical-sizing).
@@ -31,8 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${bigShoulders.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introOnceScript }} />
+      </head>
       <body>
         {children}
         <Metrics />
