@@ -10,19 +10,14 @@ const LINKS: ContactLink[] = [
 /** Figma "Contact - 27". */
 export function ContactSlide() {
   return (
-    <div className="flex flex-1 flex-col justify-between gap-gap-lg pb-[clamp(24px,5.8333vw,112px)]">
-      <h2 className="font-headline text-headline leading-none font-extrabold">
-        Let’s Meet
-      </h2>
-      <div className="flex max-w-[52rem] flex-col gap-[clamp(24px,2.4479vw,47px)]">
-        <div className="flex flex-col gap-[1.15em] text-subhead text-ink-secondary">
-          <p>
-            I’m looking for a role on a product or brand team starting in early
-            2027.
-          </p>
-          <p>If that sounds like your team, I’d love to chat.</p>
-        </div>
-        <ul className="flex flex-col gap-gutter">
+    <div className="flex flex-col gap-[max(10px,calc(20*var(--px)))]">
+      <h2 className="text-body font-semibold">Let’s Meet</h2>
+      <div className="flex max-w-[52rem] flex-col gap-[max(16px,calc(32*var(--px)))]">
+        <p className="text-body text-ink-secondary">
+          I’m looking for a role on a product or brand team starting in early
+          2027. If that sounds like your team, I’d love to chat.
+        </p>
+        <ul className="flex flex-col gap-[0.5em] text-body">
           <li>
             <CopyEmail email="bholland655@gmail.com" />
           </li>
@@ -35,7 +30,7 @@ export function ContactSlide() {
                 {...(link.href.startsWith("http")
                   ? { target: "_blank", rel: "noreferrer" }
                   : {})}
-                className="group inline-flex items-center gap-[0.35em] text-copy-m font-bold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
+                className="group inline-flex items-center gap-[0.35em] font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
               >
                 <ReplyArrow />
                 {link.label}

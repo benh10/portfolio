@@ -165,13 +165,72 @@
 /* The intro is sized to leave room at the bottom of the screen for the
    top of the index, which fades in once the intro has finished. */
 .home-main {
+  /* No header on home (Ben: no wordmark), so nothing to reserve above. */
+  --spacing-header: 0px;
   --home-gap: max(72px, calc(200 * var(--px)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-gap);
 }
-.intro-peek {
-  --peek-h: max(72px, 12svh);
-  min-height: calc(
-    100svh - var(--spacing-header) - var(--home-gap) - var(--peek-h)
-  );
+/* Phones/tablets: the side column dissolves so the order is
+   intro, index, contact. */
+.home-side {
+  display: contents;
+}
+.home-about {
+  order: 1;
+}
+.home-index {
+  order: 2;
+}
+.home-contact {
+  order: 3;
+}
+/* Desktop: two columns. Left = intro + contact, pinned while the index
+   (right) scrolls; the index rows are already sized to one screen. */
+@media (min-width: 1024px) {
+  .home-main {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    gap: 0;
+    align-items: start;
+    padding-top: var(--spacing-slide-y);
+  }
+  .home-side {
+    position: sticky;
+    top: var(--spacing-header);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100svh - var(--spacing-header) - 2 * var(--spacing-slide-y));
+  }
+  .home-side > section {
+    padding-right: max(24px, calc(80 * var(--px)));
+  }
+  .home-index {
+    padding-left: 0;
+  }
+  /* Smaller intro type beside the index (Ben: room for the summaries). */
+  .home-about h1 {
+    font-size: max(40px, calc(72 * var(--px)));
+  }
+  .home-about p {
+    font-size: calc(var(--text-subhead) * 0.85);
+  }
+  /* Summaries may wrap to a second line rather than being cut off. */
+  .work-list .work-summary {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.25;
+  }
+  .home-about {
+    padding-top: 0;
+  }
+  .home-contact {
+    padding-bottom: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
