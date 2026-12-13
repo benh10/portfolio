@@ -267,5 +267,5 @@ a.bar,button.bar{clip-path:none;padding:0 calc(var(--hp) * .5)}
 }
 
 /* upright button labels (Ben, Dec 13): no kit slant, no shear on buttons; hero bar + labels elsewhere keep the slant */
-a.bar .label,button.bar .label,.night-btn .go,.date-row .book,.text-link{
+a.bar .label,button.bar .label,.night-btn .go,.date-row .book,.text-link,.back,.linkish{
   font-variation-settings:var(--base-axes),"wght" 800,"wdth" 70,"YTUC" 760,"slnt" 0;transform:none}

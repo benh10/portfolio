@@ -12,9 +12,9 @@ const NIGHTS = VENUES.flatMap(v => v.dates.map(([date,ymd,left]) => ({
   id:`${v.id}-${ymd}`, date, day:v.day, place:v.place, area:v.area, left, maps:v.maps, time:date, start:`${ymd}T190000`, end:`${ymd}T200000` })))
   .sort((a,b) => a.start.localeCompare(b.start));
 const PASSES = [
-  { id:'pmon', time:'MON', place:'BEACH CHALET', meta:'30 NOV – 22 FEB', price:'$132', desc:'12 sessions · Mondays', title:'MONDAYS', maps:VENUES[0].maps },
-  { id:'pwed', time:'WED', place:'FRANKLIN SQ', meta:'2 DEC – 24 FEB', price:'$120', desc:'11 sessions · Wednesdays', title:'WEDNESDAYS', maps:VENUES[1].maps },
-  { id:'pboth', time:'MON + WED', place:'BOTH NIGHTS', meta:'WINTER PASS', price:'$200', desc:'Every session · both nights', title:'BOTH NIGHTS', maps:VENUES[0].maps, chalk:true },
+  { id:'pmon', time:'MON', place:'BEACH CHALET', meta:'30 NOV – 22 FEB', price:'$132', desc:'12 sessions / Mondays', title:'MONDAYS', maps:VENUES[0].maps },
+  { id:'pwed', time:'WED', place:'FRANKLIN SQ', meta:'2 DEC – 24 FEB', price:'$120', desc:'11 sessions / Wednesdays', title:'WEDNESDAYS', maps:VENUES[1].maps },
+  { id:'pboth', time:'MON + WED', place:'BOTH NIGHTS', meta:'WINTER PASS', price:'$200', desc:'Every session / both nights', title:'BOTH NIGHTS', maps:VENUES[0].maps, chalk:true },
 ];
 // spots only show once a night is close to full (Ben)
 const ALMOST_FULL = 10;
@@ -52,8 +52,11 @@ function renderRows(){
       <span class="d"><span class="body strong">${nice(n.date)}</span><span class="body small muted">${cap(n.place)} / 7–8PM</span></span>
       <span class="book label l12">BOOK <i class="arrow"></i></span>
     </button>`).join('')}`).join('');
-  $('[data-pass-rows]').innerHTML = PASSES.map(p =>
-    row(p.title, bar(p.price,'bar--night',`data-buy="${p.id}"`), p.chalk ? 'Beach Chalet and Franklin Square' : `${cap(p.place)} · ${cap(p.meta)}`)).join('');
+  // pass rows use the same card + Night block as Pick a night
+  $('[data-pass-rows]').innerHTML = PASSES.map(p => `<button class="night-btn" data-buy="${p.id}">
+      <span class="info"><span class="body strong">${cap(p.title)}</span>
+        <span class="body small"><span class="muted">${p.chalk ? 'Beach Chalet and Franklin Square' : `${cap(p.place)} / ${cap(p.meta)}`}</span></span></span>
+      <span class="go label l14">${p.price} <i class="arrow"></i></span></button>`).join('');
 }
 const cap = s => s.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\bSq\b/,'Square');
 
@@ -84,7 +87,7 @@ function checkout(item, kind){
     $('[data-co-kicker]').textContent = item.date;
     $('[data-co-title]').textContent = '7–8PM';
     $('[data-co-place]').innerHTML = item.place + ` ${SLASH} ${item.area}`;
-    $('[data-co-desc]').textContent = '1 session · 60 min';
+    $('[data-co-desc]').textContent = '1 session / 60 min';
     $('[data-co-price]').textContent = '$12';
   } else {
     $('[data-co-kicker]').textContent = 'WINTER SEASON';
