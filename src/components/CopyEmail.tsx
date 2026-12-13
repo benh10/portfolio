@@ -30,7 +30,7 @@ export function CopyEmail({ email }: { email: string }) {
       <ReplyArrow />
       {email}
       <span
-        className={`ml-[0.15em] inline-flex items-center gap-[0.3em] text-[0.7em] font-semibold no-underline transition-opacity ${
+        className={`ml-[0.15em] inline-flex max-sm:hidden items-center gap-[0.3em] text-[0.7em] font-semibold no-underline transition-opacity ${
           copied
             ? "opacity-100"
             : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -62,6 +62,24 @@ export function CopyEmail({ email }: { email: string }) {
             <path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" />
           </svg>
         )}
+      </span>
+      {/* Phones: a small toast at the bottom of the screen instead of the inline tick. */}
+      <span
+        className={`pointer-events-none fixed bottom-[max(24px,env(safe-area-inset-bottom))] left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-page no-underline shadow-lg transition-[opacity,translate] duration-200 sm:hidden ${
+          copied ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+        }`}
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+        Copied to clipboard
       </span>
       <span role="status" className="sr-only">
         {copied ? "Email copied to clipboard" : ""}
