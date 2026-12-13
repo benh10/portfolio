@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Metrics } from "@/components/Metrics";
 
 // Big Shoulders' opsz axis replaces "Big Shoulders Display": at display
 // sizes the browser picks the display cut on its own (font-optical-sizing).
@@ -32,7 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${bigShoulders.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Metrics />
+      </body>
     </html>
   );
 }

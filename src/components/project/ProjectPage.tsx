@@ -1,7 +1,12 @@
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Img, Project, ProjectSlide, ScreenVideo } from "@/content/projects";
+import type {
+  Img,
+  Project,
+  ProjectSlide,
+  ScreenVideo,
+} from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
 import { Carousel } from "@/components/project/Carousel";
@@ -13,7 +18,13 @@ import { Carousel } from "@/components/project/Carousel";
  * bottom names the current step (hidden over full-bleed images, as in the
  * deck) and a rail in the right margin shows how far down you are.
  */
-export function ProjectPage({ project, next }: { project: Project; next: Project }) {
+export function ProjectPage({
+  project,
+  next,
+}: {
+  project: Project;
+  next: Project;
+}) {
   return (
     <>
       <SiteHeader back />
@@ -26,7 +37,11 @@ export function ProjectPage({ project, next }: { project: Project; next: Project
                 <Carousel label={slide.step} images={slide.images} />
               </section>
             ) : (
-              <section data-step={i} aria-label={slide.step} className="px-slide-x">
+              <section
+                data-step={i}
+                aria-label={slide.step}
+                className="px-slide-x"
+              >
                 <SectionBody project={project} slide={slide} first={i === 0} />
               </section>
             )}
@@ -40,7 +55,6 @@ export function ProjectPage({ project, next }: { project: Project; next: Project
 
         <NextProject project={next} />
       </main>
-
     </>
   );
 }
@@ -61,16 +75,25 @@ function SectionBody({
       return (
         <div
           className={`grid items-center gap-[max(24px,calc(64*var(--px)))] ${
-            slide.image ? "md:grid-cols-[minmax(0,1fr)_minmax(0,40%)]" : "py-[max(48px,calc(192*var(--px)))]"
+            slide.image
+              ? "md:grid-cols-[minmax(0,1fr)_minmax(0,40%)]"
+              : "py-[max(48px,calc(192*var(--px)))]"
           }`}
         >
           <div className="flex flex-col gap-[max(16px,calc(32*var(--px)))]">
-            <h2 className="font-headline text-headline leading-none font-extrabold">{slide.name}</h2>
+            <h2 className="font-headline text-headline leading-none font-extrabold">
+              {slide.name}
+            </h2>
             <p className="max-w-[calc(1240*var(--px))] text-subhead text-ink-secondary max-md:max-w-none">
               {slide.text}
             </p>
           </div>
-          {slide.image && <Picture image={slide.image} sizes="(min-width: 768px) 420px, 100vw" />}
+          {slide.image && (
+            <Picture
+              image={slide.image}
+              sizes="(min-width: 768px) 420px, 100vw"
+            />
+          )}
         </div>
       );
     case "before":
@@ -85,7 +108,11 @@ function SectionBody({
     case "box":
       return (
         <div>
-          <Picture image={slide.image} sizes="(min-width: 1100px) 1040px, 100vw" videos={slide.videos} />
+          <Picture
+            image={slide.image}
+            sizes="(min-width: 1100px) 1040px, 100vw"
+            videos={slide.videos}
+          />
         </div>
       );
     case "gallery":
@@ -93,14 +120,25 @@ function SectionBody({
     case "bleed":
       return (
         <div>
-          <Picture image={slide.image} sizes="(min-width: 1100px) 1040px, 100vw" />
+          <Picture
+            image={slide.image}
+            sizes="(min-width: 1100px) 1040px, 100vw"
+          />
         </div>
       );
   }
 }
 
 /** Opening section: title and summary bottom left, 4:5 hero on the right. */
-function Brief({ project, image, eager }: { project: Project; image: Img; eager: boolean }) {
+function Brief({
+  project,
+  image,
+  eager,
+}: {
+  project: Project;
+  image: Img;
+  eager: boolean;
+}) {
   return (
     <div className="flex flex-col-reverse gap-gutter md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,52%)]">
       <div className="flex flex-col justify-end gap-[max(16px,calc(32*var(--px)))]">
@@ -176,17 +214,28 @@ function NextProject({ project }: { project: Project }) {
     <nav aria-label="Next project" className="px-slide-x">
       <Link
         href={`/${project.slug}`}
+        data-track="Project click"
+        data-track-project={project.slug}
+        data-track-from="next project"
         className="group flex items-center justify-between gap-gutter border-t border-hairline pt-[max(24px,calc(48*var(--px)))]"
       >
         <span className="flex flex-col gap-[0.4em]">
-          <span className="font-mono text-tag text-ink-label uppercase">Next</span>
+          <span className="font-mono text-tag text-ink-label uppercase">
+            Next
+          </span>
           <span className="font-headline text-headline leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
             {project.title}
           </span>
         </span>
         {brief && brief.kind === "brief" && (
           <span className="relative aspect-[110/138] w-[max(64px,calc(138*var(--px)))] shrink-0 overflow-hidden">
-            <Image src={brief.image.src} alt="" fill sizes="140px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+            <Image
+              src={brief.image.src}
+              alt=""
+              fill
+              sizes="140px"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
           </span>
         )}
       </Link>

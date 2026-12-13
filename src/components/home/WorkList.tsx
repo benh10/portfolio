@@ -41,7 +41,13 @@ export function WorkList() {
         <ol className="flex flex-col border-b border-hairline">
           {PROJECTS.map((p, i) => (
             <li key={p.slug} className="border-t border-hairline">
-              <Link href={`/${p.slug}`} className={rowClass}>
+              <Link
+                href={`/${p.slug}`}
+                className={rowClass}
+                data-track="Project click"
+                data-track-project={p.slug}
+                data-track-from="index"
+              >
                 <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
                   <Image
                     src={p.cover.src}

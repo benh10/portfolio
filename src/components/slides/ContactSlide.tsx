@@ -30,6 +30,8 @@ export function ContactSlide() {
             <li key={link.label}>
               <a
                 href={link.href}
+                data-track="Contact click"
+                data-track-link={link.label}
                 {...(link.href.startsWith("http")
                   ? { target: "_blank", rel: "noreferrer" }
                   : {})}
