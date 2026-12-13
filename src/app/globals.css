@@ -145,9 +145,8 @@
  * navigation hint fades in and pulses.
  */
 /*
- * Home intro: the headline, then the lead-in, then the down arrow ease in
- * one after another (set --delay on each). The arrow's line draws down,
- * then it drifts gently to say "scroll".
+ * Home intro: the headline, then the lead-in, then the index ease in one
+ * after another (set --delay on each).
  */
 @keyframes intro-in {
   from {
@@ -155,31 +154,8 @@
     transform: translateY(16px);
   }
 }
-@keyframes line-draw {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes drift {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(8px);
-  }
-}
 .intro-in {
   animation: intro-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
-}
-.arrow-in {
-  animation:
-    intro-in 0.8s ease-out var(--delay, 0s) both,
-    drift 2.4s ease-in-out calc(var(--delay, 0s) + 1.6s) infinite;
-}
-.arrow-in .arrow-line {
-  transform-origin: top;
-  animation: line-draw 1s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
 }
 
 /* The intro is sized to leave room at the bottom of the screen for the
@@ -195,9 +171,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-in,
-  .arrow-in,
-  .arrow-in .arrow-line {
+  .intro-in {
     animation: none;
   }
 }

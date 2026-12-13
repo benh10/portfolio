@@ -191,7 +191,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "spil-expo",
-    title: "SPIL Expo",
+    title: "SPIL Gaming Expo",
     summary: "Giving a brand-new Copenhagen gaming expo an identity people notice.",
     cover: img("spil-expo/11-brand-world", FULL, "A phone pass, lanyard badges and a Collect all six pin card on SPIL blue"),
     slides: [
