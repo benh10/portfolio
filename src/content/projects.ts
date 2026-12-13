@@ -205,7 +205,11 @@ export const PROJECTS: Project[] = [
     blurb: "Packaging and a website for Melbourne dog treats.",
     summary:
       "Launching human-grade Melbourne dog treats with packaging and a website that stand out on the shelf.",
-    cover: img("keen/06-bowls", FULL, "Two orange Keen dog bowls"),
+    cover: img(
+      "keen/brand-world",
+      FULL,
+      "Three Keen biscuit pouches, a kraft box and bowls of bone biscuits, top down",
+    ),
     slides: [
       {
         kind: "brief",
@@ -286,7 +290,11 @@ export const PROJECTS: Project[] = [
       {
         kind: "bleed",
         step: "Brand world",
-        image: img("keen/06-bowls", FULL, "Two orange Keen dog bowls"),
+        image: img(
+          "keen/brand-world",
+          FULL,
+          "Three Keen biscuit pouches, a kraft box and bowls of bone biscuits, top down",
+        ),
       },
     ],
   },
