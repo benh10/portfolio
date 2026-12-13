@@ -30,59 +30,69 @@ const imgSizes = "(min-width: 1100px) 260px, 180px";
 /**
  * The home page's project list, like the deck's index but roomier: one row
  * per project with a brand-world preview on the left and the number, name
- * and one-line summary on the right, between hairlines. The engineering
- * companies follow in the same row style.
+ * and one-line summary on the right, between hairlines. Two labelled
+ * groups: the Shillington coursework, then the engineering companies.
  */
 export function WorkList() {
   return (
-    <ol className="work-list flex flex-col border-b border-hairline">
-      {PROJECTS.map((p, i) => (
-        <li key={p.slug} className="border-t border-hairline">
-          <Link href={`/${p.slug}`} className={rowClass}>
-            <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
-              <Image
-                src={p.cover.src}
-                alt={p.cover.alt}
-                fill
-                sizes={imgSizes}
-                priority={i === 0}
-                className={imgClass}
-              />
-            </span>
-            <span className="work-text flex min-w-0 flex-col">
-              <span className="work-title font-headline leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
-                {p.title}
-              </span>
-              <span className="work-summary truncate text-ink-secondary max-sm:hidden">
-                {p.summary}
-              </span>
-            </span>
-          </Link>
-        </li>
-      ))}
-      {ENGINEERING.map((e) => (
-        <li key={e.name} className="border-t border-hairline">
-          <div className={rowClass}>
-            <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
-              <Image
-                src={e.src}
-                alt={`${e.name} work`}
-                fill
-                sizes={imgSizes}
-                className="object-cover"
-              />
-            </span>
-            <span className="work-text flex min-w-0 flex-col">
-              <span className="work-title font-headline leading-[0.95] font-extrabold uppercase">
-                {e.name}
-              </span>
-              <span className="work-summary truncate text-ink-secondary max-sm:hidden">
-                {e.summary}
-              </span>
-            </span>
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div className="work-list flex flex-col gap-(--group-gap)">
+      <div>
+        <h2 className="work-group">Shillington Graphic Design Course</h2>
+        <ol className="flex flex-col border-b border-hairline">
+          {PROJECTS.map((p, i) => (
+            <li key={p.slug} className="border-t border-hairline">
+              <Link href={`/${p.slug}`} className={rowClass}>
+                <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
+                  <Image
+                    src={p.cover.src}
+                    alt={p.cover.alt}
+                    fill
+                    sizes={imgSizes}
+                    priority={i === 0}
+                    className={imgClass}
+                  />
+                </span>
+                <span className="work-text flex min-w-0 flex-col">
+                  <span className="work-title font-headline leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
+                    {p.title}
+                  </span>
+                  <span className="work-summary truncate text-ink-secondary max-sm:hidden">
+                    {p.summary}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        <h2 className="work-group">Engineering, 2018–26</h2>
+        <ol className="flex flex-col border-b border-hairline">
+          {ENGINEERING.map((e) => (
+            <li key={e.name} className="border-t border-hairline">
+              <div className={rowClass}>
+                <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
+                  <Image
+                    src={e.src}
+                    alt={`${e.name} work`}
+                    fill
+                    sizes={imgSizes}
+                    className="object-cover"
+                  />
+                </span>
+                <span className="work-text flex min-w-0 flex-col">
+                  <span className="work-title font-headline leading-[0.95] font-extrabold uppercase">
+                    {e.name}
+                  </span>
+                  <span className="work-summary truncate text-ink-secondary max-sm:hidden">
+                    {e.summary}
+                  </span>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }
