@@ -43,14 +43,14 @@ function renderRows(){
     <button class="night-btn" data-book="${n.id}">
       <span class="info"><span class="body strong"><span class="d-full">${full(n)}</span><span class="d-short">${nice(n.date)}</span></span>
         <span class="body small"><span class="muted">${cap(n.place)}<span class="d-full"> / 7–8PM</span></span>${spots(n,'<span class="d-full">spots </span>left')}</span></span>
-      <span class="go label l14">BOOK<span class="d-full"> $12</span> <i class="arrow"></i></span>
+      <span class="go label l14">BOOK <i class="arrow"></i></span>
     </button>`).join('');
   const weeks = [['NEXT WEEK', NIGHTS.slice(2,4)], ['WEEK AFTER', NIGHTS.slice(4,6)]];
   $('[data-later-list]').innerHTML = weeks.map(([w, ns]) => `
     <p class="label l12 week">${w}</p>${ns.map(n => `
     <button class="date-row" data-book="${n.id}">
       <span class="d"><span class="body strong">${nice(n.date)}</span><span class="body small muted">${cap(n.place)} / 7–8PM</span></span>
-      <span class="book label l12">BOOK $12 <i class="arrow"></i></span>
+      <span class="book label l12">BOOK <i class="arrow"></i></span>
     </button>`).join('')}`).join('');
   $('[data-pass-rows]').innerHTML = PASSES.map(p =>
     row(p.title, bar(p.price,'bar--night',`data-buy="${p.id}"`), p.chalk ? 'Beach Chalet and Franklin Square' : `${cap(p.place)} · ${cap(p.meta)}`)).join('');
