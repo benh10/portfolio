@@ -19,9 +19,9 @@ export function HomeView({ audience }: { audience?: Audience }) {
           <section
             id="about"
             aria-label="About"
-            className="home-about intro-peek flex flex-col px-slide-x pt-[max(24px,calc(96*var(--px)))] pb-slide-y"
+            className="home-about flex flex-col px-slide-x pt-[max(48px,calc(96*var(--px)))]"
           >
-            <div className="mt-auto flex flex-col gap-[max(10px,calc(20*var(--px)))] lg:mt-0">
+            <div className="flex flex-col gap-[max(10px,calc(20*var(--px)))]">
               <h1 className="intro-in font-headline text-title leading-[0.95] font-extrabold">
                 I’m Ben, a design engineer in San Francisco.
               </h1>

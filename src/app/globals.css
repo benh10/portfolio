@@ -225,19 +225,12 @@
     -webkit-box-orient: vertical;
     line-height: 1.25;
   }
-  .home-about.intro-peek {
-    min-height: 0;
+  .home-about {
     padding-top: 0;
   }
   .home-contact {
     padding-bottom: 0;
   }
-}
-.intro-peek {
-  --peek-h: max(72px, 12svh);
-  min-height: calc(
-    100svh - var(--spacing-header) - var(--home-gap) - var(--peek-h)
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {
