@@ -1,6 +1,5 @@
 import type { Audience } from "@/content/audiences";
 import { HomeMemory } from "./HomeMemory";
-import { SiteHeader } from "@/components/SiteHeader";
 import { WorkList } from "./WorkList";
 import { ContactSlide } from "@/components/slides/ContactSlide";
 import { IntroOnce } from "./IntroOnce";
@@ -13,7 +12,6 @@ export function HomeView({ audience }: { audience?: Audience }) {
     <>
       <IntroOnce />
       <HomeMemory path={audience ? `/for/${audience.slug}` : "/"} />
-      <SiteHeader />
       <main className="home-main pb-section lg:pb-0">
         {/* Desktop: two columns, intro + contact on the left (sticky), the
             index on the right. Phones: intro, index, then contact. */}

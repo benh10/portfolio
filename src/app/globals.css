@@ -165,6 +165,8 @@
 /* The intro is sized to leave room at the bottom of the screen for the
    top of the index, which fades in once the intro has finished. */
 .home-main {
+  /* No header on home (Ben: no wordmark), so nothing to reserve above. */
+  --spacing-header: 0px;
   --home-gap: max(72px, calc(200 * var(--px)));
   display: flex;
   flex-direction: column;
@@ -192,6 +194,7 @@
     grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     gap: 0;
     align-items: start;
+    padding-top: var(--spacing-slide-y);
   }
   .home-side {
     position: sticky;
