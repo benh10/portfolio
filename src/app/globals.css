@@ -195,6 +195,12 @@
     gap: 0;
     align-items: start;
     padding-top: var(--spacing-slide-y);
+    /* Home only: a wider column (1320 vs the site's 1040) so the intro
+       has room beside the index. Type keeps the site's scale. */
+    --spacing-slide-x: max(
+      var(--page-margin),
+      calc((100vw - 1320px) / 2)
+    );
   }
   .home-side {
     position: sticky;
