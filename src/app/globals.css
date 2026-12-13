@@ -210,7 +210,10 @@
   grid-template-columns: calc(var(--thumb-h) * 16 / 9) minmax(0, 1fr);
 }
 .work-list .work-title {
-  font-size: min(var(--text-title), calc(var(--thumb-h) * 0.42));
+  font-size: min(calc(var(--text-title) * 0.85), calc(var(--thumb-h) * 0.34));
+}
+.work-list .work-text {
+  gap: clamp(6px, calc(var(--thumb-h) * 0.16), 18px);
 }
 .work-list .work-summary {
   font-size: min(var(--text-body), max(13px, calc(var(--thumb-h) * 0.2)));

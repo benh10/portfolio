@@ -49,7 +49,7 @@ export function WorkList() {
                 className={imgClass}
               />
             </span>
-            <span className="flex min-w-0 flex-col gap-[max(4px,calc(10*var(--px)))]">
+            <span className="work-text flex min-w-0 flex-col">
               <span className="work-title font-headline leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
                 {p.title}
               </span>
@@ -72,7 +72,7 @@ export function WorkList() {
                 className="object-cover"
               />
             </span>
-            <span className="flex min-w-0 flex-col gap-[max(4px,calc(10*var(--px)))]">
+            <span className="work-text flex min-w-0 flex-col">
               <span className="work-title font-headline leading-[0.95] font-extrabold uppercase">
                 {e.name}
               </span>
