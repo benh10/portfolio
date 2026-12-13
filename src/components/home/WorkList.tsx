@@ -66,7 +66,7 @@ export function WorkList() {
         </ol>
       </div>
       <div>
-        <h2 className="work-group">Engineering, 2018–26</h2>
+        <h2 className="work-group">Professional experience</h2>
         <ol className="flex flex-col border-b border-hairline">
           {ENGINEERING.map((e) => (
             <li key={e.name} className="border-t border-hairline">
