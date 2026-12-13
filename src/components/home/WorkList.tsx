@@ -2,35 +2,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 // Past engineering work: no pages yet, so these rows don't link.
 const ENGINEERING = [
   {
     name: "Roblox",
-    tag: "Engineering · Games · 2025–26",
     summary: "Server-driven UI, events and badges, game page videos.",
     src: "/work/engineering/roblox.webp",
   },
   {
     name: "Meta",
-    tag: "Engineering · Messaging · 2021–24",
     summary: "Instagram on the web, safer DMs, encrypted backups.",
     src: "/work/engineering/meta.webp",
   },
   {
     name: "Oculus",
-    tag: "Engineering · VR · 2018–21",
     summary: "Web apps on Quest, watching together in VR.",
     src: "/work/engineering/oculus.webp",
   },
 ];
 
 const rowClass =
-  "group grid items-center gap-[max(16px,calc(48*var(--px)))] py-[max(20px,calc(48*var(--px)))] sm:grid-cols-[minmax(0,42%)_minmax(0,1fr)]";
+  "work-row group grid items-center gap-[max(14px,calc(40*var(--px)))]";
 const imgClass =
   "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none";
-const imgSizes = "(min-width: 1100px) 440px, (min-width: 640px) 42vw, 100vw";
+const imgSizes = "(min-width: 1100px) 260px, 180px";
 
 /**
  * The home page's project list, like the deck's index but roomier: one row
@@ -40,11 +35,11 @@ const imgSizes = "(min-width: 1100px) 440px, (min-width: 640px) 42vw, 100vw";
  */
 export function WorkList() {
   return (
-    <ol className="flex flex-col border-b border-hairline">
+    <ol className="work-list flex flex-col border-b border-hairline">
       {PROJECTS.map((p, i) => (
         <li key={p.slug} className="border-t border-hairline">
           <Link href={`/${p.slug}`} className={rowClass}>
-            <span className="relative block aspect-video overflow-hidden rounded-[6px] bg-placeholder">
+            <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
               <Image
                 src={p.cover.src}
                 alt={p.cover.alt}
@@ -54,14 +49,13 @@ export function WorkList() {
                 className={imgClass}
               />
             </span>
-            <span className="flex flex-col gap-[max(8px,calc(20*var(--px)))]">
-              <span className="font-mono text-tag text-ink-tertiary">
-                {pad(i + 1)}
-              </span>
-              <span className="font-headline text-title leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
+            <span className="flex min-w-0 flex-col gap-[max(4px,calc(10*var(--px)))]">
+              <span className="work-title font-headline leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
                 {p.title}
               </span>
-              <span className="text-body text-ink-secondary">{p.summary}</span>
+              <span className="work-summary truncate text-ink-secondary max-sm:hidden">
+                {p.summary}
+              </span>
             </span>
           </Link>
         </li>
@@ -69,7 +63,7 @@ export function WorkList() {
       {ENGINEERING.map((e) => (
         <li key={e.name} className="border-t border-hairline">
           <div className={rowClass}>
-            <span className="relative block aspect-video overflow-hidden rounded-[6px] bg-placeholder">
+            <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
               <Image
                 src={e.src}
                 alt={`${e.name} work`}
@@ -78,14 +72,13 @@ export function WorkList() {
                 className="object-cover"
               />
             </span>
-            <span className="flex flex-col gap-[max(8px,calc(20*var(--px)))]">
-              <span className="font-mono text-tag text-ink-tertiary uppercase">
-                {e.tag}
-              </span>
-              <span className="font-headline text-title leading-[0.95] font-extrabold uppercase">
+            <span className="flex min-w-0 flex-col gap-[max(4px,calc(10*var(--px)))]">
+              <span className="work-title font-headline leading-[0.95] font-extrabold uppercase">
                 {e.name}
               </span>
-              <span className="text-body text-ink-secondary">{e.summary}</span>
+              <span className="work-summary truncate text-ink-secondary max-sm:hidden">
+                {e.summary}
+              </span>
             </span>
           </div>
         </li>

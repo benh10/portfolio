@@ -22,7 +22,10 @@
   --color-ai: #4636f0;
 
   /* Type: Portfolio/* text styles */
-  --text-display-2xl: min(calc(420 * var(--px)), 38.8889svh); /* 420px on a 1920 x 1080 slide */
+  --text-display-2xl: min(
+    calc(420 * var(--px)),
+    38.8889svh
+  ); /* 420px on a 1920 x 1080 slide */
   --text-display-2xl--line-height: 0.84;
   --text-display-2xl--letter-spacing: -0.015em;
 
@@ -62,14 +65,19 @@
   --text-wordmark--line-height: 1;
 
   /* Layout: page margins come from breakpoints (see :root below) */
-  --spacing-slide-x: max(var(--page-margin), calc((100vw - var(--page-max)) / 2));
+  --spacing-slide-x: max(
+    var(--page-margin),
+    calc((100vw - var(--page-max)) / 2)
+  );
   --spacing-slide-y: max(24px, calc(64 * var(--px)));
   --spacing-gutter: max(12px, calc(24 * var(--px)));
   --spacing-gap-lg: 32px;
   /* Space between sections on a project page */
   --spacing-section: max(48px, calc(128 * var(--px)));
   /* Room the header takes above slide content (wordmark + gap) */
-  --spacing-header: calc(var(--text-wordmark) + max(24px, calc(48 * var(--px))));
+  --spacing-header: calc(
+    var(--text-wordmark) + max(24px, calc(48 * var(--px)))
+  );
   --spacing-wordmark: var(--text-wordmark);
   /* Height reserved for the bottom status line (tag line + breathing room) */
   --spacing-footer: calc(var(--text-tag) + 10px);
@@ -100,19 +108,29 @@
   --carousel-h: min(calc(var(--content) * 0.46), 70svh);
 }
 @media (max-width: 767px) {
-  :root { --carousel-h: calc(var(--content) * 0.62); }
+  :root {
+    --carousel-h: calc(var(--content) * 0.62);
+  }
 }
 @media (min-width: 640px) {
-  :root { --page-margin: 32px; }
+  :root {
+    --page-margin: 32px;
+  }
 }
 @media (min-width: 1024px) {
-  :root { --page-margin: 48px; }
+  :root {
+    --page-margin: 48px;
+  }
 }
 @media (min-width: 1440px) {
-  :root { --page-margin: 64px; }
+  :root {
+    --page-margin: 64px;
+  }
 }
 @media (min-width: 1920px) {
-  :root { --page-margin: 80px; }
+  :root {
+    --page-margin: 80px;
+  }
 }
 
 @layer base {
@@ -170,4 +188,30 @@
   .arrow-in .arrow-line {
     animation: none;
   }
+}
+
+/* Home index: every row (4 projects + 3 engineering companies) is sized
+   from the viewport height so the whole list fits on one screen. */
+.work-list {
+  --rows: 7;
+  --row: max(
+    64px,
+    calc(
+      (100svh - var(--spacing-header) - 2 * var(--spacing-slide-y)) /
+        var(--rows)
+    )
+  );
+  --row-pad: clamp(6px, calc(var(--row) * 0.1), 18px);
+  --thumb-h: calc(var(--row) - 2 * var(--row-pad));
+}
+.work-list .work-row {
+  height: var(--row);
+  padding-block: var(--row-pad);
+  grid-template-columns: calc(var(--thumb-h) * 16 / 9) minmax(0, 1fr);
+}
+.work-list .work-title {
+  font-size: min(var(--text-title), calc(var(--thumb-h) * 0.42));
+}
+.work-list .work-summary {
+  font-size: min(var(--text-body), max(13px, calc(var(--thumb-h) * 0.2)));
 }
