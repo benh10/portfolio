@@ -17,21 +17,14 @@ export default function Home() {
         >
           <div className="mt-auto flex flex-col gap-[max(16px,calc(40*var(--px)))]">
             <h1 className="intro-in font-headline text-title leading-[0.95] font-extrabold">
-              I’m Ben,{" "}
-              <span className="text-ink-secondary">
-                a design engineer in San Francisco.
-              </span>
+              I’m Ben, a design engineer in San Francisco.
             </h1>
-            <div
-              className="intro-in flex max-w-[calc(1240*var(--px))] flex-col gap-[max(12px,calc(24*var(--px)))] text-subhead font-semibold max-md:max-w-none"
+            <p
+              className="intro-in max-w-[calc(1240*var(--px))] text-subhead text-ink-secondary max-md:max-w-none"
               style={{ "--delay": "0.6s" } as React.CSSProperties}
             >
-              <p>I design &amp; build products, from the brand to the code.</p>
-              <p className="text-ink-secondary">
-                Here are four projects from Shillington’s Graphic Design Course,
-                and eight years of engineering at Roblox, Meta and Oculus.
-              </p>
-            </div>
+              I design and build products, from the brand to the code.
+            </p>
           </div>
         </section>
 
