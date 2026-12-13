@@ -13,24 +13,26 @@ export default function Home() {
         <section
           id="about"
           aria-label="About"
-          className="intro-peek flex flex-col justify-between gap-[max(40px,calc(96*var(--px)))] px-slide-x pt-[max(24px,calc(96*var(--px)))] pb-slide-y"
+          className="intro-peek flex flex-col gap-[max(40px,calc(96*var(--px)))] px-slide-x pt-[max(24px,calc(96*var(--px)))] pb-slide-y"
         >
-          <h1 className="intro-in font-headline text-headline leading-[0.95] font-extrabold">
-            I’m Ben,{" "}
-            <span className="text-ink-secondary">
-              a design engineer in San Francisco.
-            </span>
-          </h1>
-          <p
-            className="intro-in max-w-[calc(1240*var(--px))] text-subhead font-semibold max-md:max-w-none"
-            style={{ "--delay": "0.6s" } as React.CSSProperties}
-          >
-            I design &amp; build products, from the brand to the code.{" "}
-            <span className="text-ink-secondary">
-              Here are four projects from Shillington’s Graphic Design Course,
-              and eight years of engineering at Roblox, Meta and Oculus.
-            </span>
-          </p>
+          <div className="my-auto flex flex-col gap-[max(16px,calc(40*var(--px)))]">
+            <h1 className="intro-in font-headline text-title leading-[0.95] font-extrabold">
+              I’m Ben,{" "}
+              <span className="text-ink-secondary">
+                a design engineer in San Francisco.
+              </span>
+            </h1>
+            <p
+              className="intro-in max-w-[calc(1240*var(--px))] text-subhead font-semibold max-md:max-w-none"
+              style={{ "--delay": "0.6s" } as React.CSSProperties}
+            >
+              I design &amp; build products, from the brand to the code.{" "}
+              <span className="text-ink-secondary">
+                Here are four projects from Shillington’s Graphic Design Course,
+                and eight years of engineering at Roblox, Meta and Oculus.
+              </span>
+            </p>
+          </div>
           <a
             href="#index"
             aria-label="See the work"
