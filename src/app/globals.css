@@ -154,6 +154,10 @@
     transform: translateY(16px);
   }
 }
+[data-intro-seen] .intro-in {
+  animation: none;
+}
+
 .intro-in {
   animation: intro-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
 }

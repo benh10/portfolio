@@ -141,6 +141,8 @@ function MobileGallery({ images, label }: { images: Img[]; label: string }) {
       <button
         type="button"
         onClick={show}
+        data-track="Gallery open"
+        data-track-gallery={label}
         className="block w-full cursor-pointer rounded-[24px] bg-white p-3 text-left shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]"
         aria-label={`Explore the gallery: ${label}`}
       >

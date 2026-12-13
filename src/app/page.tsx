@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { WorkList } from "@/components/home/WorkList";
 import { ContactSlide } from "@/components/slides/ContactSlide";
+import { IntroOnce } from "@/components/home/IntroOnce";
 
 // Home: a short intro that leads into the work, each project as a large
 // preview linking to its own page (/keen etc.), then the engineering
@@ -8,6 +9,7 @@ import { ContactSlide } from "@/components/slides/ContactSlide";
 export default function Home() {
   return (
     <>
+      <IntroOnce />
       <SiteHeader />
       <main className="home-main flex flex-col gap-(--home-gap) pb-section">
         <section
