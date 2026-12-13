@@ -54,8 +54,9 @@ export default function Home() {
 
         <section
           id="index"
+          style={{ "--delay": "2.6s" } as React.CSSProperties}
           aria-label="Work"
-          className="flex scroll-mt-slide-y flex-col px-slide-x"
+          className="intro-in flex scroll-mt-slide-y flex-col px-slide-x"
         >
           <WorkList />
         </section>
