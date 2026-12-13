@@ -16,7 +16,7 @@ import { Carousel } from "@/components/project/Carousel";
 export function ProjectPage({ project, next }: { project: Project; next: Project }) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader back />
 
       <main className="flex flex-col gap-section pb-section">
         {project.slides.map((slide, i) => (
