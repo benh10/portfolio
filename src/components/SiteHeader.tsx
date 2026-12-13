@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { HOME_KEY } from "@/components/home/HomeMemory";
 
 /**
  * Home: the wordmark. Project pages: just a back arrow to the index.
@@ -12,6 +13,8 @@ import { useEffect, useRef, useState } from "react";
 export function SiteHeader({ back = false }: { back?: boolean }) {
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
+  // Back to whichever home page this visitor came in on.
+  const home = useSyncExternalStore(noop, savedHome, () => "/");
 
   useEffect(() => {
     let frame = 0;
@@ -41,7 +44,7 @@ export function SiteHeader({ back = false }: { back?: boolean }) {
     >
       {back ? (
         <Link
-          href="/#index"
+          href={`${home}#index`}
           className="-m-2 flex p-2 transition-opacity hover:opacity-60"
           aria-label="Back to the index"
         >
@@ -59,7 +62,7 @@ export function SiteHeader({ back = false }: { back?: boolean }) {
         </Link>
       ) : (
         <Link
-          href="/"
+          href={home}
           className="-ml-[0.036em] font-headline text-wordmark font-extrabold uppercase transition-opacity hover:opacity-60"
           aria-label="Ben Holland, home"
         >
@@ -68,4 +71,13 @@ export function SiteHeader({ back = false }: { back?: boolean }) {
       )}
     </header>
   );
+}
+
+const noop = () => () => {};
+function savedHome() {
+  try {
+    return sessionStorage.getItem(HOME_KEY) || "/";
+  } catch {
+    return "/";
+  }
 }
