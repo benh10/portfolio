@@ -121,7 +121,7 @@ a.bar,button.bar{clip-path:none;padding:0 calc(var(--hp) * .5)}
 .booking{margin-top:calc(32*var(--u))}
 .next{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(12*var(--u))}
 .night-btn{display:flex;align-items:stretch;width:100%;padding:0;background:none;border:0;color:var(--night);text-align:left;cursor:pointer;font:inherit}
-.night-btn .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(4*var(--u));padding:calc(16*var(--u)) calc(14*var(--u));background:#fff}
+.night-btn .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(4*var(--u));padding:calc(16*var(--u)) calc(14*var(--u));background:var(--chalk)}
 .night-btn .d-full{display:none}
 .night-btn .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .night-btn .muted,.date-row .muted{opacity:.6}
