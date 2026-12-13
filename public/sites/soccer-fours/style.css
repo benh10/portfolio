@@ -115,9 +115,10 @@ a{color:inherit;text-decoration:none}
 .meter i.on{opacity:1}
 
 /* ---------- about + game (one section) ---------- */
-.about-photo{position:relative;height:calc(520*var(--u));display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--m) calc(40*var(--u))}
+.about-photo{position:relative;height:calc(520*var(--u));display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--m) calc(56*var(--u))}
 .scrim-fade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,13,13,.25),rgba(13,13,13,.1) 40%,rgba(13,13,13,.8))}
 .statement{position:relative}
+.statement-end{margin-top:calc(16*var(--u))}
 .about-text{padding:calc(56*var(--u)) var(--m)}
 .about-body{margin-top:calc(24*var(--u))}
 .scrim-full{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,13,13,.55),rgba(13,13,13,.25) 40%,rgba(13,13,13,.85))}
@@ -190,16 +191,20 @@ a{color:inherit;text-decoration:none}
   .row .bar,.row .bar .label{--h:44;--cap:18}
   .meter{width:calc(120*var(--u));height:calc(10*var(--u))}
 
-  .about{display:grid;grid-template-columns:1fr 1fr;min-height:calc(800*var(--u))}
-  .about-photo{position:absolute;top:0;right:0;width:50%;height:100%;padding:0 var(--m) calc(72*var(--u))}
-  .about-text{grid-column:1;display:flex;flex-direction:column;justify-content:center;padding:calc(96*var(--u)) var(--m)}
-  .about-text > *{max-width:calc(560*var(--u))}
+  /* splits: text sits on grid columns 1–5 or 8–12 (122u from the seam), like Figma web/desktop split inset */
+  .about{display:grid;grid-template-columns:1fr 1fr;min-height:calc(480*var(--u))}
+  .about-photo{position:absolute;top:0;right:0;width:50%;height:100%;padding:calc(96*var(--u)) var(--m);justify-content:space-between;align-items:center;text-align:center}
+  .statement-end{margin-top:0}
+  .about-head .label{display:none}
+  .about-text{grid-column:1;display:flex;flex-direction:column;justify-content:center;padding:calc(96*var(--u)) calc(122*var(--u)) calc(96*var(--u)) var(--m)}
   .about .facts{grid-template-columns:1fr 1fr;column-gap:var(--g);row-gap:calc(40*var(--u));margin-top:calc(64*var(--u))}
 
   .split{display:grid;grid-template-columns:1fr 1fr}
-  .split .pad{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:calc(640*var(--u))}
+  .split .pad{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:calc(480*var(--u));padding-right:calc(122*var(--u))}
   .split .photo-band{position:absolute;top:0;right:0;width:50%;height:100%}
-  .split .pad > *{max-width:calc(560*var(--u))}
+  .split .pad .mt24{margin-top:calc(32*var(--u))}
+  .split--photo-left .pad{grid-column:2;padding-left:calc(122*var(--u));padding-right:var(--m)}
+  .split--photo-left .photo-band{right:auto;left:0}
 
   .where{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--g)}
   .where > h2{grid-column:1 / -1}
