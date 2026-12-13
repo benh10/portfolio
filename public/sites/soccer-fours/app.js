@@ -41,8 +41,11 @@ function renderRows(){
       <div class="venue-head"><img src="${v.img}" alt="${v.alt}"><div class="scrim-bottom"></div>
         <div class="venue-cap"><p class="label l12 chalk">${v.days} ${SLASH} ${v.area}</p><h3 class="hl h28 chalk mt8">${v.place}</h3></div></div>
       <div class="dates">${NIGHTS.filter(n => n.place===v.place).map(n => `
-        <div class="date-row"><div class="d"><h4 class="hl h22">${n.date}</h4>${n.left <= ALMOST_FULL ? meter(n.left) : ''}</div>
-          ${bar('BOOK  $12','bar--night',`data-book="${n.id}"`)}</div>`).join('')}</div>
+        <button class="date-row" data-book="${n.id}">
+          <span class="d"><span class="body strong">${n.date.replace(/^(\w)(\w+) (\d+) (\w)(\w+)$/, (m,a,b,c,d,e) => `${a}${b.toLowerCase()} ${c} ${d}${e.toLowerCase()}`)}</span>
+            <span class="body small"><span class="muted">7–8PM</span>${n.left <= ALMOST_FULL ? ` <span class="few">/ ${n.left} spots left</span>` : ''}</span></span>
+          <span class="book label l12">BOOK $12 <i class="arrow"></i></span>
+        </button>`).join('')}</div>
     </div>`).join('');
   $('[data-pass-rows]').innerHTML = PASSES.map(p =>
     row(p.title, bar(p.price,'bar--night',`data-buy="${p.id}"`), p.chalk ? 'Beach Chalet and Franklin Square' : `${cap(p.place)} · ${cap(p.meta)}`)).join('');
