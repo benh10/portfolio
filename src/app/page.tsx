@@ -14,25 +14,38 @@ export default function Home() {
         <section
           id="about"
           aria-label="About"
-          className="flex min-h-[calc(70svh-var(--spacing-header))] flex-col justify-between gap-gutter px-slide-x pt-[max(24px,calc(96*var(--px)))]"
+          className="flex min-h-[calc(100svh-var(--spacing-header)-var(--spacing-slide-y))] flex-col justify-between gap-[max(40px,calc(96*var(--px)))] px-slide-x pt-[max(24px,calc(96*var(--px)))] pb-slide-y"
         >
-          <h1 className="font-headline text-headline leading-[0.95] font-extrabold">
+          <h1 className="intro-in font-headline text-headline leading-[0.95] font-extrabold">
             I’m Ben, <span className="text-ink-secondary">a design engineer in San Francisco.</span>
           </h1>
-          <p className="max-w-[calc(1100*var(--px))] text-subhead text-ink-secondary max-md:max-w-none">
-            I design &amp; build products, from the brand to the code.
-          </p>
+          <div className="flex flex-col gap-[max(32px,calc(80*var(--px)))]">
+            <p
+              className="intro-in max-w-[calc(1240*var(--px))] text-subhead font-semibold max-md:max-w-none"
+              style={{ "--delay": "0.6s" } as React.CSSProperties}
+            >
+              I design &amp; build products, from the brand to the code. After eight years
+              engineering at Oculus, Meta and Roblox, I wanted to train my eye as much as my code.{" "}
+              <span className="text-ink-secondary">
+                So I joined Shillington’s 13-week Graphic Design Course. The four projects that
+                follow are from it.
+              </span>
+            </p>
+            <a
+              href="#index"
+              aria-label="See the work"
+              className="arrow-in w-fit text-ink"
+              style={{ "--delay": "1.4s" } as React.CSSProperties}
+            >
+              <svg width="20" height="72" viewBox="0 0 20 72" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path className="arrow-line" d="M10 0v70" />
+                <path d="M2 62l8 8 8-8" />
+              </svg>
+            </a>
+          </div>
         </section>
 
-        <section id="index" aria-label="Work" className="flex scroll-mt-slide-y flex-col gap-[max(40px,calc(96*var(--px)))] px-slide-x">
-          <p className="max-w-[calc(1240*var(--px))] text-subhead font-semibold max-md:max-w-none">
-            After eight years engineering at Oculus, Meta and Roblox, I wanted to train my eye as
-            much as my code.{" "}
-            <span className="text-ink-secondary">
-              So I joined Shillington’s 13-week Graphic Design Course. The four projects that follow
-              are from it.
-            </span>
-          </p>
+        <section id="index" aria-label="Work" className="flex scroll-mt-slide-y flex-col px-slide-x">
           <WorkList />
         </section>
 

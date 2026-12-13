@@ -126,61 +126,48 @@
  * in, the progress rail draws in and the status line fades in, then the
  * navigation hint fades in and pulses.
  */
-@keyframes fade-in {
+/*
+ * Home intro: the headline, then the lead-in, then the down arrow ease in
+ * one after another (set --delay on each). The arrow's line draws down,
+ * then it drifts gently to say "scroll".
+ */
+@keyframes intro-in {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
+    transform: translateY(16px);
   }
 }
-
-@keyframes hint-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(0.97);
-  }
-}
-
-.animate-subhead-in {
-  animation: fade-in 0.8s cubic-bezier(0.33, 1, 0.68, 1) 0.5s both;
-}
-
-@keyframes rule-in {
+@keyframes line-draw {
   from {
     transform: scaleY(0);
   }
-  to {
-    transform: scaleY(1);
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
   }
 }
-
-/* Progress rail draws in top to bottom, then the status line fades in. */
-.animate-rule-in {
-  transform-origin: center top;
-  animation: rule-in 1.1s cubic-bezier(0.65, 0, 0.35, 1) 1.2s both;
+.intro-in {
+  animation: intro-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
 }
-
-.animate-footer-text-in {
-  animation: fade-in 0.6s ease-out 1.9s both;
-}
-
-.animate-hint-in {
+.arrow-in {
   animation:
-    fade-in 0.5s ease-out 2.5s both,
-    hint-pulse 1.2s ease-in-out 3.1s 3;
+    intro-in 0.8s ease-out var(--delay, 0s) both,
+    drift 2.4s ease-in-out calc(var(--delay, 0s) + 1.6s) infinite;
+}
+.arrow-in .arrow-line {
+  transform-origin: top;
+  animation: line-draw 1s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-subhead-in,
-  .animate-rule-in,
-  .animate-footer-text-in,
-  .animate-hint-in {
+  .intro-in,
+  .arrow-in,
+  .arrow-in .arrow-line {
     animation: none;
   }
 }
