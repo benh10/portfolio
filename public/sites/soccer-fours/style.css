@@ -114,11 +114,33 @@ a{color:inherit;text-decoration:none}
 .meter i{background:var(--night);opacity:.2;transition:opacity .25s ease;transform:skewX(-11.9deg)}
 .meter i.on{opacity:1}
 
+/* ---------- pick a night: venue columns (Figma option B) ---------- */
+.venues{display:grid;gap:calc(48*var(--u));margin-top:calc(32*var(--u))}
+.venue-head{position:relative;height:calc(200*var(--u));display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24*var(--u));overflow:hidden}
+.venue-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.venue-head .scrim-bottom{height:70%}
+.venue-cap{position:relative}
+.dates{display:grid;gap:calc(16*var(--u));margin-top:calc(24*var(--u))}
+.dates{gap:0}
+.date-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:calc(16*var(--u));padding:calc(16*var(--u)) 0;
+  background:none;border:0;border-bottom:1px solid rgba(13,13,13,.14);color:var(--night);text-align:left;cursor:pointer;font:inherit}
+.date-row .d{display:flex;flex-direction:column;gap:calc(4*var(--u))}
+.date-row .muted{opacity:.6}
+.date-row .few{opacity:1;font-weight:600}
+.date-row .book{display:inline-flex;align-items:center;gap:calc(8*var(--u))}
+.date-row .book .arrow{--cap:12}
+.date-row:hover .book .arrow{transform:translateX(3px)}
+.date-row .arrow,.text-link .arrow{transition:transform .2s ease}
+.text-link{display:inline-flex;align-items:center;gap:calc(8*var(--u));background:none;border:0;cursor:pointer;white-space:nowrap}
+.text-link .arrow{--cap:12}
+.text-link:hover .arrow{transform:translateX(3px)}
+.pass-strip{display:flex;align-items:center;justify-content:space-between;gap:calc(24*var(--u));background:var(--night);padding:calc(24*var(--u));margin-top:calc(48*var(--u))}
+
 /* ---------- about + game (one section) ---------- */
-.about-photo{position:relative;height:calc(520*var(--u));display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--m) calc(56*var(--u))}
+.about-photo{position:relative;height:calc(520*var(--u));display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(56*var(--u)) var(--m)}
 .scrim-fade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,13,13,.25),rgba(13,13,13,.1) 40%,rgba(13,13,13,.8))}
 .statement{position:relative}
-.statement-end{margin-top:calc(16*var(--u))}
+.statement-end{margin-top:0}
 .about-text{padding:calc(56*var(--u)) var(--m)}
 .about-body{margin-top:calc(24*var(--u))}
 .scrim-full{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,13,13,.55),rgba(13,13,13,.25) 40%,rgba(13,13,13,.85))}
@@ -131,7 +153,7 @@ a{color:inherit;text-decoration:none}
 .photo-band.short{height:calc(280*var(--u))}
 
 /* ---------- 05 where ---------- */
-.venue img{width:100%;height:calc(200*var(--u));object-fit:cover}
+.venue img{width:100%;height:calc(200*var(--u));object-fit:cover;object-position:50% 72%}
 
 /* ---------- 06 faq (no dividers: spacing only) ---------- */
 .faq dt{margin-top:calc(28*var(--u))}
@@ -184,9 +206,11 @@ a{color:inherit;text-decoration:none}
   .hero-4v4{font-size:min(calc(400 * var(--u)), 36svh)}
   .bar--hero{--h:72}.bar--hero .label{--cap:36}
 
-  .nights{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g)}
-  .nights .intro{grid-column:1 / 6}
-  .nights .rows{grid-column:7 / 13;margin-top:0}
+  .venues{grid-template-columns:1fr 1fr;column-gap:var(--g);margin-top:calc(48*var(--u))}
+  .venue-head{height:calc(280*var(--u))}
+  .date-row{padding:calc(20*var(--u)) 0}
+  .date-row .book .arrow{--cap:14}
+  .pass-strip{padding:calc(24*var(--u)) calc(32*var(--u))}
   .row{padding:calc(28*var(--u)) 0}
   .row .bar,.row .bar .label{--h:44;--cap:18}
   .meter{width:calc(120*var(--u));height:calc(10*var(--u))}
