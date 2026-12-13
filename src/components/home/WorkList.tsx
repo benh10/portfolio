@@ -33,13 +33,26 @@ const imgSizes = "(min-width: 1100px) 260px, 180px";
  * and one-line summary on the right, between hairlines. Two labelled
  * groups: the Shillington coursework, then the engineering companies.
  */
-export function WorkList() {
+export function WorkList({
+  order = [],
+  experienceFirst = false,
+}: {
+  order?: string[];
+  experienceFirst?: boolean;
+}) {
+  const rank = (slug: string) => {
+    const i = order.indexOf(slug);
+    return i < 0 ? order.length : i;
+  };
+  const projects = [...PROJECTS].sort((a, b) => rank(a.slug) - rank(b.slug));
   return (
-    <div className="work-list flex flex-col gap-(--group-gap)">
+    <div
+      className={`work-list flex gap-(--group-gap) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
+    >
       <div>
         <h2 className="work-group">Shillington Graphic Design Course</h2>
         <ol className="flex flex-col border-b border-hairline">
-          {PROJECTS.map((p, i) => (
+          {projects.map((p, i) => (
             <li key={p.slug} className="border-t border-hairline">
               <Link
                 href={`/${p.slug}`}

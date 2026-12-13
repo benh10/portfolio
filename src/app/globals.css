@@ -159,7 +159,7 @@
 }
 
 .intro-in {
-  animation: intro-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
+  animation: intro-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
 }
 
 /* The intro is sized to leave room at the bottom of the screen for the
