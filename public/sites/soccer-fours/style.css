@@ -114,27 +114,31 @@ a{color:inherit;text-decoration:none}
 .meter i{background:var(--night);opacity:.2;transition:opacity .25s ease;transform:skewX(-11.9deg)}
 .meter i.on{opacity:1}
 
-/* ---------- pick a night: venue columns (Figma option B) ---------- */
-.venues{display:grid;gap:calc(48*var(--u));margin-top:calc(32*var(--u))}
-.venue-head{position:relative;height:calc(200*var(--u));display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24*var(--u));overflow:hidden}
-.venue-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
-.venue-head .scrim-bottom{height:70%}
-.venue-cap{position:relative}
-.dates{display:grid;gap:calc(16*var(--u));margin-top:calc(24*var(--u))}
-.dates{gap:0}
+/* ---------- pick a night: next two nights as buttons (Figma H3b) + later dates list ---------- */
+.booking{margin-top:calc(32*var(--u))}
+.next{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(12*var(--u))}
+.night-btn{--lean:calc(14*var(--u));display:flex;align-items:stretch;width:100%;padding:0;background:#fff;border:1px solid var(--night);color:var(--night);text-align:left;cursor:pointer;font:inherit}
+.night-btn .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(4*var(--u));padding:calc(16*var(--u))}
+.night-btn .d-full{display:none}
+.night-btn .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.night-btn .muted,.date-row .muted{opacity:.6}
+.few{font-weight:600}
+.night-btn .go{display:flex;align-items:center;gap:calc(8*var(--u));padding:0 calc(16*var(--u)) 0 calc(16*var(--u) + var(--lean));margin-left:calc(-1 * var(--lean));
+  background:var(--night);color:var(--chalk);clip-path:polygon(var(--lean) 0,100% 0,100% 100%,0 100%);white-space:nowrap}
+.night-btn .go .arrow{--cap:14}
+.night-btn:hover .go .arrow,.date-row:hover .book .arrow,.text-link:hover .arrow{transform:translateX(3px)}
+.more-links{display:flex;gap:calc(24*var(--u));margin-top:calc(24*var(--u))}
+.later{margin-top:calc(24*var(--u))}
+.later .week{opacity:.5;padding-bottom:calc(8*var(--u));border-bottom:1px solid rgba(13,13,13,.14);margin-top:calc(24*var(--u))}
+.later .week:first-child{margin-top:0}
 .date-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:calc(16*var(--u));padding:calc(16*var(--u)) 0;
   background:none;border:0;border-bottom:1px solid rgba(13,13,13,.14);color:var(--night);text-align:left;cursor:pointer;font:inherit}
 .date-row .d{display:flex;flex-direction:column;gap:calc(4*var(--u))}
-.date-row .muted{opacity:.6}
-.date-row .few{opacity:1;font-weight:600}
 .date-row .book{display:inline-flex;align-items:center;gap:calc(8*var(--u))}
 .date-row .book .arrow{--cap:12}
-.date-row:hover .book .arrow{transform:translateX(3px)}
-.date-row .arrow,.text-link .arrow{transition:transform .2s ease}
-.text-link{display:inline-flex;align-items:center;gap:calc(8*var(--u));background:none;border:0;cursor:pointer;white-space:nowrap}
+.arrow{transition:transform .2s ease}
+.text-link{display:inline-flex;align-items:center;gap:calc(8*var(--u));background:none;border:0;cursor:pointer;white-space:nowrap;color:inherit}
 .text-link .arrow{--cap:12}
-.text-link:hover .arrow{transform:translateX(3px)}
-.pass-strip{display:flex;align-items:center;justify-content:space-between;gap:calc(24*var(--u));background:var(--night);padding:calc(24*var(--u));margin-top:calc(48*var(--u))}
 
 /* ---------- about + game (one section) ---------- */
 .about-photo{position:relative;height:calc(520*var(--u));display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(56*var(--u)) var(--m)}
@@ -206,11 +210,14 @@ a{color:inherit;text-decoration:none}
   .hero-4v4{font-size:min(calc(400 * var(--u)), 36svh)}
   .bar--hero{--h:72}.bar--hero .label{--cap:36}
 
-  .venues{grid-template-columns:1fr 1fr;column-gap:var(--g);margin-top:calc(48*var(--u))}
-  .venue-head{height:calc(280*var(--u))}
+  .nights{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g)}
+  .nights .intro{grid-column:1 / 7}
+  .nights .booking{grid-column:7 / 13;margin-top:0}
+  .night-btn{--lean:calc(15*var(--u))}
+  .night-btn .info{padding:calc(20*var(--u)) calc(24*var(--u))}
+  .night-btn .d-full{display:inline}.night-btn .d-short{display:none}
+  .night-btn .go{padding:0 calc(24*var(--u)) 0 calc(24*var(--u) + var(--lean))}
   .date-row{padding:calc(20*var(--u)) 0}
-  .date-row .book .arrow{--cap:14}
-  .pass-strip{padding:calc(24*var(--u)) calc(32*var(--u))}
   .row{padding:calc(28*var(--u)) 0}
   .row .bar,.row .bar .label{--h:44;--cap:18}
   .meter{width:calc(120*var(--u));height:calc(10*var(--u))}

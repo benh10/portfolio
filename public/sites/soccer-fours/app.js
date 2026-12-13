@@ -35,18 +35,23 @@ function renderRows(){
       <div class="info"><h3 class="hl h22 time">${title}</h3><p class="body small">${line}</p>${extra}</div>
       ${button}
     </div>`;
-  // Pick a night: one column per venue (photo header + its next dates, BOOK beside each date)
-  $('[data-venues]').innerHTML = VENUES.map(v => `
-    <div class="venue-col">
-      <div class="venue-head"><img src="${v.img}" alt="${v.alt}"><div class="scrim-bottom"></div>
-        <div class="venue-cap"><p class="label l12 chalk">${v.days} ${SLASH} ${v.area}</p><h3 class="hl h28 chalk mt8">${v.place}</h3></div></div>
-      <div class="dates">${NIGHTS.filter(n => n.place===v.place).map(n => `
-        <button class="date-row" data-book="${n.id}">
-          <span class="d"><span class="body strong">${n.date.replace(/^(\w)(\w+) (\d+) (\w)(\w+)$/, (m,a,b,c,d,e) => `${a}${b.toLowerCase()} ${c} ${d}${e.toLowerCase()}`)}</span>
-            <span class="body small"><span class="muted">7–8PM</span>${n.left <= ALMOST_FULL ? ` <span class="few">/ ${n.left} spots left</span>` : ''}</span></span>
-          <span class="book label l12">BOOK $12 <i class="arrow"></i></span>
-        </button>`).join('')}</div>
-    </div>`).join('');
+  // Pick a night (Ben's H3b): the next two nights as big buttons, later dates in a quiet week list
+  const nice = d => d.replace(/^(\w)(\w+) (\d+) (\w)(\w+)$/, (m,a,b,c,e,f) => `${a}${b.toLowerCase()} ${c} ${e}${f.toLowerCase()}`);
+  const full = n => `This ${n.day[0]}${n.day.slice(1).toLowerCase()}, ${n.date.split(' ').slice(1).map((w,i)=>i?w[0]+w.slice(1).toLowerCase():w).join(' ')}`;
+  const spots = (n, word) => n.left <= ALMOST_FULL ? ` <b class="few">/ ${n.left} ${word}</b>` : '';
+  $('[data-next]').innerHTML = NIGHTS.slice(0,2).map(n => `
+    <button class="night-btn" data-book="${n.id}">
+      <span class="info"><span class="body strong"><span class="d-full">${full(n)}</span><span class="d-short">${nice(n.date)}</span></span>
+        <span class="body small"><span class="muted">${cap(n.place)} / 7–8PM</span>${spots(n,'<span class="d-full">spots </span>left')}</span></span>
+      <span class="go label l14">BOOK<span class="d-full"> $12</span> <i class="arrow"></i></span>
+    </button>`).join('');
+  const weeks = [['NEXT WEEK', NIGHTS.slice(2,4)], ['WEEK AFTER', NIGHTS.slice(4,6)]];
+  $('[data-later-list]').innerHTML = weeks.map(([w, ns]) => `
+    <p class="label l12 week">${w}</p>${ns.map(n => `
+    <button class="date-row" data-book="${n.id}">
+      <span class="d"><span class="body strong">${nice(n.date)}</span><span class="body small muted">${cap(n.place)} / 7–8PM</span></span>
+      <span class="book label l12">BOOK $12 <i class="arrow"></i></span>
+    </button>`).join('')}`).join('');
   $('[data-pass-rows]').innerHTML = PASSES.map(p =>
     row(p.title, bar(p.price,'bar--night',`data-buy="${p.id}"`), p.chalk ? 'Beach Chalet and Franklin Square' : `${cap(p.place)} · ${cap(p.meta)}`)).join('');
 }
@@ -116,6 +121,7 @@ function done(){
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if(!t) return;
   if(t.dataset.book){ e.preventDefault(); checkout(NIGHTS.find(n=>n.id===t.dataset.book),'night'); }
+  else if('later' in t.dataset){ e.preventDefault(); const l=$('[data-later-list]'); l.hidden=!l.hidden; t.setAttribute('aria-expanded', String(!l.hidden)); }
   else if('openPass' in t.dataset){ e.preventDefault(); toggleMenu(false); open('sheet-pass'); }
   else if(t.dataset.buy){ e.preventDefault(); checkout(PASSES.find(p=>p.id===t.dataset.buy),'pass'); }
   else if('close' in t.dataset){ e.preventDefault(); close(t.closest('.sheet').id); }
