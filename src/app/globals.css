@@ -189,7 +189,7 @@
 @media (min-width: 1024px) {
   .home-main {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 0;
     align-items: start;
   }
