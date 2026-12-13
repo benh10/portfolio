@@ -26,7 +26,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
             </h1>
             <p
               className="intro-in max-w-[calc(1240*var(--px))] text-subhead text-ink-secondary max-md:max-w-none"
-              style={{ "--delay": "0.6s" } as React.CSSProperties}
+              style={{ "--delay": "0.25s" } as React.CSSProperties}
             >
               {audience?.lead ??
                 "I design and build products, from the brand to the code."}
@@ -36,7 +36,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
 
         <section
           id="index"
-          style={{ "--delay": "1.6s" } as React.CSSProperties}
+          style={{ "--delay": "0.7s" } as React.CSSProperties}
           aria-label="Work"
           className="intro-in flex scroll-mt-slide-y flex-col px-slide-x"
         >
