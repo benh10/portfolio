@@ -182,7 +182,28 @@
   animation: line-draw 1s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
 }
 
+/* The intro fills the screen while it animates in, then eases shorter so
+   the top of the index peeks in from the bottom edge. */
+.home-main {
+  --home-gap: max(72px, calc(200 * var(--px)));
+}
+.intro-peek {
+  --intro-h: calc(100svh - var(--spacing-header));
+  --peek-h: max(72px, 12svh);
+  min-height: var(--intro-h);
+  animation: peek 1.1s cubic-bezier(0.65, 0, 0.35, 1) 2.6s both;
+}
+@keyframes peek {
+  to {
+    min-height: calc(var(--intro-h) - var(--home-gap) - var(--peek-h));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .intro-peek {
+    animation: none;
+    min-height: calc(var(--intro-h) - var(--home-gap) - var(--peek-h));
+  }
   .intro-in,
   .arrow-in,
   .arrow-in .arrow-line {

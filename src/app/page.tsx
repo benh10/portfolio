@@ -9,11 +9,11 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="flex flex-col gap-[max(72px,calc(200*var(--px)))] pb-section">
+      <main className="home-main flex flex-col gap-(--home-gap) pb-section">
         <section
           id="about"
           aria-label="About"
-          className="flex min-h-[calc(100svh-var(--spacing-header)-var(--spacing-slide-y))] flex-col justify-between gap-[max(40px,calc(96*var(--px)))] px-slide-x pt-[max(24px,calc(96*var(--px)))] pb-slide-y"
+          className="intro-peek flex flex-col justify-between gap-[max(40px,calc(96*var(--px)))] px-slide-x pt-[max(24px,calc(96*var(--px)))] pb-slide-y"
         >
           <h1 className="intro-in font-headline text-headline leading-[0.95] font-extrabold">
             I’m Ben,{" "}
@@ -21,37 +21,35 @@ export default function Home() {
               a design engineer in San Francisco.
             </span>
           </h1>
-          <div className="flex flex-col gap-[max(32px,calc(80*var(--px)))]">
-            <p
-              className="intro-in max-w-[calc(1240*var(--px))] text-subhead font-semibold max-md:max-w-none"
-              style={{ "--delay": "0.6s" } as React.CSSProperties}
+          <p
+            className="intro-in max-w-[calc(1240*var(--px))] text-subhead font-semibold max-md:max-w-none"
+            style={{ "--delay": "0.6s" } as React.CSSProperties}
+          >
+            I design &amp; build products, from the brand to the code.{" "}
+            <span className="text-ink-secondary">
+              Here are four projects from Shillington’s Graphic Design Course,
+              and eight years of engineering at Roblox, Meta and Oculus.
+            </span>
+          </p>
+          <a
+            href="#index"
+            aria-label="See the work"
+            className="arrow-in self-center text-ink"
+            style={{ "--delay": "1.4s" } as React.CSSProperties}
+          >
+            <svg
+              width="16"
+              height="36"
+              viewBox="0 0 16 36"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
             >
-              I design &amp; build products, from the brand to the code.{" "}
-              <span className="text-ink-secondary">
-                Here are four projects from Shillington’s Graphic Design Course,
-                and eight years of engineering at Roblox, Meta and Oculus.
-              </span>
-            </p>
-            <a
-              href="#index"
-              aria-label="See the work"
-              className="arrow-in w-fit text-ink"
-              style={{ "--delay": "1.4s" } as React.CSSProperties}
-            >
-              <svg
-                width="20"
-                height="72"
-                viewBox="0 0 20 72"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <path className="arrow-line" d="M10 0v70" />
-                <path d="M2 62l8 8 8-8" />
-              </svg>
-            </a>
-          </div>
+              <path className="arrow-line" d="M8 0v34" />
+              <path d="M2 28l6 6 6-6" />
+            </svg>
+          </a>
         </section>
 
         <section
