@@ -114,6 +114,18 @@ a{color:inherit;text-decoration:none}
 .meter i{background:var(--night);opacity:.2;transition:opacity .25s ease;transform:skewX(-11.9deg)}
 .meter i.on{opacity:1}
 
+/* ---------- pick a night: venue columns (Figma option B) ---------- */
+.venues{display:grid;gap:calc(48*var(--u));margin-top:calc(32*var(--u))}
+.venue-head{position:relative;height:calc(200*var(--u));display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24*var(--u));overflow:hidden}
+.venue-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.venue-head .scrim-bottom{height:70%}
+.venue-cap{position:relative}
+.dates{display:grid;gap:calc(16*var(--u));margin-top:calc(24*var(--u))}
+.date-row{display:grid;grid-template-columns:calc(160*var(--u)) auto;justify-content:start;align-items:center;column-gap:calc(16*var(--u))}
+.date-row .spots span{white-space:nowrap}
+.date-row .spots{margin-top:calc(8*var(--u))}
+.pass-strip{display:flex;align-items:center;justify-content:space-between;gap:calc(24*var(--u));background:var(--night);padding:calc(24*var(--u));margin-top:calc(48*var(--u))}
+
 /* ---------- about + game (one section) ---------- */
 .about-photo{position:relative;height:calc(520*var(--u));display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(56*var(--u)) var(--m)}
 .scrim-fade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,13,13,.25),rgba(13,13,13,.1) 40%,rgba(13,13,13,.8))}
@@ -184,9 +196,10 @@ a{color:inherit;text-decoration:none}
   .hero-4v4{font-size:min(calc(400 * var(--u)), 36svh)}
   .bar--hero{--h:72}.bar--hero .label{--cap:36}
 
-  .nights{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g)}
-  .nights .intro{grid-column:1 / 6}
-  .nights .rows{grid-column:7 / 13;margin-top:0}
+  .venues{grid-template-columns:1fr 1fr;column-gap:var(--g);margin-top:calc(48*var(--u))}
+  .venue-head{height:calc(280*var(--u))}
+  .date-row{grid-template-columns:calc(220*var(--u)) auto;column-gap:calc(24*var(--u))}
+  .pass-strip{padding:calc(24*var(--u)) calc(32*var(--u))}
   .row{padding:calc(28*var(--u)) 0}
   .row .bar,.row .bar .label{--h:44;--cap:18}
   .meter{width:calc(120*var(--u));height:calc(10*var(--u))}
