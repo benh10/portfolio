@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
+import { GentleSnap } from "@/components/project/GentleSnap";
 
 /**
  * A case study as one long scrolling page, following the deck (Dec 14):
@@ -43,6 +44,7 @@ export function ProjectPage({
   return (
     <>
       <SiteHeader back chapters={chapters} />
+      <GentleSnap />
 
       <main className="slides flex flex-col pb-section">
         {project.slides.map((slide, i) => (
