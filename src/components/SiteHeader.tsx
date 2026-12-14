@@ -3,14 +3,24 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HOME_KEY } from "@/components/home/HomeMemory";
+import { BriefTracker } from "@/components/project/BriefTracker";
 
 /**
  * Home: the wordmark. Project pages: just a back arrow to the index.
  * Brand black. Sticky: it
  * slides away while you scroll down and comes back as soon as you scroll
  * up (always shown near the top of the page).
+ *
+ * With `chapters` (case studies) the header also carries the section
+ * tracker, and stays put so the tracker is always in view.
  */
-export function SiteHeader({ back = false }: { back?: boolean }) {
+export function SiteHeader({
+  back = false,
+  chapters,
+}: {
+  back?: boolean;
+  chapters?: string[];
+}) {
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
   // Back to whichever home page this visitor came in on.
@@ -24,7 +34,7 @@ export function SiteHeader({ back = false }: { back?: boolean }) {
         const y = Math.max(0, window.scrollY);
         const dy = y - last.current;
         if (Math.abs(dy) > 4) {
-          setHidden(dy > 0 && y > 120);
+          setHidden(!chapters && dy > 0 && y > 120);
           last.current = y;
         }
       });
@@ -34,11 +44,15 @@ export function SiteHeader({ back = false }: { back?: boolean }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [chapters]);
 
   return (
     <header
-      className={`sticky top-0 z-30 flex items-center bg-page px-slide-x pt-slide-y pb-[max(24px,calc(48*var(--px)))] text-ink transition-transform duration-300 ease-out motion-reduce:transition-none ${
+      className={`sticky top-0 z-30 flex items-center bg-page px-slide-x text-ink ${
+        chapters
+          ? "gap-[max(20px,calc(64*var(--px)))] py-[max(14px,calc(32*var(--px)))]"
+          : "pt-slide-y pb-[max(24px,calc(48*var(--px)))]"
+      } transition-transform duration-300 ease-out motion-reduce:transition-none ${
         hidden ? "-translate-y-full" : "translate-y-0"
       }`}
     >
@@ -69,6 +83,7 @@ export function SiteHeader({ back = false }: { back?: boolean }) {
           Ben Holland
         </Link>
       )}
+      {chapters && <BriefTracker chapters={chapters} />}
     </header>
   );
 }

@@ -11,6 +11,16 @@ import { LiveSite } from "@/components/project/LiveSite";
  * boards) and the rollout. Every section sits in the page column and
  * nothing is cropped.
  */
+/** The four sections every case study is told in, as in the deck. */
+const CHAPTERS = ["Brief", "Concept", "Identity", "Rollout"];
+
+/** Which of the four sections a slide belongs to (the cover opens the
+ *  brief). */
+function chapterOf(step: string) {
+  const name = step.split(" · ")[0];
+  return CHAPTERS.includes(name) ? name : "Brief";
+}
+
 export function ProjectPage({
   project,
   next,
@@ -18,14 +28,30 @@ export function ProjectPage({
   project: Project;
   next: Project;
 }) {
+  // Each section is tagged where it starts, so the tracker can find it.
+  const firsts = new Set<number>();
+  const seen = new Set<string>();
+  project.slides.forEach((s, i) => {
+    const c = chapterOf(s.step);
+    if (!seen.has(c)) {
+      seen.add(c);
+      firsts.add(i);
+    }
+  });
+  const chapters = CHAPTERS.filter((c) => seen.has(c));
+
   return (
     <>
-      <SiteHeader back />
+      <SiteHeader back chapters={chapters} />
 
       <main className="flex flex-col gap-section pb-section">
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
-            <section aria-label={slide.step} className="px-slide-x">
+            <section
+              aria-label={slide.step}
+              data-chapter={firsts.has(i) ? chapterOf(slide.step) : undefined}
+              className="px-slide-x"
+            >
               <SectionBody project={project} slide={slide} />
             </section>
             {project.liveSite?.afterStep === slide.step && (
@@ -197,7 +223,7 @@ function Picture({ image, sizes }: { image: Img; sizes: string }) {
 /** End of the page: on to the next project. */
 function NextProject({ project }: { project: Project }) {
   return (
-    <nav aria-label="Next project" className="px-slide-x">
+    <nav aria-label="Next project" data-chapters-end className="px-slide-x">
       <Link
         href={`/${project.slug}`}
         data-track="Project click"
