@@ -197,10 +197,7 @@
     padding-top: var(--spacing-slide-y);
     /* Home only: a wider column (1320 vs the site's 1040) so the intro
        has room beside the index. Type keeps the site's scale. */
-    --spacing-slide-x: max(
-      var(--page-margin),
-      calc((100vw - 1320px) / 2)
-    );
+    --spacing-slide-x: max(var(--page-margin), calc((100vw - 1320px) / 2));
   }
   .home-side {
     position: sticky;
@@ -287,23 +284,38 @@
 }
 
 /*
- * Case studies read like the deck (Ben Dec 14): each section is about one
- * screen tall under the header, with only a small slice of the next one
- * peeking in at the bottom (--peek, under a fifth of the screen), and the
- * page eases gently onto a section's top once scrolling stops
- * (components/project/GentleSnap.tsx). Content sits at the top of its
- * screen, as on a slide, so what peeks in is the next section's content.
+ * Case study sections: content-height with even spacing between them
+ * (Ben Dec 14: the one-screen sections left too much empty space). The page
+ * still eases gently onto a section's top once scrolling stops near one
+ * (components/project/GentleSnap.tsx).
  */
-.slides {
-  --peek: 12svh;
-}
 .slide {
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - var(--header-h, 0px) - var(--peek));
   padding-block: var(--spacing-slide-y);
   scroll-margin-top: var(--header-h, 0px);
 }
 .slide-end {
   padding-top: var(--spacing-slide-y);
+}
+
+/*
+ * Section tracker (Ben Dec 14): in the header on narrow screens; on wide
+ * screens, where the page margin has room, a vertical strip pinned in the
+ * left margin, vertically centred.
+ */
+.tracker-side {
+  display: none;
+}
+@media (min-width: 1380px) {
+  .tracker-top {
+    display: none;
+  }
+  .tracker-side {
+    display: block;
+    position: fixed;
+    top: 50%;
+    left: max(32px, calc((100vw - var(--content)) / 2 - 220px));
+    transform: translateY(-50%);
+  }
 }
