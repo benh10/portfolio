@@ -44,18 +44,18 @@ export function ProjectPage({
     <>
       <SiteHeader back chapters={chapters} />
 
-      <main className="flex flex-col gap-section pb-section">
+      <main className="slides flex flex-col pb-section">
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
             <section
               aria-label={slide.step}
               data-chapter={firsts.has(i) ? chapterOf(slide.step) : undefined}
-              className="px-slide-x"
+              className="slide px-slide-x"
             >
               <SectionBody project={project} slide={slide} />
             </section>
             {project.liveSite?.afterStep === slide.step && (
-              <section aria-label={`${slide.step}, live`}>
+              <section aria-label={`${slide.step}, live`} className="slide">
                 <LiveSite {...project.liveSite} />
               </section>
             )}
@@ -225,7 +225,11 @@ function Picture({ image, sizes }: { image: Img; sizes: string }) {
 /** End of the page: on to the next project. */
 function NextProject({ project }: { project: Project }) {
   return (
-    <nav aria-label="Next project" data-chapters-end className="px-slide-x">
+    <nav
+      aria-label="Next project"
+      data-chapters-end
+      className="slide-end px-slide-x"
+    >
       <Link
         href={`/${project.slug}`}
         data-track="Project click"
