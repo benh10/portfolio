@@ -176,7 +176,7 @@ export const PROJECTS: Project[] = [
         step: "Identity · Process",
         variant: "process",
         intro:
-          "At first I tried to use everything from my moodboard: moiré, big background type, movement and fluorescent photography. A strong tone of voice, simple bold type moments and photography turned out to be a better fit.",
+          "At first I tried to use everything from my moodboard: moiré, big background type, movement and fluorescent photography.\n\nA strong tone of voice, simple bold type moments and photography turned out to be a better fit.",
         tiles: [
           {
             image: img(

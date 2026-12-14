@@ -28,7 +28,8 @@
     </nav>
     <div class="hero-type">
       <h1 class="hero-4v4" aria-label="4v4">4v4</h1>
-      <div class="bar bar--chalk bar--hero"><span class="label">SAN FRANCISCO</span></div>
+      <div class="bar bar--chalk bar--hero"><span class="label">PICKUP SOCCER</span></div>
+      <p class="label l12 chalk hero-fixture">SAN FRANCISCO <i class="slash"></i> MON + WED 7PM</p>
     </div>
   </header>
 
@@ -50,10 +51,10 @@
         <p class="body mt16">Our culture is one of community. Nobody keeps score, so it stays chill: if you mess up, pull the ball out of the net and start again.</p>
       </div>
       <div class="facts">
-        <div><h3 class="hl h20">1 HOUR</h3><p class="body">7–8PM, nonstop.<br>Subs every 2 minutes.</p></div>
-        <div><h3 class="hl h20">6 GAMES</h3><p class="body">Eight minutes each.<br>Rotate by bib colour.</p></div>
-        <div><h3 class="hl h20">4v4</h3><p class="body">No keepers.<br>Teams of up to 5.</p></div>
-        <div><h3 class="hl h20">$12</h3><p class="body">To drop in.<br>Bibs and balls on us.</p></div>
+        <div><h3 class="hl h20">1 HOUR</h3><p class="body">7–8PM, nonstop.</p></div>
+        <div><h3 class="hl h20">6 GAMES</h3><p class="body">Eight minutes each.</p></div>
+        <div><h3 class="hl h20">4v4</h3><p class="body">No keepers.</p></div>
+        <div><h3 class="hl h20">$12</h3><p class="body">To drop in.</p></div>
       </div>
     </div>
     <div class="about-photo">
@@ -68,6 +69,20 @@
   </section>
 
 
+  <!-- 03 PICK A NIGHT -->
+  <section id="nights" class="band orange pad nights">
+    <div class="intro"><h2 class="hl h28">PICK A NIGHT</h2>
+      <p class="label l12 mt16">$12 A SESSION</p></div>
+    <div class="booking">
+      <div class="next" data-next></div>
+      <div class="more-links">
+        <button class="text-link label l12" data-later aria-expanded="false">LATER DATES <i class="arrow"></i></button>
+        <button class="text-link label l12" data-open-pass>WINTER PASS <i class="arrow"></i></button>
+      </div>
+      <div class="later" data-later-list hidden></div>
+    </div>
+  </section>
+
   <!-- 04 WHO -->
   <section id="who" class="band volt split split--photo-left">
     <div class="pad">
@@ -78,16 +93,6 @@
     <img class="photo-band" src="/sites/soccer-fours/img/four.jpg" alt="Four players walking in volt, orange, lilac and blue SoccerFours bibs">
   </section>
 
-  <!-- 02 PICK A NIGHT -->
-  <section id="nights" class="band chalkbg pad nights">
-    <div class="intro"><h2 class="hl h28">PICK A NIGHT</h2>
-      <p class="label l12 mt16">7–8PM <i class="slash"></i> $12 A SESSION <i class="slash"></i> 40 SPOTS</p></div>
-    <div class="venues" data-venues></div>
-    <div class="pass-strip">
-      <div><h3 class="hl h22 chalk">ALL WINTER</h3><p class="body small chalk mt8">Every Monday or Wednesday from $120</p></div>
-      <button class="text-link label l12 chalk" data-open-pass>GET THE PASS <i class="arrow"></i></button>
-    </div>
-  </section>
 
   <!-- 05 WHERE -->
   <section class="band night pad where">
@@ -147,7 +152,7 @@
     <button class="back label l14" data-close>← BACK</button>
     <h2 class="hl h28 mt40">SEASON PASS</h2>
     <p class="body mt12">Winter season, November to February.</p>
-    <div class="rows mt32" data-pass-rows></div>
+    <div class="next mt32" data-pass-rows></div>
     <p class="body small mt24">Your name goes on the team sheet every night of the season. Can't make one? Free your spot from the pass.</p>
   </div>
 </div>
@@ -161,13 +166,13 @@
       <p class="label l12 mt16" data-co-place>BEACH CHALET</p>
     </div>
     <div class="co-body">
-      <div class="co-price"><p class="body" data-co-desc>1 session · 60 min</p><p class="hl h28" data-co-price>$12</p></div>
+      <div class="co-price"><p class="body" data-co-desc>1 session / 60 min</p><p class="hl h28" data-co-price>$12</p></div>
       <label class="body strong mt32 block" for="name">First name, for the team sheet</label>
       <input id="name" class="field mt8" autocomplete="given-name" placeholder="Your first name" maxlength="20">
       <p class="body small mt16 dim">Bibs get handed out at the goals when teams are picked.</p>
       <div class="co-foot">
         <button class="pay" data-pay>Pay with Apple Pay</button>
-        <p class="body small dim center mt12">Prototype · no payment is taken</p>
+        <p class="body small dim center mt12">Prototype / no payment is taken</p>
       </div>
     </div>
   </div>
