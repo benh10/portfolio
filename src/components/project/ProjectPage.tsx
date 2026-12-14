@@ -131,11 +131,13 @@ function SectionBody({
       return (
         <div className="flex flex-col gap-[max(32px,calc(120*var(--px)))]">
           {slide.intro && (
-            <p
-              className={`max-w-[calc(1240*var(--px))] ${LEAD} max-md:max-w-none`}
+            <div
+              className={`flex max-w-[calc(1240*var(--px))] flex-col gap-[1em] ${LEAD} max-md:max-w-none`}
             >
-              {slide.intro}
-            </p>
+              {slide.intro.split("\n\n").map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </div>
           )}
           <Tiles tiles={slide.tiles} variant={slide.variant} />
         </div>
