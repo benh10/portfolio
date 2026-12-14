@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keen · Baked dog biscuits</title>
+<meta name="description" content="Keen: oven-baked dog biscuits from Dan's kitchen in Melbourne. The good stuff, no table manners required.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="/sites/keen/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/sites/keen/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="nav-logo" href="#top" aria-label="Keen, home"><img src="/sites/keen/img/logo.svg" alt="Keen"></a>
+  <nav class="pill" aria-label="Main">
+    <a href="#story">Story</a>
+    <a href="#treats">Treats</a>
+    <button type="button" class="bowl-link" data-open-bowl>Bowl (<span data-bowl-count>0</span>)</button>
+  </nav>
+  <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-menu>
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <a href="#story" data-close-menu>Story</a>
+  <a href="#treats" data-close-menu>Treats</a>
+  <button type="button" data-open-bowl data-close-menu>Bowl (<span data-bowl-count>0</span>)</button>
+</div>
+
+<main id="top">
+  <section class="hero" aria-label="The good stuff. No table manners required.">
+    <h1 class="sr">The good stuff. No table manners required.</h1>
+    <picture class="hero-arch">
+      <source media="(min-width: 900px)" srcset="/sites/keen/img/hero-arch.svg">
+      <img src="/sites/keen/img/hero-arch-mobile.svg" alt="">
+    </picture>
+    <img class="hero-dogs" src="/sites/keen/img/dogs.svg" alt="A bloodhound, a beagle and a greyhound peering over the ledge">
+  </section>
+
+  <section class="story" id="story">
+    <img class="story-photo framed" src="/sites/keen/img/dan.webp" width="1400" height="985" alt="Dan laughing in his bakery kitchen with Billie, a tray of biscuits on the bench">
+    <div class="story-copy">
+      <h2>
+        <span class="sr">A baker. A rescue dog. No good options.</span>
+        <picture>
+          <source media="(min-width: 900px)" srcset="/sites/keen/img/story-title.svg">
+          <img class="title-img story-title" src="/sites/keen/img/story-title-mobile.svg" alt="">
+        </picture>
+      </h2>
+      <p>Dan McQueen bakes bread people queue for. Billie wanted the same standard. So: human-grade, organic, Melbourne produce, oven-baked in small batches.<br>Nothing added, nothing weird.</p>
+      <ul class="seals">
+        <li><b>Human</b><small>Grade</small></li>
+        <li><b>100%</b><small>Organic</small></li>
+        <li><b>RSPCA</b><small>Approved</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="treats" id="treats">
+    <h2><span class="sr">Pick a flavour</span><img class="title-img pick-title" src="/sites/keen/img/pick-title.svg" alt=""></h2>
+    <p class="lead">All baked in Melbourne from ingredients you’d eat yourself.</p>
+    <ul class="cards" data-cards>
+      <li class="card" style="--card:#F9D9C0">
+        <img class="card-dog dog-1" src="/sites/keen/img/card1-dog.svg" alt="">
+        <div class="card-body">
+          <img class="pouch" src="/sites/keen/img/duck.webp" width="1100" height="733" alt="Two orange Duck Confit pouches">
+          <h3><span class="sr">Duck Confit</span><img class="card-title" src="/sites/keen/img/card1-title.svg" alt=""></h3>
+          <p>Slow-cooked duck, honey and oats.</p>
+          <div class="card-foot"><span class="price">$12.00</span><button type="button" class="btn" data-add="Duck Confit">Add to bowl</button></div>
+        </div>
+      </li>
+      <li class="card" style="--card:#F7D6DD">
+        <img class="card-dog dog-2" src="/sites/keen/img/card2-dog.svg" alt="">
+        <div class="card-body">
+          <img class="pouch" src="/sites/keen/img/pbj.webp" width="1100" height="733" alt="Two pink Peanut Butter and Jelly pouches">
+          <h3><span class="sr">PB &amp; J</span><img class="card-title" src="/sites/keen/img/card2-title.svg" alt=""></h3>
+          <p>Peanut butter, strawberry and oats.</p>
+          <div class="card-foot"><span class="price">$12.00</span><button type="button" class="btn" data-add="PB &amp; J">Add to bowl</button></div>
+        </div>
+      </li>
+      <li class="card" style="--card:#FAEDC6">
+        <img class="card-dog dog-3" src="/sites/keen/img/card3-dog.svg" alt="">
+        <div class="card-body">
+          <img class="pouch" src="/sites/keen/img/golden.webp" width="1100" height="733" alt="Two yellow Golden Chicken pouches">
+          <h3><span class="sr">Golden Chicken</span><img class="card-title" src="/sites/keen/img/card3-title.svg" alt=""></h3>
+          <p>Chicken, turmeric and pumpkin.</p>
+          <div class="card-foot"><span class="price">$12.00</span><button type="button" class="btn" data-add="Golden Chicken">Add to bowl</button></div>
+        </div>
+      </li>
+    </ul>
+    <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  </section>
+
+  <section class="join" id="join">
+    <div class="join-copy">
+      <h2><span class="sr">Join the queue</span><img class="title-img join-title" src="/sites/keen/img/join-title.svg" alt=""></h2>
+      <p class="lead">New flavours, new batches, the odd discount. Straight from Dan’s kitchen.</p>
+    </div>
+    <form class="join-form" data-join>
+      <label class="sr" for="email">Email address</label>
+      <input id="email" type="email" required placeholder="Email address" autocomplete="email">
+      <button type="submit" class="btn">Sign me up</button>
+      <p class="join-done" role="status" hidden>You’re in the queue. Billie says hi.</p>
+    </form>
+  </section>
+</main>
+
+<footer class="footer">
+  <img class="footer-dogs" src="/sites/keen/img/footer-dogs.svg" alt="">
+  <div class="footer-brand">
+    <img class="footer-logo" src="/sites/keen/img/logo-footer.svg" alt="Keen">
+    <p>Baked in Melbourne by Dan.<br class="d"> Begged for by Billie.</p>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#story">Story</a></li>
+    <li><a href="#treats">Treats</a></li>
+    <li><a href="#treats">Stockists</a></li>
+    <li><a href="#join">Contact</a></li>
+    <li><a href="#top">Instagram</a></li>
+    <li><a href="#story">FAQ</a></li>
+  </ul>
+  <div class="footer-legal">
+    <p class="made"><img src="/sites/keen/img/unilever.svg" alt="Unilever"><span><span class="d">Produced locally and distributed by Unilever Brands<br>100% Australian Made</span><span class="m">100% Australian Made<br>Produced locally and distributed by Unilever Brands</span></span></p>
+    <p class="copy">© 2026 Keen · Privacy · Terms</p>
+  </div>
+</footer>
+
+<div class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/sites/keen/app.js"></script>
+</body>
+</html>
