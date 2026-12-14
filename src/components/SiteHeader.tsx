@@ -64,45 +64,54 @@ export function SiteHeader({
   }, [chapters]);
 
   return (
-    <header
-      ref={bar}
-      className={`sticky top-0 z-30 flex items-center bg-page px-slide-x text-ink ${
-        chapters
-          ? "gap-[max(20px,calc(64*var(--px)))] py-[max(14px,calc(32*var(--px)))]"
-          : "pt-slide-y pb-[max(24px,calc(48*var(--px)))]"
-      } transition-transform duration-300 ease-out motion-reduce:transition-none ${
-        hidden ? "-translate-y-full" : "translate-y-0"
-      }`}
-    >
-      {back ? (
-        <Link
-          href={`${home}#index`}
-          className="-m-2 flex p-2 transition-opacity hover:opacity-60"
-          aria-label="Back to the index"
-        >
-          <svg
-            className="size-(--text-wordmark)"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.25"
-            aria-hidden="true"
+    <>
+      <header
+        ref={bar}
+        className={`sticky top-0 z-30 flex items-center bg-page px-slide-x text-ink ${
+          chapters
+            ? "gap-[max(20px,calc(64*var(--px)))] py-[max(14px,calc(32*var(--px)))]"
+            : "pt-slide-y pb-[max(24px,calc(48*var(--px)))]"
+        } transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          hidden ? "-translate-y-full" : "translate-y-0"
+        }`}
+      >
+        {back ? (
+          <Link
+            href={`${home}#index`}
+            className="-m-2 flex p-2 transition-opacity hover:opacity-60"
+            aria-label="Back to the index"
           >
-            <path d="M21 12H4" />
-            <path d="M11 5l-7 7 7 7" />
-          </svg>
-        </Link>
-      ) : (
-        <Link
-          href={home}
-          className="-ml-[0.036em] font-headline text-wordmark font-extrabold uppercase transition-opacity hover:opacity-60"
-          aria-label="Ben Holland, home"
-        >
-          Ben Holland
-        </Link>
+            <svg
+              className="size-(--text-wordmark)"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              aria-hidden="true"
+            >
+              <path d="M21 12H4" />
+              <path d="M11 5l-7 7 7 7" />
+            </svg>
+          </Link>
+        ) : (
+          <Link
+            href={home}
+            className="-ml-[0.036em] font-headline text-wordmark font-extrabold uppercase transition-opacity hover:opacity-60"
+            aria-label="Ben Holland, home"
+          >
+            Ben Holland
+          </Link>
+        )}
+        {chapters && (
+          <>
+            <BriefTracker chapters={chapters} className="tracker-top" />
+          </>
+        )}
+      </header>
+      {chapters && (
+        <BriefTracker chapters={chapters} side className="tracker-side" />
       )}
-      {chapters && <BriefTracker chapters={chapters} />}
-    </header>
+    </>
   );
 }
 

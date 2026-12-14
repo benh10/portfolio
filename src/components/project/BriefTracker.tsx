@@ -5,13 +5,22 @@ import { useEffect, useState } from "react";
 /**
  * The deck's section strip (Brief / Concept / Identity / Rollout) as a
  * live progress tracker: four equal segments, each a thin line with its
- * name under it. Sections you've read are grey, the one you're in is ink
+ * name above it. Sections you've read are grey, the one you're in is ink
  * and fills as you scroll through it, the ones ahead are faint.
  * Click a segment to jump to it.
  *
  * Sections are found by their `data-chapter` attribute on the page.
  */
-export function BriefTracker({ chapters }: { chapters: string[] }) {
+export function BriefTracker({
+  chapters,
+  side = false,
+  className = "",
+}: {
+  chapters: string[];
+  /** Vertical strip for the left page margin on wide screens. */
+  side?: boolean;
+  className?: string;
+}) {
   // Index of the chapter in view, and how far through it (0..1).
   const [pos, setPos] = useState({ i: 0, p: 0 });
 
@@ -74,9 +83,27 @@ export function BriefTracker({ chapters }: { chapters: string[] }) {
     });
   };
 
+  const label = (state: string) =>
+    `truncate leading-none transition-colors duration-300 group-hover:text-ink ${
+      state === "current" ? "text-ink" : "text-ink-secondary"
+    }`;
+  const bar = (state: string) =>
+    `absolute left-0 top-0 transition-colors duration-300 ${
+      state === "current" ? "bg-ink" : "bg-ink-tertiary"
+    }`;
+
   return (
-    <nav aria-label="Case study sections" className="min-w-0 flex-1">
-      <ol className="grid grid-cols-4 gap-x-[max(10px,calc(24*var(--px)))]">
+    <nav
+      aria-label="Case study sections"
+      className={side ? className : `min-w-0 flex-1 ${className}`}
+    >
+      <ol
+        className={
+          side
+            ? "flex flex-col gap-[6px]"
+            : "grid grid-cols-4 gap-x-[max(10px,calc(24*var(--px)))]"
+        }
+      >
         {chapters.map((c, k) => {
           const state = k < pos.i ? "done" : k === pos.i ? "current" : "next";
           const fill = state === "done" ? 1 : state === "current" ? pos.p : 0;
@@ -88,23 +115,37 @@ export function BriefTracker({ chapters }: { chapters: string[] }) {
                 aria-current={state === "current" ? "step" : undefined}
                 data-track="Section click"
                 data-track-section={c}
-                className="group flex w-full flex-col gap-[max(6px,calc(12*var(--px)))] pt-2 text-left"
+                className={
+                  side
+                    ? "group flex items-center gap-[14px] text-left"
+                    : "group flex w-full flex-col gap-[max(6px,calc(12*var(--px)))] text-left"
+                }
               >
-                <span className="relative block h-[2px] w-full bg-hairline">
-                  <span
-                    className={`absolute inset-y-0 left-0 origin-left transition-colors duration-300 ${
-                      state === "current" ? "bg-ink" : "bg-ink-tertiary"
-                    }`}
-                    style={{ width: `${fill * 100}%` }}
-                  />
-                </span>
-                <span
-                  className={`truncate text-[max(12px,calc(22*var(--px)))] leading-none transition-colors duration-300 group-hover:text-ink ${
-                    state === "current" ? "text-ink" : "text-ink-secondary"
-                  }`}
-                >
-                  {c}
-                </span>
+                {side ? (
+                  <>
+                    <span className="relative block h-[44px] w-[2px] shrink-0 bg-hairline">
+                      <span
+                        className={`${bar(state)} w-full`}
+                        style={{ height: `${fill * 100}%` }}
+                      />
+                    </span>
+                    <span className={`text-[14px] ${label(state)}`}>{c}</span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className={`text-[max(12px,calc(22*var(--px)))] ${label(state)}`}
+                    >
+                      {c}
+                    </span>
+                    <span className="relative block h-[2px] w-full bg-hairline">
+                      <span
+                        className={`${bar(state)} h-full`}
+                        style={{ width: `${fill * 100}%` }}
+                      />
+                    </span>
+                  </>
+                )}
               </button>
             </li>
           );

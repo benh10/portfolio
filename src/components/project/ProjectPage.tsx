@@ -100,7 +100,7 @@ function SectionBody({
       );
     case "brief":
       return (
-        <div className="flex flex-col gap-[max(32px,calc(120*var(--px)))]">
+        <div className="flex flex-col gap-[max(28px,calc(64*var(--px)))]">
           {slide.question && (
             <h2
               className={`max-w-[calc(1400*var(--px))] ${SANS_HEAD} max-md:max-w-none`}
@@ -131,7 +131,7 @@ function SectionBody({
       );
     case "tiles":
       return (
-        <div className="flex flex-col gap-[max(32px,calc(120*var(--px)))]">
+        <div className="flex flex-col gap-[max(28px,calc(64*var(--px)))]">
           {slide.intro && (
             <div
               className={`flex max-w-[calc(1240*var(--px))] flex-col gap-[1em] ${LEAD} max-md:max-w-none`}
