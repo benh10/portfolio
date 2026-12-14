@@ -329,6 +329,11 @@ export const PROJECTS: Project[] = [
     summary:
       "Launching human-grade Melbourne dog treats with packaging and a website that stand out on the shelf.",
     color: "#e8702a",
+    liveSite: {
+      src: "/sites/keen",
+      afterStep: "Rollout · Website",
+      title: "The Keen site, live",
+    },
     cover: fixed(
       "keen/brand-world",
       1920,
