@@ -22,9 +22,26 @@ export function SiteHeader({
   chapters?: string[];
 }) {
   const [hidden, setHidden] = useState(false);
+  const bar = useRef<HTMLElement>(null);
   const last = useRef(0);
   // Back to whichever home page this visitor came in on.
   const home = useSyncExternalStore(noop, savedHome, () => "/");
+
+  // Case studies size each section to the screen under the header, so
+  // publish the header's height for the CSS (--header-h).
+  useEffect(() => {
+    const el = bar.current;
+    if (!chapters || !el) return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() =>
+      root.style.setProperty("--header-h", `${el.offsetHeight}px`),
+    );
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--header-h");
+    };
+  }, [chapters]);
 
   useEffect(() => {
     let frame = 0;
@@ -48,6 +65,7 @@ export function SiteHeader({
 
   return (
     <header
+      ref={bar}
       className={`sticky top-0 z-30 flex items-center bg-page px-slide-x text-ink ${
         chapters
           ? "gap-[max(20px,calc(64*var(--px)))] py-[max(14px,calc(32*var(--px)))]"
