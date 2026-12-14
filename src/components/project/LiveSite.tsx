@@ -10,6 +10,28 @@ const VIEWPORT: Record<Mode, { w: number; h: number }> = {
   desktop: { w: 1440, h: 900 },
 };
 
+/** A finger-sized dot, like a simulator's touch cursor. */
+const TOUCH_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="13" fill="rgba(18,18,18,0.28)" stroke="rgba(255,255,255,0.9)" stroke-width="2"/></svg>',
+)}") 16 16, pointer`;
+
+/**
+ * Makes a same-origin site in a phone frame feel like a phone: no
+ * scrollbar (it still scrolls) and a touch-dot cursor over the screen.
+ */
+function asPhone(e: React.SyntheticEvent<HTMLIFrameElement>) {
+  try {
+    const doc = e.currentTarget.contentDocument;
+    if (!doc || doc.getElementById("phone-preview")) return;
+    const style = doc.createElement("style");
+    style.id = "phone-preview";
+    style.textContent = `html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}*,*::before,*::after{cursor:${TOUCH_CURSOR}!important}`;
+    doc.head.appendChild(style);
+  } catch {
+    // Cross-origin site: leave it as it is.
+  }
+}
+
 /**
  * A coded project site shown live in a phone frame, with an Expand button
  * that opens a full-screen viewer where you can switch between the mobile
@@ -45,6 +67,7 @@ export function LiveSite({ src, title }: { src: string; title: string }) {
           src={src}
           title={title}
           loading="lazy"
+          onLoad={asPhone}
           className="block h-[min(844px,78svh)] w-full rounded-[34px] bg-white"
         />
       </div>
@@ -202,6 +225,7 @@ function Stage({
               key={mode}
               src={src}
               title={`${title} (${mode})`}
+              onLoad={phone ? asPhone : undefined}
               style={{ width: vp.w, height: vp.h }}
               className={`block bg-white ${phone ? "rounded-[44px]" : ""}`}
             />
