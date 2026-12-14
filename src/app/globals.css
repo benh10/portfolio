@@ -195,6 +195,12 @@
     gap: 0;
     align-items: start;
     padding-top: var(--spacing-slide-y);
+    /* Home only: a wider column (1320 vs the site's 1040) so the intro
+       has room beside the index. Type keeps the site's scale. */
+    --spacing-slide-x: max(
+      var(--page-margin),
+      calc((100vw - 1320px) / 2)
+    );
   }
   .home-side {
     position: sticky;
@@ -212,10 +218,11 @@
   }
   /* Smaller intro type beside the index (Ben: room for the summaries). */
   .home-about h1 {
-    font-size: max(40px, calc(72 * var(--px)));
+    font-size: max(32px, calc(58 * var(--px)));
+    text-wrap: balance;
   }
   .home-about p {
-    font-size: calc(var(--text-subhead) * 0.85);
+    font-size: max(18px, calc(34 * var(--px)));
   }
   /* Summaries may wrap to a second line rather than being cut off. */
   .work-list .work-summary {
