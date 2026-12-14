@@ -218,10 +218,11 @@
   }
   /* Smaller intro type beside the index (Ben: room for the summaries). */
   .home-about h1 {
-    font-size: max(40px, calc(72 * var(--px)));
+    font-size: max(32px, calc(58 * var(--px)));
+    text-wrap: balance;
   }
   .home-about p {
-    font-size: calc(var(--text-subhead) * 0.85);
+    font-size: max(18px, calc(34 * var(--px)));
   }
   /* Summaries may wrap to a second line rather than being cut off. */
   .work-list .work-summary {
