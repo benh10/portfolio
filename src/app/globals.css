@@ -290,12 +290,10 @@
  * Case studies read like the deck (Ben Dec 14): each section is about one
  * screen tall under the header, with only a small slice of the next one
  * peeking in at the bottom (--peek, under a fifth of the screen), and the
- * page snaps gently to each section's top. Content sits at the top of its
+ * page eases gently onto a section's top once scrolling stops
+ * (components/project/GentleSnap.tsx). Content sits at the top of its
  * screen, as on a slide, so what peeks in is the next section's content.
  */
-html:has(.slides) {
-  scroll-snap-type: y proximity;
-}
 .slides {
   --peek: 12svh;
 }
@@ -304,15 +302,8 @@ html:has(.slides) {
   flex-direction: column;
   min-height: calc(100svh - var(--header-h, 0px) - var(--peek));
   padding-block: var(--spacing-slide-y);
-  scroll-snap-align: start;
   scroll-margin-top: var(--header-h, 0px);
 }
 .slide-end {
-  scroll-snap-align: end;
   padding-top: var(--spacing-slide-y);
-}
-@media (prefers-reduced-motion: reduce) {
-  html:has(.slides) {
-    scroll-snap-type: none;
-  }
 }
