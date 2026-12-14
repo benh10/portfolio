@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 /**
  * The deck's section strip (Brief / Concept / Identity / Rollout) as a
  * live progress tracker: four equal segments, each a thin line with its
- * name under it. Sections you've read are grey, the one you're in is ink
+ * name above it. Sections you've read are grey, the one you're in is ink
  * and fills as you scroll through it, the ones ahead are faint.
  * Click a segment to jump to it.
  *
@@ -88,8 +88,15 @@ export function BriefTracker({ chapters }: { chapters: string[] }) {
                 aria-current={state === "current" ? "step" : undefined}
                 data-track="Section click"
                 data-track-section={c}
-                className="group flex w-full flex-col gap-[max(6px,calc(12*var(--px)))] pt-2 text-left"
+                className="group flex w-full flex-col gap-[max(6px,calc(12*var(--px)))] text-left"
               >
+                <span
+                  className={`truncate text-[max(12px,calc(22*var(--px)))] leading-none transition-colors duration-300 group-hover:text-ink ${
+                    state === "current" ? "text-ink" : "text-ink-secondary"
+                  }`}
+                >
+                  {c}
+                </span>
                 <span className="relative block h-[2px] w-full bg-hairline">
                   <span
                     className={`absolute inset-y-0 left-0 origin-left transition-colors duration-300 ${
@@ -97,13 +104,6 @@ export function BriefTracker({ chapters }: { chapters: string[] }) {
                     }`}
                     style={{ width: `${fill * 100}%` }}
                   />
-                </span>
-                <span
-                  className={`truncate text-[max(12px,calc(22*var(--px)))] leading-none transition-colors duration-300 group-hover:text-ink ${
-                    state === "current" ? "text-ink" : "text-ink-secondary"
-                  }`}
-                >
-                  {c}
                 </span>
               </button>
             </li>
