@@ -58,6 +58,7 @@ export function LiveSite({
     dialog.current?.showModal();
   };
   const close = () => dialog.current?.close();
+  const other: Mode = mode === "mobile" ? "desktop" : "mobile";
 
   // Keep the page behind the viewer from scrolling while it's open.
   useEffect(() => {
@@ -97,61 +98,39 @@ export function LiveSite({
       >
         {open && (
           <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between gap-4 border-b border-hairline px-slide-x py-3">
-              <span className="hidden truncate font-mono text-tag uppercase text-ink-label sm:block">
-                {title}
-              </span>
-              <div
-                role="radiogroup"
-                aria-label="View as"
-                className="flex rounded-full border border-hairline p-1"
+            {/* Two round buttons centered above the site: switch between
+                the mobile and desktop layouts, and close (Ben Dec 15). */}
+            <div className="flex items-center justify-center gap-3 pt-[clamp(16px,2vw,32px)]">
+              <button
+                type="button"
+                onClick={() => setMode(other)}
+                data-track="Live site mode"
+                data-track-mode={other}
+                aria-label={`Show the ${other} layout`}
+                title={`Show the ${other} layout`}
+                className={ROUND}
               >
-                {(["mobile", "desktop"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === m}
-                    onClick={() => setMode(m)}
-                    data-track="Live site mode"
-                    data-track-mode={m}
-                    className={`cursor-pointer rounded-full px-4 py-2 font-mono text-tag uppercase transition-colors ${
-                      mode === m
-                        ? "bg-ink text-page"
-                        : "text-ink-label hover:text-ink"
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-5">
-                <a
-                  href={src}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hidden font-mono text-tag uppercase text-ink-label transition-colors hover:text-ink sm:inline"
+                {other === "mobile" ? <PhoneIcon /> : <DesktopIcon />}
+              </button>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close"
+                title="Close"
+                className={ROUND}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  aria-hidden="true"
                 >
-                  New tab
-                </a>
-                <button
-                  type="button"
-                  onClick={close}
-                  aria-label="Close"
-                  className="cursor-pointer p-1 text-ink-label transition-colors hover:text-ink"
-                >
-                  <svg
-                    viewBox="0 0 16 16"
-                    className="size-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 3l10 10M13 3 3 13" />
-                  </svg>
-                </button>
-              </div>
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
             </div>
             <Stage src={src} title={title} mode={mode} />
           </div>
@@ -240,6 +219,42 @@ function Stage({
         </div>
       </div>
     </div>
+  );
+}
+
+const ROUND =
+  "flex size-14 cursor-pointer items-center justify-center rounded-full bg-ink text-page shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-opacity hover:opacity-80";
+
+function PhoneIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      aria-hidden="true"
+    >
+      <rect x="7" y="3" width="10" height="18" rx="2.5" />
+      <path d="M11 18h2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DesktopIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4.5" width="18" height="12" rx="1.5" />
+      <path d="M9 20h6M12 16.5V20" strokeLinecap="round" />
+    </svg>
   );
 }
 
