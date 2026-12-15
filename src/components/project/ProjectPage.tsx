@@ -29,17 +29,14 @@ export function ProjectPage({
   project: Project;
   next: Project;
 }) {
-  // Each section is tagged where it starts, so the tracker can find it.
-  const firsts = new Set<number>();
-  const seen = new Set<string>();
-  project.slides.forEach((s, i) => {
+  // Every slide is tagged with its section, so the tracker can follow the
+  // page even when a deck tells the sections out of order (Soccer Fours,
+  // Dec 14). The tracker lists them in the order they first appear.
+  const chapters: string[] = [];
+  project.slides.forEach((s) => {
     const c = chapterOf(s.step);
-    if (!seen.has(c)) {
-      seen.add(c);
-      firsts.add(i);
-    }
+    if (!chapters.includes(c)) chapters.push(c);
   });
-  const chapters = CHAPTERS.filter((c) => seen.has(c));
 
   return (
     <>
@@ -51,13 +48,17 @@ export function ProjectPage({
           <Fragment key={i}>
             <section
               aria-label={slide.step}
-              data-chapter={firsts.has(i) ? chapterOf(slide.step) : undefined}
+              data-chapter={chapterOf(slide.step)}
               className="slide px-slide-x"
             >
               <SectionBody project={project} slide={slide} />
             </section>
             {project.liveSite?.afterStep === slide.step && (
-              <section aria-label={`${slide.step}, live`} className="slide">
+              <section
+                aria-label={`${slide.step}, live`}
+                data-chapter={chapterOf(slide.step)}
+                className="slide"
+              >
                 <LiveSite {...project.liveSite} />
               </section>
             )}
@@ -108,25 +109,50 @@ function SectionBody({
               {slide.question}
             </h2>
           )}
-          <dl className="grid gap-[max(24px,calc(48*var(--px)))] md:grid-cols-2">
-            {slide.audience && (
-              <BriefItem label="Audience" text={slide.audience} />
-            )}
-            {slide.goal && <BriefItem label="Goal" text={slide.goal} />}
-          </dl>
+          {(slide.audience || slide.goal) && (
+            <dl className="grid gap-[max(24px,calc(48*var(--px)))] md:grid-cols-2">
+              {slide.audience && (
+                <BriefItem label="Audience" text={slide.audience} />
+              )}
+              {slide.goal && <BriefItem label="Goal" text={slide.goal} />}
+            </dl>
+          )}
         </div>
       );
     case "concept":
+      if (slide.photo)
+        return (
+          <div className="relative flex min-h-[min(80svh,calc(var(--content)*0.5625))] flex-col justify-end overflow-hidden text-white max-md:aspect-[4/5] max-md:min-h-0">
+            <Image
+              src={slide.photo.src}
+              alt={slide.photo.alt}
+              fill
+              sizes="(min-width: 1100px) 1320px, 100vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-linear-to-b from-transparent via-black/35 to-black/70" />
+            <div className="relative flex flex-col gap-[max(20px,calc(64*var(--px)))] p-[max(24px,calc(80*var(--px)))]">
+              <h2 className="font-headline text-[max(56px,calc(220*var(--px)))] leading-[0.9] font-extrabold uppercase">
+                {slide.name}
+              </h2>
+              <p className="max-w-[calc(900*var(--px))] text-subhead max-md:max-w-none">
+                {slide.text}
+              </p>
+            </div>
+          </div>
+        );
       return (
         <div className="grid items-start gap-[max(24px,calc(64*var(--px)))] md:grid-cols-[minmax(0,1fr)_minmax(0,42%)]">
           <div className="flex flex-col gap-[max(16px,calc(32*var(--px)))]">
             <h2 className={SANS_HEAD}>{slide.name}</h2>
             <p className={LEAD}>{slide.text}</p>
           </div>
-          <Picture
-            image={slide.image}
-            sizes="(min-width: 768px) 440px, 100vw"
-          />
+          {slide.image && (
+            <Picture
+              image={slide.image}
+              sizes="(min-width: 768px) 440px, 100vw"
+            />
+          )}
         </div>
       );
     case "tiles":
