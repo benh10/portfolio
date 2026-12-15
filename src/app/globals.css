@@ -291,7 +291,7 @@
  */
 :root {
   --bm-m: max(20px, 4vw); /* page margin */
-  --bm-gx: max(16px, 6vw); /* gutter between the two columns */
+  --bm-gx: max(16px, 2.4vw); /* gutter between the two columns */
   --bm-gy: max(32px, 3.6vw); /* space between rows of the grid */
   --bm-gap: max(12px, 1.4vw); /* image grid gap on project pages */
   --bm-caption: clamp(14px, 1.05vw, 17px);
@@ -304,10 +304,10 @@
      first row of the home grid fits the screen with a hint of the second
      row below. Two 4:3 images whose height is the screen minus the header,
      label, captions and row gap (measured: about 110px + 10vw) and a
-     14svh peek; never narrower than 960px. */
+     26svh peek (Ben: narrower still); never narrower than 960px. */
   --bm-max: max(
     960px,
-    calc((86svh - 110px - 10vw) * 8 / 3 + var(--bm-gx))
+    calc((74svh - 110px - 10vw) * 8 / 3 + var(--bm-gx))
   );
   /* Side padding: the page margin, or more to centre the capped width. */
   --bm-px: max(var(--bm-m), calc((100vw - var(--bm-max)) / 2));
