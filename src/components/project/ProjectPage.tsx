@@ -23,7 +23,7 @@ export function ProjectPage({
     <>
       <SiteHeader />
 
-      <main className="flex flex-col gap-(--bm-gy) px-(--bm-px) pt-[max(24px,3.4vw)]">
+      <main className="flex flex-col gap-(--bm-gy) px-(--bm-px) pt-[max(12px,1.6vw)]">
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
             <section aria-label={slide.step}>
@@ -42,7 +42,7 @@ export function ProjectPage({
 
       <footer
         aria-label="Contact"
-        className="px-(--bm-px) pt-[max(72px,8vw)] pb-[max(40px,4vw)]"
+        className="px-(--bm-px) pt-[max(48px,5vw)] pb-[max(32px,3vw)]"
       >
         <ContactSlide />
       </footer>
@@ -73,7 +73,7 @@ function SectionBody({
       );
     case "brief":
       return (
-        <div className="flex flex-col gap-[max(24px,2.4vw)] pt-[max(16px,2vw)]">
+        <div className="flex flex-col gap-[max(16px,1.8vw)] pt-[max(12px,1.4vw)]">
           {slide.question && (
             <h2 className={`bm-text ${STATEMENT}`}>{slide.question}</h2>
           )}
@@ -111,7 +111,7 @@ function SectionBody({
       );
     case "tiles":
       return (
-        <div className="flex flex-col gap-[max(20px,2vw)]">
+        <div className="flex flex-col gap-[max(16px,1.6vw)]">
           {slide.intro && (
             <div className={`bm-text flex flex-col gap-[1em] ${BODY}`}>
               {slide.intro.split("\n\n").map((para) => (
@@ -146,7 +146,7 @@ function BriefItem({ label, text }: { label: string; text: string }) {
  */
 function Tiles({ tiles }: { tiles: Tile[] }) {
   return (
-    <ul className="grid items-end gap-x-(--bm-gap) gap-y-[max(24px,2.6vw)] md:grid-cols-2">
+    <ul className="grid items-end gap-x-(--bm-gap) gap-y-[max(20px,2vw)] md:grid-cols-2">
       {tiles.map((t) => (
         <li
           key={t.image.src}
@@ -179,7 +179,7 @@ function NextProject({ project }: { project: Project }) {
   return (
     <nav
       aria-label="Next project"
-      className="flex justify-end pt-[max(24px,3vw)]"
+      className="flex justify-end pt-[max(12px,1.4vw)]"
     >
       <Link
         href={`/${project.slug}`}

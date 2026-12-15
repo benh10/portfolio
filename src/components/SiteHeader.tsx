@@ -19,7 +19,7 @@ export function SiteHeader() {
   const home = useSyncExternalStore(noop, savedHome, () => "/");
   return (
     <>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-4 px-(--bm-px) pt-[max(20px,2.4vw)] pb-[max(16px,1.6vw)] text-ink">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-4 px-(--bm-px) pt-[max(16px,1.8vw)] pb-[max(12px,1.2vw)] text-ink">
         <Link
           href={home}
           className="font-headline text-(length:--bm-name) leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
