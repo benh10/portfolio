@@ -82,8 +82,6 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/stories-2": [3200, 1800],
   "soccer-fours/website": [3200, 1360],
   "soccer-fours/at-the-event": [3200, 1800],
-  "soccer-fours/process-sketches": [1441, 935],
-  "soccer-fours/process-logo": [2028, 1131],
   "soccer-fours/color": [3200, 1800],
   "soccer-fours/identity-flatlay": [3200, 1800],
   "soccer-fours/arrival": [3200, 1800],
@@ -93,7 +91,6 @@ const SIZE: Record<string, [number, number]> = {
   "keen/website": [3200, 1800],
   "keen/sketches": [3200, 1800],
   "keen/color": [3200, 1800],
-  "keen/identity": [3200, 1800],
   "keen/closer": [3200, 1800],
   "spil-expo/concept-tape": [3200, 1800],
   "spil-expo/posters": [3200, 1800],
@@ -102,15 +99,12 @@ const SIZE: Record<string, [number, number]> = {
   "spil-expo/wayfinding": [3200, 1800],
   "spil-expo/main-stage": [3200, 1800],
   "spil-expo/sketches": [3200, 1800],
-  "spil-expo/color": [3200, 1800],
-  "spil-expo/identity": [3200, 1082],
   "positive-space/concept-keys": [1920, 1080],
   "positive-space/billboard": [3200, 1800],
   "positive-space/poster-wall": [3200, 1800],
   "positive-space/app": [3200, 1800],
   "positive-space/welcome-kit": [3200, 1800],
   "positive-space/sketches": [3200, 1800],
-  "positive-space/identity": [3200, 1082],
 };
 
 const img = (name: string, alt: string): Img => {
@@ -137,7 +131,7 @@ export const PROJECTS: Project[] = [
     title: "Soccer Fours",
     blurb: "A new brand for a San Francisco 4v4 pickup soccer club.",
     summary:
-      "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of nighttime pickup options in the city.",
+      "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of night time pickup options in the city.",
     color: "#2f4bff",
     liveSite: {
       src: "/sites/soccer-fours",
@@ -196,29 +190,6 @@ export const PROJECTS: Project[] = [
         "soccer-fours/sketches",
         "Process sketches: story layouts for intro, explain and call to action, poster thumbnails, FOUR FOUR mark ideas, and logo lockups ending in SOCCER FOURS",
       ),
-      {
-        kind: "tiles",
-        step: "Concept · Process",
-        variant: "process",
-        intro:
-          "The current logo has inconsistent hexagonal graphic elements which made it hard to use across surfaces.\n\nThe new logo would retain the sporty bold typographic feel but be adaptable.",
-        tiles: [
-          {
-            span: 2,
-            image: img(
-              "soccer-fours/process-sketches",
-              "Two hand-drawn Instagram story sketches: PLAY LIKE NOBODY'S WATCHING, and players on a pitch",
-            ),
-          },
-          {
-            span: 2,
-            image: img(
-              "soccer-fours/process-logo",
-              "FOUR FOUR logo sketches and lockups, ending in the SOCCER FOURS logo",
-            ),
-          },
-        ],
-      },
       shot(
         "Identity · Color",
         "soccer-fours/color",
@@ -294,11 +265,6 @@ export const PROJECTS: Project[] = [
         "Three dog owners in persimmon, coral and turmeric with their three dogs, beside the Keen palette: Pink #DA4F6C, Turmeric #D9A520, Persimmon #E8702A, Cream #FAF6EC, Ink #111111",
       ),
       shot(
-        "Identity",
-        "keen/identity",
-        "The Keen identity over the pouches: the KEEN logo on orange, the website hero, Bogart and DM Sans, and a sign-up button",
-      ),
-      shot(
         "Rollout · Merch",
         "keen/closer",
         "Two cream Keen tees on hangers against orange: a small logo on the front, GOOD DOG GONE BAD on the back",
@@ -366,16 +332,6 @@ export const PROJECTS: Project[] = [
         "spil-expo/sketches",
         "Pencil sketches of ESCAPE TO PLAY posters: type layouts, tape triangles, a skill tree, READY SET PLAY and HIGH SCORE",
       ),
-      shot(
-        "Identity · Color",
-        "spil-expo/color",
-        "Four pieces of neon tape, red, blue, green and yellow, each sampled into a swatch: #FF0037, #0067F1, #00D75E, #E6FF2E",
-      ),
-      shot(
-        "Identity",
-        "spil-expo/identity",
-        "The SPIL identity: the SPIL logo in white on green, the ESCAPE TO PLAY lockup on neon yellow, and the green, blue, red and yellow palette",
-      ),
     ],
   },
   {
@@ -434,11 +390,6 @@ export const PROJECTS: Project[] = [
         "Concept · Sketches",
         "positive-space/sketches",
         "Process sketches: app wireframes for finding a space, and rows of Positive Space logo explorations ending in +space",
-      ),
-      shot(
-        "Identity",
-        "positive-space/identity",
-        "The Positive Space identity: the +space logo in cream on plum, six pink and plum line icons, and the color split, neutral 75%, plum 20%, yellow 5%",
       ),
     ],
   },
