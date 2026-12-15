@@ -12,8 +12,8 @@ import { LiveSite } from "@/components/project/LiveSite";
  * and nothing is cropped.
  */
 /** Lab options for the opening (title, brief, concept); "a" is live. */
-export type Opening = "a" | "b" | "c" | "d" | "e";
-export const OPENINGS: Opening[] = ["a", "b", "c", "d", "e"];
+export type Opening = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i";
+export const OPENINGS: Opening[] = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
 
 export function ProjectPage({
   project,
@@ -34,7 +34,8 @@ export function ProjectPage({
   const conceptImage = concept?.photo ?? concept?.image;
   // Options D and E say the concept in words up top, so its image follows
   // plain; E uses that image as the opening hero instead.
-  const plainConcept = opening === "d" || opening === "e";
+  const plainConcept = ["d", "e", "g", "h", "i"].includes(opening);
+  const heroConcept = opening === "e" || opening === "h";
   const question = brief?.question;
   const title = (
     <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
@@ -148,6 +149,130 @@ export function ProjectPage({
         </div>
       </section>
     );
+  } else if (opening === "f") {
+    // F: question first. The brief question is the headline; the project
+    // name and summary sit small above it, then the concept on its image.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(16px,1.6vw)]"
+      >
+        <div className="flex flex-col gap-[0.3em]">
+          <h1 className="font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase">
+            {project.title}
+          </h1>
+          <p className={`${BODY} text-ink-secondary md:w-1/2`}>
+            {project.summary}
+          </p>
+        </div>
+        {question && (
+          <p className="text-[clamp(28px,3vw,52px)] leading-[1.15] tracking-[-0.015em] md:w-[85%]">
+            {question}
+          </p>
+        )}
+      </section>
+    );
+  } else if (opening === "g") {
+    // G: the concept is the subtitle. Title, then the concept name and
+    // line as the lead; summary and brief sit under a rule as two small
+    // columns of facts; the concept image follows plain.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(28px,3vw)]"
+      >
+        <div className="flex flex-col gap-[max(14px,1.4vw)]">
+          {title}
+          {concept && (
+            <p className="text-(length:--bm-bio) leading-[1.25] tracking-[-0.01em] md:w-[75%]">
+              <span className="font-medium">{concept.name}.</span>{" "}
+              <span className="text-ink-secondary">{concept.text}</span>
+            </p>
+          )}
+        </div>
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(16px,1.6vw)] border-t border-ink/15 pt-[max(14px,1.4vw)] md:grid-cols-2">
+          <div className="flex flex-col gap-[0.4em]">
+            <h2 className={`${LABEL} text-ink-secondary`}>About</h2>
+            <p className={BODY}>{project.summary}</p>
+          </div>
+          {question && (
+            <div className="flex flex-col gap-[0.4em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+              <p className={BODY}>{question}</p>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  } else if (opening === "h") {
+    // H: cover. The concept image opens the page with the project title and
+    // concept set on it like the deck cover; summary and brief follow in
+    // two columns.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(20px,2vw)]"
+      >
+        {conceptImage && concept && (
+          <div className="relative">
+            <Picture image={conceptImage} sizes={FULL} />
+            {(concept.tone ?? "photo") === "photo" && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent"
+              />
+            )}
+            <div
+              className={`absolute bottom-[5%] left-[3.5%] flex w-[60%] flex-col gap-[0.4em] ${concept.tone === "dark" ? "" : "text-white"}`}
+            >
+              <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
+                {project.title}
+              </h1>
+              <p className={`${LEAD} hidden md:block`}>
+                <span className="font-medium">{concept.name}.</span>{" "}
+                {concept.text}
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(16px,1.6vw)] md:grid-cols-2">
+          <p className={BODY}>{project.summary}</p>
+          {question && (
+            <div className="flex flex-col gap-[0.4em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+              <p className={BODY}>{question}</p>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  } else if (opening === "i") {
+    // I: two numbered steps. "01 Brief" and "02 Concept" as small numbered
+    // heads in the margin column, text beside them; then the concept image.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(36px,3.6vw)]"
+      >
+        <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
+          {title}
+          <p className={BODY}>{project.summary}</p>
+        </div>
+        <div className="flex flex-col">
+          {question && (
+            <Step n="01" label="Brief">
+              <p className={LEAD}>{question}</p>
+            </Step>
+          )}
+          {concept && (
+            <Step n="02" label="Concept">
+              <p className={TITLE}>{concept.name}</p>
+              <p className={`${LEAD} mt-[0.4em]`}>{concept.text}</p>
+            </Step>
+          )}
+        </div>
+      </section>
+    );
   } else {
     overview = (
       <section
@@ -183,7 +308,7 @@ export function ProjectPage({
 
         {project.slides.map((slide, i) =>
           slide.kind === "concept" && plainConcept ? (
-            opening === "e" || !conceptImage ? null : (
+            heroConcept || !conceptImage ? null : (
               <section key={i} aria-label="Concept">
                 <Picture image={conceptImage} sizes={FULL} />
               </section>
@@ -309,6 +434,26 @@ function SectionBody({
       );
     }
   }
+}
+
+function Step({
+  n,
+  label,
+  children,
+}: {
+  n: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-x-(--bm-gx) gap-y-[0.5em] border-t border-ink/15 py-[max(14px,1.4vw)] md:grid-cols-4">
+      <h2 className={`${LABEL} flex gap-[0.8em]`}>
+        <span className="font-mono text-ink-secondary">{n}</span>
+        {label}
+      </h2>
+      <div className="md:col-span-3 md:w-2/3">{children}</div>
+    </div>
+  );
 }
 
 function BriefItem({ label, text }: { label: string; text: string }) {
