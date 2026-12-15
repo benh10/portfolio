@@ -87,10 +87,11 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/color": [3200, 1800],
   "soccer-fours/identity-flatlay": [3200, 1800],
   "soccer-fours/arrival": [3200, 1800],
+  "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
   "keen/jolt": [3200, 1800],
   "keen/website": [3200, 1800],
-  "keen/process": [3200, 1800],
+  "keen/sketches": [3200, 1800],
   "keen/color": [3200, 1800],
   "keen/identity": [3200, 1800],
   "keen/closer": [3200, 1800],
@@ -100,10 +101,7 @@ const SIZE: Record<string, [number, number]> = {
   "spil-expo/brand-world": [3200, 1800],
   "spil-expo/wayfinding": [3200, 1800],
   "spil-expo/main-stage": [3200, 1800],
-  "spil-expo/process-1": [618, 824],
-  "spil-expo/process-2": [844, 538],
-  "spil-expo/process-3": [844, 544],
-  "spil-expo/process-4": [844, 598],
+  "spil-expo/sketches": [3200, 1800],
   "spil-expo/color": [3200, 1800],
   "spil-expo/identity": [3200, 1082],
   "positive-space/concept-keys": [1920, 1080],
@@ -111,7 +109,7 @@ const SIZE: Record<string, [number, number]> = {
   "positive-space/poster-wall": [3200, 1800],
   "positive-space/app": [3200, 1800],
   "positive-space/welcome-kit": [3200, 1800],
-  "positive-space/process": [3200, 1800],
+  "positive-space/sketches": [3200, 1800],
   "positive-space/identity": [3200, 1082],
 };
 
@@ -193,6 +191,11 @@ export const PROJECTS: Project[] = [
         "soccer-fours/at-the-event",
         "A flat lay on turf: colored bibs, a ball, a speaker, a phone playing the playlist, a House Rules card and three posters",
       ),
+      shot(
+        "Concept · Sketches",
+        "soccer-fours/sketches",
+        "Process sketches: story layouts for intro, explain and call to action, poster thumbnails, FOUR FOUR mark ideas, and logo lockups ending in SOCCER FOURS",
+      ),
       {
         kind: "tiles",
         step: "Concept · Process",
@@ -229,7 +232,7 @@ export const PROJECTS: Project[] = [
       shot(
         "Identity · Arrival",
         "soccer-fours/arrival",
-        "Four smiling players at night in volt, orange, lilac and blue S4 bibs",
+        "Four players walking off the pitch at night in volt, orange, lilac and blue S4 bibs",
       ),
     ],
   },
@@ -281,14 +284,14 @@ export const PROJECTS: Project[] = [
         "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
       ),
       shot(
-        "Concept · Process",
-        "keen/process",
-        "Process sketches: naming and logo lettering, early Gimme Treats and Keen pouches, and a Keen pouch sketch",
+        "Concept · Sketches",
+        "keen/sketches",
+        "Process sketches: Keen and Gimme Treats name lettering, pouch thumbnails with peeking dogs, and website wireframes",
       ),
       shot(
         "Identity · Color",
         "keen/color",
-        "Two people feeding a dog treats in a garden, with the Keen palette sampled below: Ink #111111, Cream #FAF6EC, Persimmon #E8702A, Pink #DA4F6C, Turmeric #D9A520",
+        "Three dog owners in persimmon, coral and turmeric with their three dogs, beside the Keen palette: Pink #DA4F6C, Turmeric #D9A520, Persimmon #E8702A, Cream #FAF6EC, Ink #111111",
       ),
       shot(
         "Identity",
@@ -358,37 +361,11 @@ export const PROJECTS: Project[] = [
         "spil-expo/main-stage",
         "A theater stage screen announcing a speaker, Sofie Larsen: The maths of happy accidents",
       ),
-      {
-        kind: "tiles",
-        step: "Concept · Process",
-        variant: "process",
-        tiles: [
-          {
-            image: img(
-              "spil-expo/process-1",
-              "Pencil thumbnail sketches of ESCAPE TO PLAY posters",
-            ),
-          },
-          {
-            image: img(
-              "spil-expo/process-2",
-              "Two first poster drafts: a tape triangle and a skill-tree of shapes",
-            ),
-          },
-          {
-            image: img(
-              "spil-expo/process-3",
-              "Two poster explorations built from game shapes: READY SET PLAY and HIGH SCORE",
-            ),
-          },
-          {
-            image: img(
-              "spil-expo/process-4",
-              "The chosen direction: a CONNECT IRL poster beside a red ESCAPE TO PLAY poster",
-            ),
-          },
-        ],
-      },
+      shot(
+        "Concept · Sketches",
+        "spil-expo/sketches",
+        "Pencil sketches of ESCAPE TO PLAY posters: type layouts, tape triangles, a skill tree, READY SET PLAY and HIGH SCORE",
+      ),
       shot(
         "Identity · Color",
         "spil-expo/color",
@@ -451,12 +428,12 @@ export const PROJECTS: Project[] = [
       shot(
         "Rollout · Welcome kit",
         "positive-space/welcome-kit",
-        "A host handing over the keys in an empty room, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on yellow",
+        "A host handing keys to two laughing creatives in an empty shopfront, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on lilac",
       ),
       shot(
-        "Concept · Process",
-        "positive-space/process",
-        "Concept sketches for Blank Space and Filled, with the class brand board and app wireframes laid over them",
+        "Concept · Sketches",
+        "positive-space/sketches",
+        "Process sketches: app wireframes for finding a space, and rows of Positive Space logo explorations ending in +space",
       ),
       shot(
         "Identity",
