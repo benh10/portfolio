@@ -8,8 +8,8 @@ const LINKS: ContactLink[] = [
 ];
 
 /**
- * Contact, condensed: one small grey line, then email and LinkedIn side by
- * side (Ben Dec 15: "simplify and condense").
+ * Contact, condensed: one small grey line, then email and LinkedIn, each on
+ * its own line (Ben Dec 15).
  */
 export function ContactSlide() {
   return (
@@ -19,7 +19,7 @@ export function ContactSlide() {
         I’m looking for a role on a product or brand team starting in early
         2027. If that sounds like your team, I’d love to chat.
       </p>
-      <ul className="flex flex-wrap gap-x-[1.6em] gap-y-[0.4em]">
+      <ul className="flex flex-col items-start gap-y-[0.4em]">
         <li>
           <CopyEmail email="bholland655@gmail.com" />
         </li>
