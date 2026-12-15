@@ -7,10 +7,12 @@ import { LiveSite } from "@/components/project/LiveSite";
 import { ContactSlide } from "@/components/slides/ContactSlide";
 
 /**
- * A case study, Beaumont style (Ben Dec 15): the title and one paragraph,
- * then the deck's slides in order as calm blocks: text set in half the
- * width, images full width or two to a row with small captions under them,
- * and "Next project" at the end. Nothing is cropped.
+ * A case study, layout A "annotated" (Ben Dec 15): the title and summary,
+ * then the brief and the concept as rows with a small label in a narrow
+ * left margin column (rule above each); after the concept the work runs in
+ * the wide right column with no labels or rules, and any words (process
+ * notes) sit in the margin beside it. Every image reads on its own, with no
+ * reveal or click-through. Nothing is cropped.
  */
 export function ProjectPage({
   project,
@@ -23,16 +25,14 @@ export function ProjectPage({
     <>
       <SiteHeader />
 
-      <main className="flex flex-col gap-(--bm-gy) px-(--bm-px) pt-[max(12px,1.6vw)]">
+      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(12px,1.6vw)]">
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
-            <section aria-label={slide.step}>
-              <SectionBody project={project} slide={slide} />
-            </section>
+            <SectionBody project={project} slide={slide} />
             {project.liveSite?.afterStep === slide.step && (
-              <section aria-label={`${slide.step}, live`}>
+              <Row label={slide.step + ", live"}>
                 <LiveSite {...project.liveSite} />
-              </section>
+              </Row>
             )}
           </Fragment>
         ))}
@@ -50,9 +50,38 @@ export function ProjectPage({
   );
 }
 
+/**
+ * One row: a narrow margin column (label and notes) beside the wide work
+ * column. `ruled` rows (brief, concept) get a hairline rule above.
+ */
+function Row({
+  label,
+  side,
+  ruled,
+  children,
+}: {
+  label: string;
+  side?: React.ReactNode;
+  ruled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-label={label}
+      className={`grid gap-x-(--bm-gx) gap-y-[max(10px,1vw)] md:grid-cols-[1fr_3fr] ${ruled ? "border-t border-ink/15 pt-[max(12px,1.2vw)]" : ""}`}
+    >
+      <div className="flex flex-col gap-[0.5em]">{side}</div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
 const BODY = "text-(length:--bm-body) leading-[1.55]";
 const CAPTION = "text-(length:--bm-caption) leading-snug text-ink-secondary";
 const STATEMENT = "text-(length:--bm-bio) leading-[1.3] tracking-[-0.01em]";
+const LABEL = "text-(length:--bm-caption) font-medium";
+const TITLE =
+  "font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase";
 
 function SectionBody({
   project,
@@ -64,69 +93,95 @@ function SectionBody({
   switch (slide.kind) {
     case "cover":
       return (
-        <div className="bm-text flex flex-col gap-[max(16px,1.6vw)]">
-          <h1 className="font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase">
-            {project.title}
-          </h1>
+        <section
+          aria-label="Cover"
+          className="bm-text flex flex-col gap-[max(12px,1.2vw)]"
+        >
+          <h1 className={TITLE}>{project.title}</h1>
           <p className={BODY}>{project.summary}</p>
-        </div>
+        </section>
       );
     case "brief":
       return (
-        <div className="flex flex-col gap-[max(16px,1.8vw)] pt-[max(12px,1.4vw)]">
-          {slide.question && (
-            <h2 className={`bm-text ${STATEMENT}`}>{slide.question}</h2>
-          )}
-          {(slide.audience || slide.goal) && (
-            <dl className="grid gap-x-(--bm-gx) gap-y-6 md:grid-cols-2">
-              {slide.audience && (
-                <BriefItem label="Audience" text={slide.audience} />
-              )}
-              {slide.goal && <BriefItem label="Goal" text={slide.goal} />}
-            </dl>
-          )}
-        </div>
+        <Row label="Brief" ruled side={<span className={LABEL}>Brief</span>}>
+          <div className="flex flex-col gap-[max(16px,1.6vw)]">
+            {slide.question && <p className={STATEMENT}>{slide.question}</p>}
+            {(slide.audience || slide.goal) && (
+              <dl className="grid gap-x-(--bm-gx) gap-y-6 md:grid-cols-2">
+                {slide.audience && (
+                  <BriefItem label="Audience" text={slide.audience} />
+                )}
+                {slide.goal && <BriefItem label="Goal" text={slide.goal} />}
+              </dl>
+            )}
+          </div>
+        </Row>
       );
     case "concept":
       return (
-        <div className="grid items-start gap-x-(--bm-gx) gap-y-[max(16px,1.6vw)] md:grid-cols-2">
-          {slide.photo && (
-            <div className="md:col-span-2">
-              <Picture image={slide.photo} sizes="92vw" />
+        <Row
+          label="Concept"
+          ruled
+          side={
+            <>
+              <span className={LABEL}>Concept</span>
+              <span className={CAPTION}>{slide.text}</span>
+            </>
+          }
+        >
+          {slide.photo ? (
+            <div className="relative">
+              <Picture
+                image={slide.photo}
+                sizes="(min-width: 768px) 70vw, 92vw"
+              />
+              <h2
+                className={`${TITLE} absolute bottom-[5%] left-[4%] text-white`}
+              >
+                {slide.name}
+              </h2>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-[max(12px,1.2vw)]">
+              <h2 className={TITLE}>{slide.name}</h2>
+              {slide.image && (
+                <div className="md:w-2/3">
+                  <Picture
+                    image={slide.image}
+                    sizes="(min-width: 768px) 46vw, 92vw"
+                  />
+                </div>
+              )}
             </div>
           )}
-          <div className="flex flex-col gap-[0.5em]">
-            <h2 className="font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase">
-              {slide.name}
-            </h2>
-            <p className={BODY}>{slide.text}</p>
-          </div>
-          {slide.image && !slide.photo && (
-            <Picture
-              image={slide.image}
-              sizes="(min-width: 768px) 45vw, 92vw"
-            />
-          )}
-        </div>
+        </Row>
       );
     case "tiles":
       return (
-        <div className="flex flex-col gap-[max(16px,1.6vw)]">
-          {slide.intro && (
-            <div className={`bm-text flex flex-col gap-[1em] ${BODY}`}>
-              {slide.intro.split("\n\n").map((para) => (
-                <p key={para}>{para}</p>
-              ))}
-            </div>
-          )}
+        <Row
+          label={slide.step}
+          side={
+            slide.intro &&
+            slide.intro.split("\n\n").map((para) => (
+              <p key={para} className={CAPTION}>
+                {para}
+              </p>
+            ))
+          }
+        >
           <Tiles tiles={slide.tiles} />
-        </div>
+        </Row>
       );
     case "image":
       return (
-        <div style={{ backgroundColor: slide.background }}>
-          <Picture image={slide.image} sizes="92vw" />
-        </div>
+        <Row label={slide.step}>
+          <div style={{ backgroundColor: slide.background }}>
+            <Picture
+              image={slide.image}
+              sizes="(min-width: 768px) 70vw, 92vw"
+            />
+          </div>
+        </Row>
       );
   }
 }
@@ -152,7 +207,7 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
           key={t.image.src}
           className={`flex h-full flex-col justify-end gap-[max(8px,0.8vw)] ${t.span === 2 && tiles.length > 2 ? "md:col-span-2" : ""}`}
         >
-          <Picture image={t.image} sizes="(min-width: 768px) 45vw, 92vw" />
+          <Picture image={t.image} sizes="(min-width: 768px) 35vw, 92vw" />
           {t.caption && <p className={CAPTION}>{t.caption}</p>}
         </li>
       ))}
