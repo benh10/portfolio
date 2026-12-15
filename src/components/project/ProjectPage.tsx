@@ -95,8 +95,8 @@ function Split({ project, question }: { project: Project; question?: string }) {
               className={`${card} flex flex-col gap-[0.6em] rounded-[6px] p-[max(20px,2vw)] md:min-h-[max(220px,18vw)]`}
             >
               <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
-              <p className={`${LEAD} font-semibold`}>{concept.name}</p>
-              <p className={LEAD}>{concept.text}</p>
+              <p className={`${LEAD} font-medium`}>{concept.name}</p>
+              <p className={`${BODY} text-ink-secondary`}>{concept.text}</p>
             </div>
           )}
         </div>
