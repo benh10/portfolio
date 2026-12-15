@@ -30,7 +30,9 @@ export type Opening =
   | "o"
   | "q"
   | "r"
-  | "s";
+  | "s"
+  | "t"
+  | "u";
 export const OPENINGS: Opening[] = [
   "a",
   "b",
@@ -50,6 +52,8 @@ export const OPENINGS: Opening[] = [
   "q",
   "r",
   "s",
+  "t",
+  "u",
 ];
 
 /** Ink or white text, whichever reads on this brand color. */
@@ -94,9 +98,13 @@ export function ProjectPage({
     "q",
     "r",
     "s",
+    "t",
+    "u",
   ].includes(opening);
   const heroConcept = ["e", "h", "o"].includes(opening);
   const question = brief?.question;
+  // T and U: the concept name and text sit under the concept photo.
+  const conceptAfter = opening === "t" || opening === "u";
   const title = (
     <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
       {project.title}
@@ -536,13 +544,14 @@ export function ProjectPage({
     );
   }
 
-  if (opening === "r" || opening === "s") {
+  if (["r", "s", "t", "u"].includes(opening)) {
     // R: one readable column, like the start of an article. S: the same,
     // with Brief and Concept side by side on wide screens. One text size,
     // small labels, no rules; phones stack everything in reading order.
     const parts = [
       question && { label: "Brief", text: question },
-      concept && { label: `Concept: ${concept.name}`, text: concept.text },
+      !conceptAfter &&
+        concept && { label: `Concept: ${concept.name}`, text: concept.text },
     ].filter(Boolean) as { label: string; text: string }[];
     overview = (
       <section
@@ -550,7 +559,17 @@ export function ProjectPage({
         className="flex flex-col gap-[max(32px,3.2vw)]"
       >
         <div className="flex max-w-[36em] flex-col gap-[max(14px,1.2vw)]">
-          {title}
+          {opening === "t" ? (
+            <h1 className="text-(length:--bm-bio) leading-[1.15] font-medium tracking-[-0.015em]">
+              {project.title}
+            </h1>
+          ) : opening === "u" ? (
+            <h1 className="font-headline text-(length:--bm-bio) leading-[1] font-bold">
+              {project.title}
+            </h1>
+          ) : (
+            title
+          )}
           <p className={LEAD}>{project.summary}</p>
         </div>
         <div
@@ -628,8 +647,20 @@ export function ProjectPage({
         {project.slides.map((slide, i) =>
           slide.kind === "concept" && plainConcept ? (
             heroConcept || !conceptImage ? null : (
-              <section key={i} aria-label="Concept">
+              <section
+                key={i}
+                aria-label="Concept"
+                className="flex flex-col gap-[max(20px,2vw)]"
+              >
                 <Picture image={conceptImage} sizes={FULL} />
+                {conceptAfter && concept && (
+                  <div className="flex max-w-[36em] flex-col gap-[0.4em]">
+                    <h2 className={`${LABEL} text-ink-secondary`}>
+                      Concept: {concept.name}
+                    </h2>
+                    <p className={BODY}>{concept.text}</p>
+                  </div>
+                )}
               </section>
             )
           ) : (
