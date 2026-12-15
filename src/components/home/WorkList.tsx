@@ -45,16 +45,16 @@ export function WorkList({
     <div
       className={`flex gap-(--bm-gy) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
-      <div className="flex flex-col gap-[max(16px,1.6vw)]">
+      <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2 className="text-(length:--bm-caption) text-ink-secondary">
-          Shillington Graphic Design Course
+          Case studies
         </h2>
         <ul className={gridClass}>
           {projects.map((p, i) => (
             <li key={p.slug}>
               <Link
                 href={`/${p.slug}`}
-                className="group flex flex-col gap-[max(10px,0.9vw)]"
+                className="group flex flex-col gap-[max(8px,0.7vw)]"
                 data-track="Project click"
                 data-track-project={p.slug}
                 data-track-from="index"
@@ -66,13 +66,13 @@ export function WorkList({
           ))}
         </ul>
       </div>
-      <div className="flex flex-col gap-[max(16px,1.6vw)]">
+      <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2 className="text-(length:--bm-caption) text-ink-secondary">
           Professional experience
         </h2>
         <ul className={gridClass}>
           {ENGINEERING.map((e) => (
-            <li key={e.name} className="flex flex-col gap-[max(10px,0.9vw)]">
+            <li key={e.name} className="flex flex-col gap-[max(8px,0.7vw)]">
               <Thumb src={e.src} alt={`${e.name} work`} />
               <Caption title={e.name} line={e.summary} />
             </li>

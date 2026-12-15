@@ -13,7 +13,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
     <>
       <HomeMemory path={audience ? `/for/${audience.slug}` : "/"} />
       <SiteHeader />
-      <main className="px-(--bm-px) pt-[max(24px,3.4vw)]">
+      <main className="px-(--bm-px) pt-[max(12px,1.6vw)]">
         <section id="work" aria-label="Work" className="scroll-mt-6">
           <span id="index" />
           <WorkList
@@ -25,7 +25,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
         <section
           id="about"
           aria-label="About"
-          className="bm-text flex scroll-mt-6 flex-col gap-[max(20px,2vw)] pt-[max(64px,7vw)] pb-[max(40px,4vw)]"
+          className="bm-text flex scroll-mt-6 flex-col gap-[max(16px,1.6vw)] pt-[max(48px,4.5vw)] pb-[max(32px,3vw)]"
         >
           <h1 className="text-(length:--bm-bio) leading-[1.3] tracking-[-0.01em]">
             I’m Ben, a design engineer in San Francisco.{" "}
