@@ -89,37 +89,44 @@ function SectionBody({
     case "brief":
       return null;
     case "concept": {
+      // On md+ the words sit on the slide image: white over a soft dark
+      // fade ("photo"), white ("light") or ink ("dark"). On phones they sit
+      // under the image in ink.
+      const tone = slide.tone ?? "photo";
+      const ink = tone === "dark" ? "" : "md:text-white";
       const words = (onPhoto: boolean) => (
         <div className="flex flex-col gap-[0.45em]">
-          <h2 className={`${LABEL} ${onPhoto ? "md:text-white/75" : ""}`}>
+          <h2
+            className={`${LABEL} ${onPhoto && tone !== "dark" ? "md:text-white/75" : ""}`}
+          >
             Concept
           </h2>
-          <p className={`${TITLE} ${onPhoto ? "md:text-white" : ""}`}>
-            {slide.name}
-          </p>
-          <p className={`${LEAD} ${onPhoto ? "md:text-white" : ""}`}>
-            {slide.text}
-          </p>
+          <p className={`${TITLE} ${onPhoto ? ink : ""}`}>{slide.name}</p>
+          <p className={`${LEAD} ${onPhoto ? ink : ""}`}>{slide.text}</p>
         </div>
       );
-      // Over a photo: the concept is set on the image, bottom left, over a
-      // soft dark fade (on phones it sits under the photo instead).
-      if (slide.photo)
+      if (slide.photo) {
+        const top = slide.at === "top";
         return (
           <section
             aria-label="Concept"
             className="flex flex-col gap-[max(14px,1.4vw)] md:relative md:block"
           >
             <Picture image={slide.photo} sizes={FULL} />
+            {tone === "photo" && (
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 hidden from-black/70 via-black/25 to-transparent md:block ${top ? "bg-linear-to-b" : "bg-linear-to-t"}`}
+              />
+            )}
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden bg-linear-to-t from-black/70 via-black/25 to-transparent md:block"
-            />
-            <div className="md:absolute md:bottom-[5%] md:left-[3.5%] md:w-[min(46%,40rem)]">
+              className={`md:absolute md:left-[3.5%] md:w-[min(46%,40rem)] ${top ? "md:top-[5%]" : "md:bottom-[5%]"}`}
+            >
               {words(true)}
             </div>
           </section>
         );
+      }
       // Beside an image: image and words side by side, bottoms aligned.
       return (
         <section

@@ -1,12 +1,13 @@
 /**
  * The four case studies, slide by slide, in the order of the Figma deck
- * (Ben_Portfolio → Portfolio Playground → "Case studies", Dec 14 layout:
- * Cover, Brief, Concept, Identity, Rollout).
+ * (Ben_Portfolio → Portfolio Playground, Dec 15 rows: SOCCER FOURS 6660:10918,
+ * KEEN v2 6853:11668, SPIL 6749:11967, POSITIVE SPACE 6844:11411; each runs
+ * Cover, Challenge, Concept, Rollout, then Process and Identity at the end).
  *
  * Text is live HTML, copied from the deck. Lines the deck still marks as
  * "[Ben: …]" placeholders are left out until Ben writes them.
  * Images are the deck's slides exported at 2x and cropped by
- * scripts/crop-figma-slides-dec14.py (sizes below). Re-export when the deck
+ * scripts/crop-figma-slides-dec15.py (sizes below). Re-export when the deck
  * changes.
  */
 
@@ -30,8 +31,10 @@ export type ProjectSlide =
       audience?: string;
       goal?: string;
     }
-  /** The concept: its name and one line, beside an image, or set over a
-   *  full-bleed photo (`photo`) in the cover's style. */
+  /** The concept: its name and one line, beside an image, or set on a
+   *  full-bleed slide image (`photo`) like the deck. `tone` sets the text:
+   *  "photo" white over a soft dark fade, "light" white, "dark" ink.
+   *  `at` puts it at the bottom left (default) or top left. */
   | {
       kind: "concept";
       step: string;
@@ -39,6 +42,8 @@ export type ProjectSlide =
       text: string;
       image?: Img;
       photo?: Img;
+      tone?: "photo" | "light" | "dark";
+      at?: "top" | "bottom";
     }
   /** A row of images on the deck's 4-column grid, each with a caption.
    *  "process" rows sit on a shared baseline under an intro line; "board"
@@ -74,50 +79,40 @@ export type Project = {
 const SIZE: Record<string, [number, number]> = {
   "soccer-fours/concept-photo": [3200, 1800],
   "soccer-fours/street-posters": [3200, 1800],
+  "soccer-fours/stories-2": [3200, 1800],
+  "soccer-fours/website": [3200, 1360],
+  "soccer-fours/at-the-event": [3200, 1800],
   "soccer-fours/process-sketches": [1441, 935],
   "soccer-fours/process-logo": [2028, 1131],
-  "soccer-fours/stories": [3200, 745],
-  "soccer-fours/website": [3200, 1362],
-  "soccer-fours/at-the-event": [3200, 1800],
-  "soccer-fours/identity": [3200, 1644],
+  "soccer-fours/color": [3200, 1800],
+  "soccer-fours/identity-flatlay": [3200, 1800],
   "soccer-fours/arrival": [3200, 1800],
-  "keen/concept": [1736, 1736],
-  "keen/process-1": [825, 458],
-  "keen/process-2": [681, 460],
-  "keen/process-3": [800, 522],
-  "keen/process-4": [608, 438],
-  "keen/crit-1": [697, 627],
-  "keen/crit-2": [751, 725],
-  "keen/crit-3": [707, 707],
-  "keen/logo": [1736, 1190],
-  "keen/illustration": [844, 1190],
-  "keen/flavours": [844, 1190],
-  "keen/packaging": [2688, 1808],
-  "keen/website": [3200, 1565],
-  "keen/merch": [3200, 1800],
-  "keen/brand-world-slide": [3200, 1640],
-  "spil-expo/concept": [1206, 1808],
+  "keen/concept-beg-face": [3200, 1800],
+  "keen/jolt": [3200, 1800],
+  "keen/website": [3200, 1800],
+  "keen/process": [3200, 1800],
+  "keen/color": [3200, 1800],
+  "keen/identity": [3200, 1800],
+  "keen/closer": [3200, 1800],
+  "spil-expo/concept-tape": [3200, 1800],
+  "spil-expo/posters": [3200, 1800],
+  "spil-expo/generator": [3200, 1800],
+  "spil-expo/brand-world": [3200, 1800],
+  "spil-expo/wayfinding": [3200, 1800],
+  "spil-expo/main-stage": [3200, 1800],
   "spil-expo/process-1": [618, 824],
   "spil-expo/process-2": [844, 538],
   "spil-expo/process-3": [844, 544],
   "spil-expo/process-4": [844, 598],
-  "spil-expo/logo": [1736, 1190],
-  "spil-expo/lockup": [844, 1190],
-  "spil-expo/colours": [844, 1190],
-  "spil-expo/posters": [3200, 1640],
-  "spil-expo/wayfinding-stage": [3200, 1133],
-  "spil-expo/brand-world-slide": [3200, 1640],
-  "positive-space/concept": [1446, 1808],
-  "positive-space/process-1": [618, 824],
-  "positive-space/process-2": [799, 420],
-  "positive-space/process-3": [844, 302],
-  "positive-space/process-4": [842, 542],
-  "positive-space/logo": [1736, 1190],
-  "positive-space/icons": [844, 1190],
-  "positive-space/colours": [844, 1190],
-  "positive-space/campaign": [3200, 1053],
-  "positive-space/app": [3200, 1300],
-  "positive-space/welcome-kit": [3200, 1640],
+  "spil-expo/color": [3200, 1800],
+  "spil-expo/identity": [3200, 1082],
+  "positive-space/concept-keys": [1920, 1080],
+  "positive-space/billboard": [3200, 1800],
+  "positive-space/poster-wall": [3200, 1800],
+  "positive-space/app": [3200, 1800],
+  "positive-space/welcome-kit": [3200, 1800],
+  "positive-space/process": [3200, 1800],
+  "positive-space/identity": [3200, 1082],
 };
 
 const img = (name: string, alt: string): Img => {
@@ -130,6 +125,12 @@ const fixed = (src: string, w: number, h: number, alt: string): Img => ({
   w,
   h,
   alt,
+});
+/** A full slide image. */
+const shot = (step: string, name: string, alt: string): ProjectSlide => ({
+  kind: "image",
+  step,
+  image: img(name, alt),
 });
 
 export const PROJECTS: Project[] = [
@@ -151,15 +152,13 @@ export const PROJECTS: Project[] = [
       2160,
       "A street wall layered with Soccer Fours posters, flyers and lightbox signs",
     ),
-    // Dec 14 layout iteration after instructor feedback (Playground section
-    // "SOCCER FOURS · layout iteration", 6660:10918), in Ben's slide order.
     slides: [
       { kind: "cover", step: "Cover", color: "#2f4bff" },
       {
         kind: "brief",
         step: "Brief",
         question:
-          "How could a brand identity capture the energy of a Soccer Fours pickup game, and pull new and returning players back onto the pitch?",
+          "How could a brand identity capture the energy and community of a Soccer Fours pickup game, and pull new and returning players back onto the pitch?",
       },
       {
         kind: "concept",
@@ -171,47 +170,16 @@ export const PROJECTS: Project[] = [
           "A flash-lit motion blur of players' legs and a ball at night",
         ),
       },
-      {
-        kind: "image",
-        step: "Rollout · Street posters",
-        image: img(
-          "soccer-fours/street-posters",
-          "A brick wall covered in Soccer Fours street posters: MOVE YOUR BODY, EVERYONE'S WELCOME, COME AS YOU ARE, JUST VIBES, BRING A FRIEND, HOP ON",
-        ),
-      },
-      {
-        kind: "tiles",
-        step: "Concept · Process",
-        variant: "process",
-        intro:
-          "After experimenting with graphic elements and color, I found that photography and big condensed typography best expressed the concept.",
-        tiles: [
-          {
-            span: 2,
-            image: img(
-              "soccer-fours/process-sketches",
-              "Two hand-drawn Instagram story sketches: PLAY LIKE NOBODY'S WATCHING, and players on a pitch",
-            ),
-            caption: "Instagram story sketches.",
-          },
-          {
-            span: 2,
-            image: img(
-              "soccer-fours/process-logo",
-              "FOUR FOUR logo sketches and lockups, ending in the SOCCER FOURS logo",
-            ),
-            caption: "I considered renaming it Four Four.",
-          },
-        ],
-      },
-      {
-        kind: "image",
-        step: "Rollout · Stories",
-        image: img(
-          "soccer-fours/stories",
-          "Seven Soccer Fours Instagram stories: 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, 2X A WEEK, EVERYONE'S WELCOME, MOVE YOUR BODY, GRAB A BIB and a logo end card",
-        ),
-      },
+      shot(
+        "Rollout · Street posters",
+        "soccer-fours/street-posters",
+        "A brick wall covered in Soccer Fours street posters: MOVE YOUR BODY, EVERYONE'S WELCOME, COME AS YOU ARE, JUST VIBES, BRING A FRIEND, HOP ON",
+      ),
+      shot(
+        "Rollout · Stories",
+        "soccer-fours/stories-2",
+        "Two Soccer Fours Instagram stories on blue: 2X A WEEK on orange, and NO KEEPER NO SCORE JUST VIBES over a player at night",
+      ),
       {
         kind: "image",
         step: "Rollout · Website",
@@ -220,38 +188,57 @@ export const PROJECTS: Project[] = [
           "The Soccer Fours website in three browser windows: the 4v4 PICKUP SOCCER hero, Pick a night and Everyone's welcome, and Where we play",
         ),
       },
+      shot(
+        "Rollout · At the event",
+        "soccer-fours/at-the-event",
+        "A flat lay on turf: colored bibs, a ball, a speaker, a phone playing the playlist, a House Rules card and three posters",
+      ),
       {
-        kind: "image",
-        step: "Rollout · At the event",
-        image: img(
-          "soccer-fours/at-the-event",
-          "A flat lay on turf: colored bibs, a ball, a House Rules sheet and stage posters",
-        ),
+        kind: "tiles",
+        step: "Concept · Process",
+        variant: "process",
+        intro:
+          "The current logo has inconsistent hexagonal graphic elements which made it hard to use across surfaces.\n\nThe new logo would retain the sporty bold typographic feel but be adaptable.",
+        tiles: [
+          {
+            span: 2,
+            image: img(
+              "soccer-fours/process-sketches",
+              "Two hand-drawn Instagram story sketches: PLAY LIKE NOBODY'S WATCHING, and players on a pitch",
+            ),
+          },
+          {
+            span: 2,
+            image: img(
+              "soccer-fours/process-logo",
+              "FOUR FOUR logo sketches and lockups, ending in the SOCCER FOURS logo",
+            ),
+          },
+        ],
       },
-      {
-        kind: "image",
-        step: "Identity",
-        image: img(
-          "soccer-fours/identity",
-          "The Soccer Fours identity: the badge on blue, the type-only wordmark on black, the S4 icon on orange, Roboto Flex, NO KEEPER NO SCORE JUST VIBES on volt, and the blue, volt, orange and lilac palette",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Identity · Arrival",
-        image: img(
-          "soccer-fours/arrival",
-          "Four smiling players at night in volt, orange, lilac and blue S4 bibs, under the Soccer Fours badge",
-        ),
-      },
+      shot(
+        "Identity · Color",
+        "soccer-fours/color",
+        "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
+      ),
+      shot(
+        "Identity",
+        "soccer-fours/identity-flatlay",
+        "The Soccer Fours identity laid over a pile of bibs and a ball: the wordmark on blue and on black, the S4 mark on orange, Roboto Flex, NO KEEPER NO SCORE JUST VIBES on volt, and the palette",
+      ),
+      shot(
+        "Identity · Arrival",
+        "soccer-fours/arrival",
+        "Four smiling players at night in volt, orange, lilac and blue S4 bibs",
+      ),
     ],
   },
   {
     slug: "keen",
-    title: "Keen",
+    title: "Keen Dog Treats",
     blurb: "Packaging and a website for Melbourne dog treats.",
     summary:
-      "Launching human-grade Melbourne dog treats with packaging and a website that stand out on the shelf.",
+      "Human-grade, organic dog treats baked in Melbourne by a lowbrow artist and baker, who first made them for his rescue dog, Billie.",
     color: "#e8702a",
     liveSite: {
       src: "/sites/keen",
@@ -269,139 +256,57 @@ export const PROJECTS: Project[] = [
       {
         kind: "brief",
         step: "Brief",
-        audience:
-          "Van-lifers who've left the rat race: budget-conscious, outdoorsy and online, who treat their dog as part of the crew and read the ingredients before they buy.",
+        question:
+          "How could a brand identity pay homage to lowbrow art and Melbourne origins, for local, ingredient-reading dog owners who spoil their dogs?",
       },
       {
         kind: "concept",
         step: "Concept",
-        name: "The Beg Face.",
+        name: "The Beg Face",
         text: "The look every dog pulls the second it hears the bag. Treats this good make even a well-behaved dog lose its manners.",
-        image: img(
-          "keen/concept",
-          "An illustrated dog with doughnut glasses and its tongue out, begging, on yellow",
+        photo: img(
+          "keen/concept-beg-face",
+          "Billie, an illustrated brown dog, peeking up over the bottom edge with big begging eyes, on orange",
         ),
+        tone: "light",
       },
-      {
-        kind: "tiles",
-        step: "Identity · Process",
-        variant: "process",
-        tiles: [
-          {
-            image: img(
-              "keen/process-1",
-              "Naming sketches: Gimme Treats and Keen",
-            ),
-            caption: "Deciding between Gimme Treats and Keen Treats.",
-          },
-          {
-            image: img("keen/process-2", "Hand-lettered Keen logo sketches"),
-          },
-          {
-            image: img(
-              "keen/process-3",
-              "Two early pouch sketches: Gimme Treats and keen, with big googly eyes",
-            ),
-          },
-          {
-            image: img(
-              "keen/process-4",
-              "The class version of the Keen pouch: Peanut Butter, with peanut illustrations",
-            ),
-          },
-        ],
-      },
-      {
-        kind: "tiles",
-        step: "Identity · After the crit",
-        variant: "process",
-        tiles: [
-          {
-            image: img(
-              "keen/crit-1",
-              "A cream Keen pouch with a duck and a dog drawn on the front",
-            ),
-            caption: "Crit: make one visual element the hero on the front.",
-          },
-          {
-            image: img(
-              "keen/crit-2",
-              "A Keen pouch with an orange flavour stripe down one side",
-            ),
-            caption: "Crit: a stricter color system, one color per flavor.",
-          },
-          {
-            image: img(
-              "keen/crit-3",
-              "A calmer Keen pouch: one dog peeking over the window",
-            ),
-            caption: "Crit: give the front a tone of voice and negative space.",
-          },
-        ],
-      },
-      {
-        kind: "tiles",
-        step: "Identity · Board",
-        variant: "board",
-        tiles: [
-          {
-            span: 2,
-            image: img("keen/logo", "The bubbly KEEN logo on orange"),
-          },
-          {
-            image: img(
-              "keen/illustration",
-              "An illustrated brown dog peeking over a ledge, on cream",
-            ),
-          },
-          {
-            image: img(
-              "keen/flavours",
-              "Three flavour colours: Duck Confit orange, Peanut Butter & Jelly pink, Turmeric Chicken & Pumpkin yellow",
-            ),
-          },
-        ],
-      },
-      {
-        kind: "image",
-        step: "Rollout · Packaging",
-        image: img(
-          "keen/packaging",
-          "A kraft Keen shipping box and three Keen pouches: turmeric chicken, peanut butter & jelly, duck confit",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Rollout · Website",
-        image: img(
-          "keen/website",
-          "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Rollout · Merch",
-        image: img(
-          "keen/merch",
-          "Two cream Keen tees on hangers against orange: a small logo on the front, GOOD DOG GONE BAD on the back",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Rollout · Brand world",
-        image: img(
-          "keen/brand-world-slide",
-          "Three Keen biscuit pouches, a kraft box and bowls of bone biscuits, top down",
-        ),
-      },
+      shot(
+        "Rollout · Pouches",
+        "keen/jolt",
+        "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
+      ),
+      shot(
+        "Rollout · Website",
+        "keen/website",
+        "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
+      ),
+      shot(
+        "Concept · Process",
+        "keen/process",
+        "Process sketches: naming and logo lettering, early Gimme Treats and Keen pouches, and a Keen pouch sketch",
+      ),
+      shot(
+        "Identity · Color",
+        "keen/color",
+        "Two people feeding a dog treats in a garden, with the Keen palette sampled below: Ink #111111, Cream #FAF6EC, Persimmon #E8702A, Pink #DA4F6C, Turmeric #D9A520",
+      ),
+      shot(
+        "Identity",
+        "keen/identity",
+        "The Keen identity over the pouches: the KEEN logo on orange, the website hero, Bogart and DM Sans, and a sign-up button",
+      ),
+      shot(
+        "Rollout · Merch",
+        "keen/closer",
+        "Two cream Keen tees on hangers against orange: a small logo on the front, GOOD DOG GONE BAD on the back",
+      ),
     ],
   },
   {
     slug: "spil-expo",
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
-    summary:
-      "Giving a brand-new Copenhagen gaming expo an identity people notice.",
+    summary: "A new gaming expo in Copenhagen looking for its identity.",
     color: "#00d75e",
     cover: fixed(
       "spil-expo/cover-simple",
@@ -412,18 +317,50 @@ export const PROJECTS: Project[] = [
     slides: [
       { kind: "cover", step: "Cover", color: "#00d75e" },
       {
-        kind: "concept",
-        step: "Concept",
-        name: "Escape to Play.",
-        text: "Take the shapes of games, like asteroids, skill trees and maps, and rebuild them by hand in neon tape.",
-        image: img(
-          "spil-expo/concept",
-          "Crosses of black and neon tape stuck on a white wall",
-        ),
+        kind: "brief",
+        step: "Brief",
+        question:
+          "How could a gaming expo have a distinctively gaming identity without feeling cliché for both newcomers and veterans?",
       },
       {
+        kind: "concept",
+        step: "Concept",
+        name: "Escape to Play",
+        text: "Bringing the visual language of video games, like skill trees, maps and patterns, to the real world with shapes built with neon tape.",
+        photo: img(
+          "spil-expo/concept-tape",
+          "A skill tree of black and neon tape branching in from the top right corner",
+        ),
+        tone: "dark",
+      },
+      shot(
+        "Rollout · Posters",
+        "spil-expo/posters",
+        "A wall of ESCAPE TO PLAY posters in blue, red and green, with a passer-by blurred in front",
+      ),
+      shot(
+        "Concept · Generator",
+        "spil-expo/generator",
+        "Eight different radial skill trees of neon tape, each made by the pattern generator",
+      ),
+      shot(
+        "Rollout · Brand world",
+        "spil-expo/brand-world",
+        "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
+      ),
+      shot(
+        "Rollout · Wayfinding",
+        "spil-expo/wayfinding",
+        "A dark expo hall with an ESCAPE TO PLAY lightbox, colored floor lines and a Find your way sign",
+      ),
+      shot(
+        "Rollout · Main stage",
+        "spil-expo/main-stage",
+        "A theater stage screen announcing a speaker, Sofie Larsen: The maths of happy accidents",
+      ),
+      {
         kind: "tiles",
-        step: "Identity · Process",
+        step: "Concept · Process",
         variant: "process",
         tiles: [
           {
@@ -452,53 +389,16 @@ export const PROJECTS: Project[] = [
           },
         ],
       },
-      {
-        kind: "tiles",
-        step: "Identity · Board",
-        variant: "board",
-        tiles: [
-          {
-            span: 2,
-            image: img("spil-expo/logo", "The SPIL logo in white on green"),
-          },
-          {
-            image: img(
-              "spil-expo/lockup",
-              "The ESCAPE TO PLAY lockup in black on neon yellow",
-            ),
-          },
-          {
-            image: img(
-              "spil-expo/colours",
-              "The SPIL colours: green #00D75E, blue #0067F1, red #FF0037, yellow #E6FF2E",
-            ),
-          },
-        ],
-      },
-      {
-        kind: "image",
-        step: "Rollout · Posters",
-        image: img(
-          "spil-expo/posters",
-          "A wall of ESCAPE TO PLAY posters in blue, red and green, with a passer-by blurred in front",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Rollout · Wayfinding + main stage",
-        image: img(
-          "spil-expo/wayfinding-stage",
-          "A dark expo hall with an ESCAPE TO PLAY lightbox and wayfinding sign, and a main stage screen announcing a speaker",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Rollout · Brand world",
-        image: img(
-          "spil-expo/brand-world-slide",
-          "SPIL lanyard badges, a wallet pass on a phone and a Collect all six pin card on blue",
-        ),
-      },
+      shot(
+        "Identity · Color",
+        "spil-expo/color",
+        "Four pieces of neon tape, red, blue, green and yellow, each sampled into a swatch: #FF0037, #0067F1, #00D75E, #E6FF2E",
+      ),
+      shot(
+        "Identity",
+        "spil-expo/identity",
+        "The SPIL identity: the SPIL logo in white on green, the ESCAPE TO PLAY lockup on neon yellow, and the green, blue, red and yellow palette",
+      ),
     ],
   },
   {
@@ -519,99 +419,50 @@ export const PROJECTS: Project[] = [
       {
         kind: "brief",
         step: "Brief",
-        goal: "Open the door for ambitious creators and entrepreneurs to connect the community and explore their creative pursuits, while helping owners bring their empty spaces back to life.",
+        question:
+          "How could Positive Space open the door for ambitious creators and entrepreneurs, while helping owners bring their empty spaces back to life?",
       },
       {
         kind: "concept",
         step: "Concept",
-        name: "Fill in the Blank.",
+        name: "Fill in the Blank",
         text: "Every empty building is a blank waiting to be filled. Owners provide the space, creatives supply the idea, and the city gets to see what comes next.",
-        image: img(
-          "positive-space/concept",
-          "An empty shop mid-renovation with chalk drawings of a café and the words your next “let’s meet here” spot",
+        photo: img(
+          "positive-space/concept-keys",
+          "One hand passing a key with heart and plus charms into another, over a yellow brush stroke on a mauve wall",
         ),
+        at: "top",
       },
-      {
-        kind: "tiles",
-        step: "Identity · Process",
-        variant: "process",
-        tiles: [
-          {
-            image: img(
-              "positive-space/process-1",
-              "A notebook page of concept sketches for Positive Space",
-            ),
-          },
-          {
-            image: img(
-              "positive-space/process-2",
-              "The class brand board: a plus mark, +space logo and pink palette",
-            ),
-          },
-          {
-            image: img(
-              "positive-space/process-3",
-              "An early direction: plum and pink posters with a plus pattern",
-            ),
-          },
-          {
-            image: img(
-              "positive-space/process-4",
-              "Grey app wireframes: home, a listing and a booking summary",
-            ),
-          },
-        ],
-      },
-      {
-        kind: "tiles",
-        step: "Identity · Board",
-        variant: "board",
-        tiles: [
-          {
-            span: 2,
-            image: img(
-              "positive-space/logo",
-              "The +space logo in cream on plum",
-            ),
-          },
-          {
-            image: img(
-              "positive-space/icons",
-              "Six pink and plum line icons: glasses, a shop, a picture, a palette, an easel, a speech bubble",
-            ),
-          },
-          {
-            image: img(
-              "positive-space/colours",
-              "The colour split: neutral 75%, plum 20%, yellow 5%",
-            ),
-          },
-        ],
-      },
-      {
-        kind: "image",
-        step: "Rollout · Campaign",
-        image: img(
-          "positive-space/campaign",
-          "A street wall of plum Positive Space posters, and a hoarding billboard: A table for six, this Saturday",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Rollout · App",
-        image: img(
-          "positive-space/app",
-          "Six screens of the Positive Space app on plum, from Find your space to a booked supper club",
-        ),
-      },
-      {
-        kind: "image",
-        step: "Rollout · Welcome kit",
-        image: img(
-          "positive-space/welcome-kit",
-          "The Positive Space welcome kit booklet, Come in. Make it yours., with a key and charms on yellow",
-        ),
-      },
+      shot(
+        "Rollout · Billboard",
+        "positive-space/billboard",
+        "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
+      ),
+      shot(
+        "Rollout · Poster wall",
+        "positive-space/poster-wall",
+        "A woman walking past a wall of plum Positive Space posters: Your idea. Its new home. Room to make it happen. Find a place to gather your people.",
+      ),
+      shot(
+        "Rollout · App",
+        "positive-space/app",
+        "The Positive Space app on plum: a large Find your space screen for a supper club, and three smaller screens from results to a booked space",
+      ),
+      shot(
+        "Rollout · Welcome kit",
+        "positive-space/welcome-kit",
+        "A host handing over the keys in an empty room, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on yellow",
+      ),
+      shot(
+        "Concept · Process",
+        "positive-space/process",
+        "Concept sketches for Blank Space and Filled, with the class brand board and app wireframes laid over them",
+      ),
+      shot(
+        "Identity",
+        "positive-space/identity",
+        "The Positive Space identity: the +space logo in cream on plum, six pink and plum line icons, and the color split, neutral 75%, plum 20%, yellow 5%",
+      ),
     ],
   },
 ];
