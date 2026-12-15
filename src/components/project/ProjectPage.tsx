@@ -24,7 +24,11 @@ export type Opening =
   | "i"
   | "j"
   | "k"
-  | "l";
+  | "l"
+  | "m"
+  | "n"
+  | "o"
+  | "q";
 export const OPENINGS: Opening[] = [
   "a",
   "b",
@@ -38,6 +42,10 @@ export const OPENINGS: Opening[] = [
   "j",
   "k",
   "l",
+  "m",
+  "n",
+  "o",
+  "q",
 ];
 
 /** Ink or white text, whichever reads on this brand color. */
@@ -70,8 +78,10 @@ export function ProjectPage({
   const conceptImage = concept?.photo ?? concept?.image;
   // Options D and E say the concept in words up top, so its image follows
   // plain; E uses that image as the opening hero instead.
-  const plainConcept = ["d", "e", "g", "h", "i"].includes(opening);
-  const heroConcept = opening === "e" || opening === "h";
+  const plainConcept = ["d", "e", "g", "h", "i", "m", "n", "o", "q"].includes(
+    opening,
+  );
+  const heroConcept = ["e", "h", "o"].includes(opening);
   const question = brief?.question;
   const title = (
     <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
@@ -368,6 +378,124 @@ export function ProjectPage({
         </div>
       </section>
     );
+  } else if (opening === "m") {
+    // M: a sticky side column. Title, summary, brief and concept stay put
+    // on the left while the work (concept image first) scrolls on the
+    // right. Rendered below as its own layout.
+    overview = null;
+  } else if (opening === "n") {
+    // N: editorial, centered. A narrow centered column like an article
+    // opening: title, standfirst, the brief as a pull quote, the concept.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="mx-auto flex max-w-[44rem] flex-col items-center gap-[max(40px,4vw)] py-[max(24px,3vw)] text-center"
+      >
+        <div className="flex flex-col items-center gap-[max(14px,1.4vw)]">
+          {title}
+          <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
+        </div>
+        {question && (
+          <figure className="flex flex-col items-center gap-[0.4em]">
+            <span
+              aria-hidden="true"
+              className="font-headline text-[clamp(64px,7vw,120px)] leading-[0.6] font-extrabold"
+              style={{ color: project.color }}
+            >
+              “
+            </span>
+            <blockquote className="text-(length:--bm-bio) leading-[1.25] tracking-[-0.01em]">
+              {question}
+            </blockquote>
+            <figcaption className={`${LABEL} text-ink-secondary`}>
+              The brief
+            </figcaption>
+          </figure>
+        )}
+        {concept && (
+          <div className="flex flex-col items-center gap-[0.4em]">
+            <h2 className={`${LABEL} text-ink-secondary`}>Concept</h2>
+            <p className={TITLE}>{concept.name}</p>
+            <p className={LEAD}>{concept.text}</p>
+          </div>
+        )}
+      </section>
+    );
+  } else if (opening === "o") {
+    // O: split hero. The concept image fills the right half; the title,
+    // summary, brief and concept stack on the left at the same height.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="grid gap-x-(--bm-gx) gap-y-[max(28px,3vw)] md:min-h-[calc(100svh-140px)] md:grid-cols-2"
+      >
+        <div className="flex flex-col justify-between gap-[max(40px,4vw)]">
+          <div className="flex flex-col gap-[max(14px,1.4vw)]">
+            {title}
+            <p className={BODY}>{project.summary}</p>
+          </div>
+          <div className="flex flex-col gap-[max(28px,2.6vw)]">
+            {question && (
+              <div className="flex flex-col gap-[0.4em]">
+                <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+                <p className={BODY}>{question}</p>
+              </div>
+            )}
+            {concept && (
+              <div className="flex flex-col gap-[0.4em]">
+                <h2 className={`${LABEL} text-ink-secondary`}>Concept</h2>
+                <p className={TITLE}>{concept.name}</p>
+                <p className={BODY}>{concept.text}</p>
+              </div>
+            )}
+          </div>
+        </div>
+        {conceptImage && (
+          <div className="relative min-h-[60vw] overflow-hidden md:min-h-0">
+            <Image
+              src={conceptImage.src}
+              alt={conceptImage.alt}
+              fill
+              sizes="(min-width: 768px) 46vw, 100vw"
+              className="object-cover"
+              style={{
+                objectPosition: concept?.tone === "dark" ? "100% 0" : "70% 50%",
+              }}
+            />
+          </div>
+        )}
+      </section>
+    );
+  } else if (opening === "q") {
+    // Q: one idea per screen, like the deck but static. The title gets a
+    // screen, the brief question gets a screen, then the concept.
+    overview = (
+      <section aria-label="Overview" className="flex flex-col">
+        <div className="flex min-h-[calc(100svh-120px)] flex-col justify-end gap-[max(14px,1.4vw)] pb-[max(40px,5vw)]">
+          <h1 className="font-headline text-[clamp(72px,11vw,200px)] leading-[0.85] font-extrabold uppercase">
+            {project.title}
+          </h1>
+          <p className={`${LEAD} md:w-1/2`}>{project.summary}</p>
+        </div>
+        {question && (
+          <div className="flex min-h-[90svh] flex-col justify-center gap-[0.5em] border-t border-ink/15">
+            <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+            <p className="text-[clamp(30px,3.6vw,64px)] leading-[1.12] tracking-[-0.015em] md:w-[80%]">
+              {question}
+            </p>
+          </div>
+        )}
+        {concept && (
+          <div className="flex min-h-[60svh] flex-col justify-center gap-[0.4em] border-t border-ink/15">
+            <h2 className={`${LABEL} text-ink-secondary`}>Concept</h2>
+            <p className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
+              {concept.name}
+            </p>
+            <p className={`${LEAD} md:w-1/2`}>{concept.text}</p>
+          </div>
+        )}
+      </section>
+    );
   } else {
     overview = (
       <section
@@ -391,6 +519,53 @@ export function ProjectPage({
           </div>
         )}
       </section>
+    );
+  }
+
+  if (opening === "m") {
+    return (
+      <>
+        <SiteHeader />
+        <main className="grid gap-x-(--bm-gx) gap-y-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)] md:grid-cols-[1fr_2fr]">
+          <aside className="flex flex-col gap-[max(32px,3vw)] md:sticky md:top-[max(80px,7vw)] md:self-start">
+            <div className="flex flex-col gap-[max(14px,1.4vw)]">
+              <h1 className="font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase">
+                {project.title}
+              </h1>
+              <p className={BODY}>{project.summary}</p>
+            </div>
+            {question && (
+              <div className="flex flex-col gap-[0.4em]">
+                <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+                <p className={BODY}>{question}</p>
+              </div>
+            )}
+            {concept && (
+              <div className="flex flex-col gap-[0.4em]">
+                <h2 className={`${LABEL} text-ink-secondary`}>
+                  Concept: {concept.name}
+                </h2>
+                <p className={BODY}>{concept.text}</p>
+              </div>
+            )}
+          </aside>
+          <div className="flex flex-col gap-[max(28px,3vw)]">
+            {project.slides.map((slide, i) =>
+              slide.kind === "concept" && plainConcept ? (
+                heroConcept || !conceptImage ? null : (
+                  <section key={i} aria-label="Concept">
+                    <Picture image={conceptImage} sizes={FULL} />
+                  </section>
+                )
+              ) : (
+                <SectionBody key={i} project={project} slide={slide} />
+              ),
+            )}
+
+            <NextProject project={next} />
+          </div>
+        </main>
+      </>
     );
   }
 
