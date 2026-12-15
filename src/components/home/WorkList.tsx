@@ -47,7 +47,7 @@ export function WorkList({
     >
       <div className="flex flex-col gap-[max(16px,1.6vw)]">
         <h2 className="text-(length:--bm-caption) text-ink-secondary">
-          Shillington Graphic Design Course
+          Case studies
         </h2>
         <ul className={gridClass}>
           {projects.map((p, i) => (
