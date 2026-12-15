@@ -30,7 +30,16 @@ export type ProjectSlide =
       audience?: string;
       goal?: string;
     }
-  | { kind: "concept"; step: string; name: string; text: string; image: Img }
+  /** The concept: its name and one line, beside an image, or set over a
+   *  full-bleed photo (`photo`) in the cover's style. */
+  | {
+      kind: "concept";
+      step: string;
+      name: string;
+      text: string;
+      image?: Img;
+      photo?: Img;
+    }
   /** A row of images on the deck's 4-column grid, each with a caption.
    *  "process" rows sit on a shared baseline under an intro line; "board"
    *  rows are full-height tiles. */
@@ -63,23 +72,15 @@ export type Project = {
 
 // Pixel sizes of the cropped exports (from the crop script).
 const SIZE: Record<string, [number, number]> = {
-  "soccer-fours/concept": [1180, 1808],
-  "soccer-fours/process-1": [599, 178],
-  "soccer-fours/process-2": [832, 541],
-  "soccer-fours/process-3": [403, 650],
-  "soccer-fours/process-4": [646, 644],
-  "soccer-fours/logo": [1736, 1190],
-  "soccer-fours/wordmark": [844, 1190],
-  "soccer-fours/s4": [844, 1190],
-  "soccer-fours/photography": [844, 1190],
-  "soccer-fours/type": [844, 1190],
-  "soccer-fours/voice": [1736, 1190],
-  "soccer-fours/see-it": [3200, 1640],
-  "soccer-fours/book-1": [844, 1500],
-  "soccer-fours/book-2": [844, 1500],
-  "soccer-fours/book-3": [844, 1500],
-  "soccer-fours/book-4": [844, 1500],
-  "soccer-fours/play-it": [3200, 1640],
+  "soccer-fours/concept-photo": [3200, 1800],
+  "soccer-fours/street-posters": [3200, 1800],
+  "soccer-fours/process-sketches": [1441, 935],
+  "soccer-fours/process-logo": [2028, 1131],
+  "soccer-fours/stories": [3200, 745],
+  "soccer-fours/website": [3200, 1362],
+  "soccer-fours/at-the-event": [3200, 1800],
+  "soccer-fours/identity": [3200, 1644],
+  "soccer-fours/arrival": [3200, 1800],
   "keen/concept": [1736, 1736],
   "keen/process-1": [825, 458],
   "keen/process-2": [681, 460],
@@ -141,7 +142,7 @@ export const PROJECTS: Project[] = [
     color: "#2f4bff",
     liveSite: {
       src: "/sites/soccer-fours",
-      afterStep: "Rollout · Book it",
+      afterStep: "Rollout · Website",
       title: "The Soccer Fours site, live",
     },
     cover: fixed(
@@ -150,174 +151,97 @@ export const PROJECTS: Project[] = [
       2160,
       "A street wall layered with Soccer Fours posters, flyers and lightbox signs",
     ),
+    // Dec 14 layout iteration after instructor feedback (Playground section
+    // "SOCCER FOURS · layout iteration", 6660:10918), in Ben's slide order.
     slides: [
       { kind: "cover", step: "Cover", color: "#2f4bff" },
       {
         kind: "brief",
         step: "Brief",
         question:
-          "How could the Soccer Fours identity better communicate its unique pickup soccer experience?",
-        audience:
-          "New players, current players and lapsed players looking for easy to drop in pickup sessions where they can get lots of touches without risking injury.",
-        goal: "Since COVID, Soccer Fours had cut back to one night a week. It just added a second night, and needs both sessions full every week, with demand for more.",
+          "How could a brand identity capture the energy of a Soccer Fours pickup game, and pull new and returning players back onto the pitch?",
       },
       {
         kind: "concept",
         step: "Concept",
-        name: "Keep It Moving.",
+        name: "Keep It Moving",
         text: "An identity inspired by dance club culture: house rules, blurs of color, movement and emotion, capturing the cathartic experience of playing soccer with Soccer Fours.",
+        photo: img(
+          "soccer-fours/concept-photo",
+          "A flash-lit motion blur of players' legs and a ball at night",
+        ),
+      },
+      {
+        kind: "image",
+        step: "Rollout · Street posters",
         image: img(
-          "soccer-fours/concept",
-          "A Ministry of Sound club poster: OUR HOUSE IS YOUR HOUSE over a dancer with her arms up",
+          "soccer-fours/street-posters",
+          "A brick wall covered in Soccer Fours street posters: MOVE YOUR BODY, EVERYONE'S WELCOME, COME AS YOU ARE, JUST VIBES, BRING A FRIEND, HOP ON",
         ),
       },
       {
         kind: "tiles",
-        step: "Identity · Process",
+        step: "Concept · Process",
         variant: "process",
         intro:
-          "At first I tried to use everything from my moodboard: moiré, big background type, movement and fluorescent photography.\n\nA strong tone of voice, simple bold type moments and photography turned out to be a better fit.",
+          "After experimenting with graphic elements and color, I found that photography and big condensed typography best expressed the concept.",
         tiles: [
           {
+            span: 2,
             image: img(
-              "soccer-fours/process-1",
-              "The old Soccer Fours logo: three tan hexagons beside the name",
-            ),
-            caption: "The old logo.",
-          },
-          {
-            image: img(
-              "soccer-fours/process-2",
+              "soccer-fours/process-sketches",
               "Two hand-drawn Instagram story sketches: PLAY LIKE NOBODY'S WATCHING, and players on a pitch",
             ),
-            caption:
-              "Instagram story sketches: tell the brand story simply and completely.",
+            caption: "Instagram story sketches.",
           },
           {
+            span: 2,
             image: img(
-              "soccer-fours/process-3",
-              "Hand-drawn FOUR FOUR logo sketches",
+              "soccer-fours/process-logo",
+              "FOUR FOUR logo sketches and lockups, ending in the SOCCER FOURS logo",
             ),
             caption: "I considered renaming it Four Four.",
           },
-          {
-            image: img(
-              "soccer-fours/process-4",
-              "Rendered FOUR FOUR and SOCCER FOURS lockups with leaning bars",
-            ),
-            caption:
-              "I kept the name once I found a logo that really worked with it.",
-          },
-        ],
-      },
-      {
-        kind: "tiles",
-        step: "Identity · Logo + color",
-        variant: "board",
-        tiles: [
-          {
-            span: 2,
-            image: img(
-              "soccer-fours/logo",
-              "The SOCCER FOURS badge with its leaning bar on blue",
-            ),
-            caption:
-              "The logo's leaning bar captures players leaning over the ball in motion. Colors come from the bibs: simple to extend and easy to read.",
-          },
-          {
-            image: img(
-              "soccer-fours/wordmark",
-              "The type-only SOCCER FOURS wordmark on black",
-            ),
-            caption:
-              "Big and condensed type feels both club and sport, and refreshes the old logo.",
-          },
-          {
-            image: img("soccer-fours/s4", "The round S4 mark on orange"),
-            caption:
-              "The S4 mark is for ultra-compact uses, like bib pinnies and social media profiles.",
-          },
-        ],
-      },
-      {
-        kind: "tiles",
-        step: "Identity · Photo, type, voice",
-        variant: "board",
-        tiles: [
-          {
-            image: img(
-              "soccer-fours/photography",
-              "A player celebrating with arms up on a floodlit pitch at night",
-            ),
-            caption:
-              "Photography shows new and returning players the community and experience.",
-          },
-          {
-            image: img(
-              "soccer-fours/type",
-              "A Roboto Flex type specimen: Aa on black",
-            ),
-          },
-          {
-            span: 2,
-            image: img(
-              "soccer-fours/voice",
-              "NO KEEPER NO SCORE JUST VIBES in black on volt green",
-            ),
-            caption:
-              "A voice built on the culture: no score, no keepers, just vibes.",
-          },
         ],
       },
       {
         kind: "image",
-        step: "Rollout · See it",
+        step: "Rollout · Stories",
         image: img(
-          "soccer-fours/see-it",
-          "A 4v4 PICKUP SOCCER lightbox poster beside a street wall layered with Soccer Fours posters",
+          "soccer-fours/stories",
+          "Seven Soccer Fours Instagram stories: 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, 2X A WEEK, EVERYONE'S WELCOME, MOVE YOUR BODY, GRAB A BIB and a logo end card",
         ),
       },
       {
-        kind: "tiles",
-        step: "Rollout · Book it",
-        variant: "board",
-        tiles: [
-          {
-            image: img(
-              "soccer-fours/book-1",
-              "The Soccer Fours site's home screen on a phone: 4v4 PICKUP SOCCER over a motion-blurred player",
-            ),
-            caption:
-              "The old site relied on text. The new one explains the experience first.",
-          },
-          {
-            image: img(
-              "soccer-fours/book-2",
-              "The Pick a night screen: Monday and Wednesday sessions and the winter pass, each with a Book button",
-            ),
-            caption:
-              "Booking stays simple: pick a night, then check out on one screen.",
-          },
-          {
-            image: img(
-              "soccer-fours/book-3",
-              "The season pass screen: ALL WINTER, nights played and a Can't make Monday button",
-            ),
-          },
-          {
-            image: img(
-              "soccer-fours/book-4",
-              "A Soccer Fours Warm Up playlist open in a music app",
-            ),
-          },
-        ],
+        kind: "image",
+        step: "Rollout · Website",
+        image: img(
+          "soccer-fours/website",
+          "The Soccer Fours website in three browser windows: the 4v4 PICKUP SOCCER hero, Pick a night and Everyone's welcome, and Where we play",
+        ),
       },
       {
         kind: "image",
-        step: "Rollout · Play it",
+        step: "Rollout · At the event",
         image: img(
-          "soccer-fours/play-it",
-          "Four smiling players walking off a pitch at night in green, orange, lilac and blue S4 bibs",
+          "soccer-fours/at-the-event",
+          "A flat lay on turf: colored bibs, a ball, a House Rules sheet and stage posters",
+        ),
+      },
+      {
+        kind: "image",
+        step: "Identity",
+        image: img(
+          "soccer-fours/identity",
+          "The Soccer Fours identity: the badge on blue, the type-only wordmark on black, the S4 icon on orange, Roboto Flex, NO KEEPER NO SCORE JUST VIBES on volt, and the blue, volt, orange and lilac palette",
+        ),
+      },
+      {
+        kind: "image",
+        step: "Identity · Arrival",
+        image: img(
+          "soccer-fours/arrival",
+          "Four smiling players at night in volt, orange, lilac and blue S4 bibs, under the Soccer Fours badge",
         ),
       },
     ],

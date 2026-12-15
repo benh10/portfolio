@@ -28,11 +28,16 @@ export function BriefTracker({
     let frame = 0;
     const measure = () => {
       const line = window.innerHeight * 0.4;
-      const tops = chapters.map((c) => {
-        const el = document.querySelector<HTMLElement>(`[data-chapter="${c}"]`);
-        return el ? el.getBoundingClientRect().top + window.scrollY : NaN;
-      });
-      // The last section runs to the "Next project" link (or the page end).
+      // Every slide carries its section; a section can come back later in
+      // the page, so follow the slides rather than one start per section.
+      const els = [
+        ...document.querySelectorAll<HTMLElement>("[data-chapter]"),
+      ].filter((el) => el.offsetParent !== null);
+      if (!els.length) return;
+      const tops = els.map(
+        (el) => el.getBoundingClientRect().top + window.scrollY,
+      );
+      // The last slide runs to the "Next project" link (or the page end).
       const endEl = document.querySelector<HTMLElement>("[data-chapters-end]");
       const end = endEl
         ? endEl.getBoundingClientRect().top + window.scrollY
@@ -43,14 +48,21 @@ export function BriefTracker({
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
       const y = window.scrollY + line;
-      let i = 0;
-      tops.forEach((t, k) => {
-        if (!Number.isNaN(t) && y >= t) i = k;
+      let k = 0;
+      tops.forEach((t, j) => {
+        if (y >= t) k = j;
       });
-      const start = tops[i];
-      const stop = tops.slice(i + 1).find((t) => !Number.isNaN(t)) ?? end;
+      const name = els[k].dataset.chapter ?? chapters[0];
+      // The run of consecutive slides in this section around the line.
+      let a = k;
+      while (a > 0 && els[a - 1].dataset.chapter === name) a--;
+      let b = k;
+      while (b < els.length - 1 && els[b + 1].dataset.chapter === name) b++;
+      const start = tops[a];
+      const stop = b + 1 < els.length ? tops[b + 1] : end;
+      const i = Math.max(0, chapters.indexOf(name));
       const p =
-        atBottom && i === chapters.length - 1
+        atBottom && b === els.length - 1
           ? 1
           : Math.min(1, Math.max(0, (y - start) / (stop - start || 1)));
       setPos((old) =>
@@ -72,7 +84,9 @@ export function BriefTracker({
   }, [chapters]);
 
   const go = (c: string) => {
-    const el = document.querySelector<HTMLElement>(`[data-chapter="${c}"]`);
+    const el = [
+      ...document.querySelectorAll<HTMLElement>(`[data-chapter="${c}"]`),
+    ].find((e) => e.offsetParent !== null);
     if (!el) return;
     const header = document.querySelector("header")?.offsetHeight ?? 0;
     window.scrollTo({
