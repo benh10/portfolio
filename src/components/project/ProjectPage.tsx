@@ -104,7 +104,7 @@ function Overview({
             style={{ "--delay": "0.25s" } as React.CSSProperties}
           >
             <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
-            <p className={BODY}>{question}</p>
+            <p className={`${BODY} font-medium`}>{question}</p>
           </div>
         )}
         {concept && (

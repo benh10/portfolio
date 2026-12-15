@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Intro } from "@/components/Intro";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ContactSlide } from "@/components/slides/ContactSlide";
 
@@ -17,13 +18,10 @@ export default function AboutPage() {
         <section
           id="about"
           aria-label="About"
-          className="bm-text flex flex-col gap-[max(16px,1.6vw)]"
+          className="flex flex-col gap-[max(48px,5vw)]"
         >
-          <h1 className="text-(length:--bm-bio) leading-[1.3] tracking-[-0.01em]">
-            I’m Ben, a design engineer in San Francisco. I design and build
-            products, from the brand to the code.
-          </h1>
-          <div id="contact" className="scroll-mt-6">
+          <Intro />
+          <div id="contact" className="bm-text scroll-mt-6">
             <ContactSlide />
           </div>
         </section>

@@ -1,4 +1,5 @@
 import type { Audience } from "@/content/audiences";
+import { Intro } from "@/components/Intro";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HomeMemory } from "./HomeMemory";
 import { WorkList } from "./WorkList";
@@ -15,13 +16,9 @@ export function HomeView({ audience }: { audience?: Audience }) {
       <main className="px-(--bm-px) pt-[max(12px,1.6vw)] pb-[max(48px,5vw)]">
         <section
           aria-label="Intro"
-          className="bm-text pt-[max(16px,2vw)] pb-[max(48px,5vw)]"
+          className="pt-[max(16px,2vw)] pb-[max(48px,5vw)]"
         >
-          <h1 className="text-(length:--bm-bio) leading-[1.3] tracking-[-0.01em]">
-            I’m Ben, a design engineer in San Francisco.{" "}
-            {audience?.lead ??
-              "I design and build products, from the brand to the code."}
-          </h1>
+          <Intro lead={audience?.lead} />
         </section>
         <section id="work" aria-label="Work" className="scroll-mt-6">
           <span id="index" />
