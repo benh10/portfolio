@@ -5,25 +5,19 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
 
 /**
- * A case study in one column (Ben Dec 15, opening "V"): a plain sans title,
- * the summary a step down in grey, then the brief question in ink. The
- * concept leads with the project's jolt (the first rollout image after the
- * concept in the deck) and its name and line sit under it as a caption.
- * Then the work at the full column width in the deck's order. Everything is
- * static (no reveal, no click-through) and nothing is cropped.
+ * A case study in one column (Ben Dec 15): a plain sans title and the
+ * summary in grey, then the logo on its brand color with the challenge and
+ * the concept side by side in two cards under it (stacked on phones). The
+ * jolt (the first rollout image after the concept in the deck) follows,
+ * then the work at the full column width in the deck's order. Everything
+ * is static (no reveal, no click-through) and nothing is cropped.
  */
-/** Lab (Ben Dec 15): logo hero + split Challenge | Concept cards. */
-export type SplitOption = "none" | "a" | "b";
-export const SPLIT_OPTIONS: SplitOption[] = ["a", "b"];
-
 export function ProjectPage({
   project,
   next,
-  split = "none",
 }: {
   project: Project;
   next: Project;
-  split?: SplitOption;
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -37,55 +31,17 @@ export function ProjectPage({
       <SiteHeader />
 
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
-        {split !== "none" ? (
-          <Split project={project} split={split} question={brief?.question} />
-        ) : (
-          <section
-            aria-label="Overview"
-            className="mb-[max(24px,3vw)] flex max-w-[36em] flex-col gap-[max(40px,4vw)]"
-          >
-            <div className="flex flex-col gap-[max(12px,1vw)]">
-              <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
-                {project.title}
-              </h1>
-              <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
-            </div>
-            {brief?.question && (
-              <div className="flex flex-col gap-[0.5em]">
-                <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
-                <p className={LEAD}>{brief.question}</p>
-              </div>
-            )}
-          </section>
-        )}
+        <Split project={project} question={brief?.question} />
 
         {project.slides.map((slide, i) => {
-          if (slide.kind === "concept" && split !== "none") {
+          if (slide.kind === "concept") {
             return jolt ? (
               <section key={i} aria-label="Concept">
                 <Picture image={jolt} sizes={FULL} />
               </section>
             ) : null;
           }
-          if (slide.kind === "concept") {
-            const image = jolt ?? slide.photo ?? slide.image;
-            return (
-              <section
-                key={i}
-                aria-label="Concept"
-                className="flex flex-col gap-[max(20px,2vw)]"
-              >
-                {image && <Picture image={image} sizes={FULL} />}
-                <div className="flex max-w-[36em] flex-col gap-[0.4em]">
-                  <h2 className={`${LABEL} text-ink-secondary`}>
-                    Concept: {slide.name}
-                  </h2>
-                  <p className={BODY}>{slide.text}</p>
-                </div>
-              </section>
-            );
-          }
-          // The jolt already leads the concept above.
+          // The jolt already follows the concept above.
           if (jolt && i === conceptIdx + 1) return null;
           return <SectionBody key={i} project={project} slide={slide} />;
         })}
@@ -98,26 +54,14 @@ export function ProjectPage({
 
 /**
  * Title and summary, the logo on its brand color, then the challenge and
- * the concept side by side in two cards (stacked on phones). A: paper-grey
- * cards; B: ink cards with white text.
+ * the concept side by side in two light cards (stacked on phones).
  */
-function Split({
-  project,
-  split,
-  question,
-}: {
-  project: Project;
-  split: SplitOption;
-  question?: string;
-}) {
+function Split({ project, question }: { project: Project; question?: string }) {
   const concept = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
       s.kind === "concept",
   );
-  const card =
-    split === "b"
-      ? "bg-ink text-white [--color-ink-secondary:#ffffff99]"
-      : "bg-ink/[0.05]";
+  const card = "bg-ink/[0.05]";
   const logo: Img = {
     src: `/work/${project.slug}/logo-hero.webp`,
     w: 2400,
@@ -151,9 +95,7 @@ function Split({
               className={`${card} flex flex-col gap-[0.6em] rounded-[6px] p-[max(20px,2vw)] md:min-h-[max(220px,18vw)]`}
             >
               <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
-              <p className="mb-[0.2em] text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
-                {concept.name}
-              </p>
+              <p className={`${LEAD} font-semibold`}>{concept.name}</p>
               <p className={LEAD}>{concept.text}</p>
             </div>
           )}
