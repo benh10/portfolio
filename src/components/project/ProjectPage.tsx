@@ -22,10 +22,6 @@ export function ProjectPage({
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
   );
-  const concept = project.slides.find(
-    (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
-      s.kind === "concept",
-  );
   return (
     <>
       <SiteHeader />
@@ -41,30 +37,17 @@ export function ProjectPage({
             </h1>
             <p className={BODY}>{project.summary}</p>
           </div>
-          {(brief || concept) && (
-            <dl className="grid gap-x-(--bm-gx) gap-y-[max(20px,2vw)] border-t border-ink/15 pt-[max(14px,1.4vw)] md:grid-cols-2">
-              {brief && (
-                <div className="flex flex-col gap-[0.5em]">
-                  <dt className={LABEL}>Brief</dt>
-                  <dd className="flex flex-col gap-[1em]">
-                    {brief.question && <p className={LEAD}>{brief.question}</p>}
-                    {brief.audience && (
-                      <BriefItem label="Audience" text={brief.audience} />
-                    )}
-                    {brief.goal && <BriefItem label="Goal" text={brief.goal} />}
-                  </dd>
-                </div>
-              )}
-              {concept && (
-                <div className="flex flex-col gap-[0.5em]">
-                  <dt className={LABEL}>Concept</dt>
-                  <dd className="flex flex-col gap-[0.4em]">
-                    <p className={`${LEAD} font-medium`}>{concept.name}</p>
-                    <p className={LEAD}>{concept.text}</p>
-                  </dd>
-                </div>
-              )}
-            </dl>
+          {brief && (
+            <div className="flex flex-col gap-[0.5em] border-t border-ink/15 pt-[max(14px,1.4vw)]">
+              <h2 className={LABEL}>Brief</h2>
+              <div className="flex flex-col gap-[1em] md:w-[calc((100%-var(--bm-gx))/2)]">
+                {brief.question && <p className={LEAD}>{brief.question}</p>}
+                {brief.audience && (
+                  <BriefItem label="Audience" text={brief.audience} />
+                )}
+                {brief.goal && <BriefItem label="Goal" text={brief.goal} />}
+              </div>
+            </div>
           )}
         </section>
 
@@ -106,25 +89,50 @@ function SectionBody({
     case "brief":
       return null;
     case "concept": {
-      const image = slide.photo ?? slide.image;
-      if (!image) return null;
-      return (
-        <section aria-label="Concept" className="relative">
-          {slide.photo ? (
-            <>
-              <Picture image={slide.photo} sizes={FULL} />
-              <p
-                aria-hidden="true"
-                className={`${TITLE} absolute bottom-[5%] left-[3%] text-white`}
-              >
-                {slide.name}
-              </p>
-            </>
-          ) : (
-            <div className="md:w-1/2">
-              <Picture image={image} sizes="(min-width: 768px) 46vw, 100vw" />
+      const words = (onPhoto: boolean) => (
+        <div className="flex flex-col gap-[0.45em]">
+          <h2 className={`${LABEL} ${onPhoto ? "md:text-white/75" : ""}`}>
+            Concept
+          </h2>
+          <p className={`${TITLE} ${onPhoto ? "md:text-white" : ""}`}>
+            {slide.name}
+          </p>
+          <p className={`${LEAD} ${onPhoto ? "md:text-white" : ""}`}>
+            {slide.text}
+          </p>
+        </div>
+      );
+      // Over a photo: the concept is set on the image, bottom left, over a
+      // soft dark fade (on phones it sits under the photo instead).
+      if (slide.photo)
+        return (
+          <section
+            aria-label="Concept"
+            className="flex flex-col gap-[max(14px,1.4vw)] md:relative md:block"
+          >
+            <Picture image={slide.photo} sizes={FULL} />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden bg-linear-to-t from-black/70 via-black/25 to-transparent md:block"
+            />
+            <div className="md:absolute md:bottom-[5%] md:left-[3.5%] md:w-[min(46%,40rem)]">
+              {words(true)}
             </div>
+          </section>
+        );
+      // Beside an image: image and words side by side, bottoms aligned.
+      return (
+        <section
+          aria-label="Concept"
+          className="grid items-end gap-x-(--bm-gx) gap-y-[max(14px,1.4vw)] md:grid-cols-2"
+        >
+          {slide.image && (
+            <Picture
+              image={slide.image}
+              sizes="(min-width: 768px) 46vw, 100vw"
+            />
           )}
+          {words(false)}
         </section>
       );
     }
