@@ -24,7 +24,7 @@ export function SiteHeader({ chapters }: { chapters?: string[] }) {
   return (
     <>
       <header
-        className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-4 px-(--bm-m) pt-[max(20px,2.4vw)] pb-[max(16px,1.6vw)] text-ink ${
+        className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-4 px-(--bm-px) pt-[max(20px,2.4vw)] pb-[max(16px,1.6vw)] text-ink ${
           chapters ? "sticky top-0 z-30 bg-page" : ""
         }`}
       >
