@@ -3,12 +3,12 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
+import { Reveal } from "@/components/project/Reveal";
 
 /**
- * A case study in one column (Ben Dec 15): a plain sans title and the
- * summary in grey, then the logo on its brand color with the challenge and
- * the concept side by side in two cards under it (stacked on phones). The
- * jolt (the first rollout image after the concept in the deck) follows,
+ * A case study in one column (Ben Dec 15): the brand wordmark on its color,
+ * then three modules (brand, challenge, concept), then the jolt (the first
+ * rollout image after the concept in the deck) peeking in below,
  * then the work at the full column width in the deck's order. Everything
  * is static (no reveal, no click-through) and nothing is cropped.
  */
@@ -31,12 +31,18 @@ export function ProjectPage({
       <SiteHeader />
 
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
-        <Split project={project} question={brief?.question} />
+        <Overview project={project} question={brief?.question} />
+        <Reveal />
 
         {project.slides.map((slide, i) => {
           if (slide.kind === "concept") {
             return jolt ? (
-              <section key={i} aria-label="Concept">
+              <section
+                key={i}
+                aria-label="Concept"
+                className="load-in"
+                style={{ "--delay": "0.45s" } as React.CSSProperties}
+              >
                 <Picture image={jolt} sizes={FULL} />
               </section>
             ) : null;
@@ -53,60 +59,70 @@ export function ProjectPage({
 }
 
 /**
- * Title and summary, the logo on its brand color, then the challenge and
- * the concept side by side in two light cards (stacked on phones).
+ * The brand first: the wordmark on its brand color, cropped to a wide band
+ * so the jolt below peeks in on a laptop screen. Then three modules side by
+ * side (stacked on phones): the brand (title + summary), the challenge and
+ * the concept. Each piece fades up in turn on load.
  */
-function Split({ project, question }: { project: Project; question?: string }) {
+function Overview({
+  project,
+  question,
+}: {
+  project: Project;
+  question?: string;
+}) {
   const concept = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
       s.kind === "concept",
   );
-  const card = "bg-ink/[0.05]";
-  const logo: Img = {
-    src: `/work/${project.slug}/logo-hero.webp`,
-    w: 2400,
-    h: 1350,
-    alt: `The ${project.title} logo on its brand color`,
-  };
+  const card =
+    "load-in flex flex-col gap-[0.5em] rounded-[6px] bg-ink/[0.05] p-[max(16px,1.4vw)]";
   return (
-    <section
-      aria-label="Overview"
-      className="mb-[max(8px,1vw)] flex flex-col gap-[max(28px,3vw)]"
-    >
-      <div className="flex max-w-[36em] flex-col gap-[max(12px,1vw)]">
-        <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
-          {project.title}
-        </h1>
-        <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
+    <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
+      <div className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]">
+        <Image
+          src={`/work/${project.slug}/logo-hero.webp`}
+          alt={`The ${project.title} logo on its brand color`}
+          fill
+          priority
+          sizes={FULL}
+          className="object-cover"
+        />
       </div>
-      <div className="flex flex-col gap-(--bm-gap)">
-        <Picture image={logo} sizes={FULL} />
-        <div className="grid gap-(--bm-gap) md:grid-cols-2">
-          {question && (
-            <div
-              className={`${card} flex flex-col gap-[0.5em] rounded-[6px] p-[max(16px,1.4vw)]`}
-            >
-              <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
-              <p className={BODY}>{question}</p>
-            </div>
-          )}
-          {concept && (
-            <div
-              className={`${card} flex flex-col gap-[0.5em] rounded-[6px] p-[max(16px,1.4vw)]`}
-            >
-              <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
-              <p className={`${BODY} font-medium`}>{concept.name}</p>
-              <p className={`${BODY} text-ink-secondary`}>{concept.text}</p>
-            </div>
-          )}
+      <div className="grid gap-(--bm-gap) md:grid-cols-3">
+        <div
+          className={card}
+          style={{ "--delay": "0.15s" } as React.CSSProperties}
+        >
+          <span className={`${LABEL} text-ink-secondary`}>The Brand</span>
+          <h1 className={`${BODY} font-medium`}>{project.title}</h1>
+          <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
         </div>
+        {question && (
+          <div
+            className={card}
+            style={{ "--delay": "0.25s" } as React.CSSProperties}
+          >
+            <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
+            <p className={BODY}>{question}</p>
+          </div>
+        )}
+        {concept && (
+          <div
+            className={card}
+            style={{ "--delay": "0.35s" } as React.CSSProperties}
+          >
+            <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
+            <p className={`${BODY} font-medium`}>{concept.name}</p>
+            <p className={`${BODY} text-ink-secondary`}>{concept.text}</p>
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
 const BODY = "text-(length:--bm-body) leading-[1.55]";
-const LEAD = "text-(length:--bm-lead) leading-[1.4] tracking-[-0.005em]";
 const CAPTION = "text-(length:--bm-caption) leading-snug text-ink-secondary";
 const LABEL = "text-(length:--bm-caption) font-medium";
 const FULL = "(min-width: 768px) 92vw, 100vw";
