@@ -105,7 +105,6 @@ const SIZE: Record<string, [number, number]> = {
   "positive-space/app": [3200, 1800],
   "positive-space/welcome-kit": [3200, 1800],
   "positive-space/sketches": [3200, 1800],
-  "positive-space/identity": [3200, 1082],
 };
 
 const img = (name: string, alt: string): Img => {
@@ -132,7 +131,7 @@ export const PROJECTS: Project[] = [
     title: "Soccer Fours",
     blurb: "A new brand for a San Francisco 4v4 pickup soccer club.",
     summary:
-      "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of nighttime pickup options in the city.",
+      "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of night time pickup options in the city.",
     color: "#2f4bff",
     liveSite: {
       src: "/sites/soccer-fours",
@@ -391,11 +390,6 @@ export const PROJECTS: Project[] = [
         "Concept · Sketches",
         "positive-space/sketches",
         "Process sketches: app wireframes for finding a space, and rows of Positive Space logo explorations ending in +space",
-      ),
-      shot(
-        "Identity",
-        "positive-space/identity",
-        "The Positive Space identity: the +space logo in cream on plum, six pink and plum line icons, and the color split, neutral 75%, plum 20%, yellow 5%",
       ),
     ],
   },
