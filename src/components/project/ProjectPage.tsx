@@ -12,8 +12,44 @@ import { LiveSite } from "@/components/project/LiveSite";
  * and nothing is cropped.
  */
 /** Lab options for the opening (title, brief, concept); "a" is live. */
-export type Opening = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i";
-export const OPENINGS: Opening[] = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+export type Opening =
+  | "a"
+  | "b"
+  | "c"
+  | "d"
+  | "e"
+  | "f"
+  | "g"
+  | "h"
+  | "i"
+  | "j"
+  | "k"
+  | "l";
+export const OPENINGS: Opening[] = [
+  "a",
+  "b",
+  "c",
+  "d",
+  "e",
+  "f",
+  "g",
+  "h",
+  "i",
+  "j",
+  "k",
+  "l",
+];
+
+/** Ink or white text, whichever reads on this brand color. */
+function onColor(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.3 ? "text-ink" : "text-white";
+}
 
 export function ProjectPage({
   project,
@@ -269,6 +305,65 @@ export function ProjectPage({
               <p className={TITLE}>{concept.name}</p>
               <p className={`${LEAD} mt-[0.4em]`}>{concept.text}</p>
             </Step>
+          )}
+        </div>
+      </section>
+    );
+  } else if (opening === "j" || opening === "l") {
+    // J and L: the deck cover. A field of the brand color with the name top
+    // left and the one-line summary bottom left. J follows it with the brief
+    // on paper; L gives the brief its own panel too, like the Challenge
+    // slide, so the opening reads cover, challenge, concept.
+    const ink = onColor(project.color);
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(28px,3vw)]"
+      >
+        <div
+          className={`flex aspect-[16/9] max-h-[78svh] w-full flex-col justify-between p-[max(20px,3.5%)] ${ink}`}
+          style={{ backgroundColor: project.color }}
+        >
+          {title}
+          <p className={`${LEAD} md:w-1/2`}>{project.summary}</p>
+        </div>
+        {question &&
+          (opening === "l" ? (
+            <div className="flex aspect-[16/9] max-h-[78svh] w-full items-center bg-ink/[0.04] p-[max(20px,3.5%)]">
+              <p className="text-[clamp(26px,3vw,52px)] leading-[1.15] tracking-[-0.015em] md:w-[75%]">
+                {question}
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-[0.5em] py-[max(28px,3vw)]">
+              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+              <p className="text-(length:--bm-bio) leading-[1.25] tracking-[-0.01em] md:w-[75%]">
+                {question}
+              </p>
+            </div>
+          ))}
+      </section>
+    );
+  } else if (opening === "k") {
+    // K: a brand-color band, edge to edge, holding the title, the summary
+    // and the brief; the concept image follows on paper.
+    const ink = onColor(project.color);
+    overview = (
+      <section
+        aria-label="Overview"
+        className={`-mx-(--bm-px) -mt-[max(28px,3.2vw)] px-(--bm-px) pt-[max(48px,6vw)] pb-[max(56px,6vw)] ${ink}`}
+        style={{ backgroundColor: project.color }}
+      >
+        <div className="grid items-end gap-x-(--bm-gx) gap-y-[max(40px,4vw)] md:grid-cols-2">
+          <div className="flex flex-col gap-[max(14px,1.4vw)]">
+            {title}
+            <p className={BODY}>{project.summary}</p>
+          </div>
+          {question && (
+            <div className="flex flex-col gap-[0.5em]">
+              <h2 className={`${LABEL} opacity-70`}>Brief</h2>
+              <p className={LEAD}>{question}</p>
+            </div>
           )}
         </div>
       </section>
