@@ -299,6 +299,7 @@
   --bm-bio: clamp(22px, 2.3vw, 38px);
   --bm-lead: clamp(18px, 1.55vw, 26px); /* brief + concept on case studies */
   --bm-title: clamp(36px, 3.6vw, 60px);
+  --bm-project: clamp(56px, 7vw, 120px); /* case study title, well above the BEN HOLLAND name */
   --bm-name: clamp(24px, 2.1vw, 34px);
   /* Content width on wide screens (Ben Dec 15): narrow enough that the
      first row of the home grid fits the screen with a hint of the second

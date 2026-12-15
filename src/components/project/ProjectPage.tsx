@@ -30,13 +30,15 @@ export function ProjectPage({
     <>
       <SiteHeader />
 
-      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(12px,1.6vw)]">
+      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)]">
         <section
           aria-label="Overview"
-          className="flex flex-col gap-[max(24px,2.4vw)]"
+          className="flex flex-col gap-[max(48px,5vw)]"
         >
-          <div className="bm-text flex flex-col gap-[max(12px,1.2vw)]">
-            <h1 className={TITLE}>{project.title}</h1>
+          <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
+            <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
+              {project.title}
+            </h1>
             <p className={BODY}>{project.summary}</p>
           </div>
           {(brief || concept) && (
