@@ -11,52 +11,190 @@ import { LiveSite } from "@/components/project/LiveSite";
  * above their images. Everything is static (no reveal, no click-through)
  * and nothing is cropped.
  */
+/** Lab options for the opening (title, brief, concept); "a" is live. */
+export type Opening = "a" | "b" | "c" | "d" | "e";
+export const OPENINGS: Opening[] = ["a", "b", "c", "d", "e"];
+
 export function ProjectPage({
   project,
   next,
+  opening = "a",
 }: {
   project: Project;
   next: Project;
+  opening?: Opening;
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
   );
+  const concept = project.slides.find(
+    (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
+      s.kind === "concept",
+  );
+  const conceptImage = concept?.photo ?? concept?.image;
+  // Options D and E say the concept in words up top, so its image follows
+  // plain; E uses that image as the opening hero instead.
+  const plainConcept = opening === "d" || opening === "e";
+  const question = brief?.question;
+  const title = (
+    <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
+      {project.title}
+    </h1>
+  );
+
+  let overview: React.ReactNode;
+  if (opening === "b") {
+    // B: one band. Title and summary on the left, the brief question set
+    // large on the right; the concept follows straight after.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="grid items-end gap-x-(--bm-gx) gap-y-[max(28px,3vw)] md:grid-cols-2"
+      >
+        <div className="flex flex-col gap-[max(14px,1.4vw)]">
+          {title}
+          <p className={BODY}>{project.summary}</p>
+        </div>
+        {question && (
+          <div className="flex flex-col gap-[0.5em]">
+            <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+            <p className={LEAD}>{question}</p>
+          </div>
+        )}
+      </section>
+    );
+  } else if (opening === "c") {
+    // C: running text. No labels or rules: the summary, then the brief as
+    // a large question in ink, read as one paragraph flow.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(20px,2vw)]"
+      >
+        {title}
+        <div className="flex flex-col gap-[0.9em] md:w-[calc((100%-var(--bm-gx))*0.75)]">
+          <p className={`${BODY} text-ink-secondary md:w-2/3`}>
+            {project.summary}
+          </p>
+          {question && (
+            <p className="text-(length:--bm-bio) leading-[1.25] tracking-[-0.01em]">
+              {question}
+            </p>
+          )}
+        </div>
+      </section>
+    );
+  } else if (opening === "d") {
+    // D: question and answer. The brief on the left, the concept on the
+    // right at the same level, so the concept reads as the answer.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(40px,4vw)]"
+      >
+        <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
+          {title}
+          <p className={BODY}>{project.summary}</p>
+        </div>
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(28px,3vw)] border-t border-ink/15 pt-[max(14px,1.4vw)] md:grid-cols-2">
+          {question && (
+            <div className="flex flex-col gap-[0.5em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+              <p className={LEAD}>{question}</p>
+            </div>
+          )}
+          {concept && (
+            <div className="flex flex-col gap-[0.5em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>Concept</h2>
+              <p className={TITLE}>{concept.name}</p>
+              <p className={LEAD}>{concept.text}</p>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  } else if (opening === "e") {
+    // E: the concept image is the opening, with the title on it; summary,
+    // brief and concept sit under it in three columns.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(20px,2vw)]"
+      >
+        {conceptImage && (
+          <div className="relative">
+            <Picture image={conceptImage} sizes={FULL} />
+          </div>
+        )}
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(20px,2vw)] md:grid-cols-3">
+          <div className="flex flex-col gap-[max(10px,1vw)]">
+            {title}
+            <p className={BODY}>{project.summary}</p>
+          </div>
+          {question && (
+            <div className="flex flex-col gap-[0.5em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+              <p className={BODY}>{question}</p>
+            </div>
+          )}
+          {concept && (
+            <div className="flex flex-col gap-[0.5em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>
+                Concept: {concept.name}
+              </h2>
+              <p className={BODY}>{concept.text}</p>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  } else {
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(48px,5vw)]"
+      >
+        <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
+          {title}
+          <p className={BODY}>{project.summary}</p>
+        </div>
+        {brief && (
+          <div className="flex flex-col gap-[0.5em] border-t border-ink/15 pt-[max(14px,1.4vw)]">
+            <h2 className={LABEL}>Brief</h2>
+            <div className="flex flex-col gap-[1em] md:w-[calc((100%-var(--bm-gx))/2)]">
+              {brief.question && <p className={LEAD}>{brief.question}</p>}
+              {brief.audience && (
+                <BriefItem label="Audience" text={brief.audience} />
+              )}
+              {brief.goal && <BriefItem label="Goal" text={brief.goal} />}
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   return (
     <>
       <SiteHeader />
 
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
-        <section
-          aria-label="Overview"
-          className="flex flex-col gap-[max(48px,5vw)]"
-        >
-          <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
-            <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
-              {project.title}
-            </h1>
-            <p className={BODY}>{project.summary}</p>
-          </div>
-          {brief && (
-            <div className="flex flex-col gap-[0.5em] border-t border-ink/15 pt-[max(14px,1.4vw)]">
-              <h2 className={LABEL}>Brief</h2>
-              <div className="flex flex-col gap-[1em] md:w-[calc((100%-var(--bm-gx))/2)]">
-                {brief.question && <p className={LEAD}>{brief.question}</p>}
-                {brief.audience && (
-                  <BriefItem label="Audience" text={brief.audience} />
-                )}
-                {brief.goal && <BriefItem label="Goal" text={brief.goal} />}
-              </div>
-            </div>
-          )}
-        </section>
+        {overview}
 
-        {project.slides.map((slide, i) => (
-          <SectionBody key={i} project={project} slide={slide} />
-        ))}
+        {project.slides.map((slide, i) =>
+          slide.kind === "concept" && plainConcept ? (
+            opening === "e" || !conceptImage ? null : (
+              <section key={i} aria-label="Concept">
+                <Picture image={conceptImage} sizes={FULL} />
+              </section>
+            )
+          ) : (
+            <SectionBody key={i} project={project} slide={slide} />
+          ),
+        )}
 
         <NextProject project={next} />
       </main>
-
     </>
   );
 }
