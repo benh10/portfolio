@@ -29,11 +29,6 @@ export function ProjectPage({
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
             <SectionBody project={project} slide={slide} />
-            {project.liveSite?.afterStep === slide.step && (
-              <Row label={slide.step + ", live"}>
-                <LiveSite {...project.liveSite} />
-              </Row>
-            )}
           </Fragment>
         ))}
 
@@ -175,12 +170,23 @@ function SectionBody({
     case "image":
       return (
         <Row label={slide.step}>
-          <div style={{ backgroundColor: slide.background }}>
-            <Picture
-              image={slide.image}
-              sizes="(min-width: 768px) 70vw, 92vw"
-            />
-          </div>
+          {project.liveSite?.afterStep === slide.step ? (
+            <LiveSite src={project.liveSite.src} title={project.liveSite.title}>
+              <div style={{ backgroundColor: slide.background }}>
+                <Picture
+                  image={slide.image}
+                  sizes="(min-width: 768px) 70vw, 92vw"
+                />
+              </div>
+            </LiveSite>
+          ) : (
+            <div style={{ backgroundColor: slide.background }}>
+              <Picture
+                image={slide.image}
+                sizes="(min-width: 768px) 70vw, 92vw"
+              />
+            </div>
+          )}
         </Row>
       );
   }
