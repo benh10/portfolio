@@ -28,7 +28,9 @@ export type Opening =
   | "m"
   | "n"
   | "o"
-  | "q";
+  | "q"
+  | "r"
+  | "s";
 export const OPENINGS: Opening[] = [
   "a",
   "b",
@@ -46,6 +48,8 @@ export const OPENINGS: Opening[] = [
   "n",
   "o",
   "q",
+  "r",
+  "s",
 ];
 
 /** Ink or white text, whichever reads on this brand color. */
@@ -78,9 +82,19 @@ export function ProjectPage({
   const conceptImage = concept?.photo ?? concept?.image;
   // Options D and E say the concept in words up top, so its image follows
   // plain; E uses that image as the opening hero instead.
-  const plainConcept = ["d", "e", "g", "h", "i", "m", "n", "o", "q"].includes(
-    opening,
-  );
+  const plainConcept = [
+    "d",
+    "e",
+    "g",
+    "h",
+    "i",
+    "m",
+    "n",
+    "o",
+    "q",
+    "r",
+    "s",
+  ].includes(opening);
   const heroConcept = ["e", "h", "o"].includes(opening);
   const question = brief?.question;
   const title = (
@@ -518,6 +532,41 @@ export function ProjectPage({
             </div>
           </div>
         )}
+      </section>
+    );
+  }
+
+  if (opening === "r" || opening === "s") {
+    // R: one readable column, like the start of an article. S: the same,
+    // with Brief and Concept side by side on wide screens. One text size,
+    // small labels, no rules; phones stack everything in reading order.
+    const parts = [
+      question && { label: "Brief", text: question },
+      concept && { label: `Concept: ${concept.name}`, text: concept.text },
+    ].filter(Boolean) as { label: string; text: string }[];
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(32px,3.2vw)]"
+      >
+        <div className="flex max-w-[36em] flex-col gap-[max(14px,1.2vw)]">
+          {title}
+          <p className={LEAD}>{project.summary}</p>
+        </div>
+        <div
+          className={
+            opening === "s"
+              ? "grid gap-x-(--bm-gx) gap-y-[max(24px,2.4vw)] md:grid-cols-2"
+              : "flex max-w-[36em] flex-col gap-[max(24px,2.4vw)]"
+          }
+        >
+          {parts.map((part) => (
+            <div key={part.label} className="flex flex-col gap-[0.4em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>{part.label}</h2>
+              <p className={BODY}>{part.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
     );
   }
