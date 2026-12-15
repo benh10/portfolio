@@ -33,11 +33,21 @@ function asPhone(e: React.SyntheticEvent<HTMLIFrameElement>) {
 }
 
 /**
- * A coded project site shown live in a phone frame, with an Expand button
- * that opens a full-screen viewer where you can switch between the mobile
- * and desktop layouts.
+ * Wraps the case study's website image: hovering it (always shown on touch
+ * screens) brings up a "View live site" button, and clicking the image or
+ * the button opens a full-screen viewer of the coded site where you can
+ * switch between the mobile and desktop layouts (Ben Dec 15: the inline
+ * phone frame went; the live site hangs off the existing image).
  */
-export function LiveSite({ src, title }: { src: string; title: string }) {
+export function LiveSite({
+  src,
+  title,
+  children,
+}: {
+  src: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("desktop");
@@ -61,25 +71,22 @@ export function LiveSite({ src, title }: { src: string; title: string }) {
   }, [open]);
 
   return (
-    <div className="flex flex-col items-center gap-gutter px-slide-x">
-      <div className="w-[min(390px,100%)] overflow-hidden rounded-[44px] border-[10px] border-ink bg-ink shadow-[0_24px_64px_-24px_rgb(0_0_0/0.35)]">
-        <iframe
-          src={src}
-          title={title}
-          loading="lazy"
-          onLoad={asPhone}
-          className="block h-[min(844px,78svh)] w-full rounded-[34px] bg-white"
-        />
-      </div>
+    <div className="group relative">
       <button
         type="button"
         onClick={show}
         data-track="Live site expand"
         data-track-site={title}
-        className="group inline-flex cursor-pointer items-center gap-2 font-mono text-tag uppercase text-ink-label transition-colors hover:text-ink"
+        aria-label={`View live site: ${title}`}
+        className="block w-full cursor-pointer"
       >
-        Expand
-        <ExpandIcon />
+        {children}
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-300 group-hover:bg-ink/25">
+          <span className="inline-flex items-center gap-[0.5em] rounded-full bg-page px-[1.2em] py-[0.7em] text-[14px] font-medium tracking-[0.02em] text-ink opacity-0 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+            View live site
+            <ExpandIcon />
+          </span>
+        </span>
       </button>
 
       <dialog
