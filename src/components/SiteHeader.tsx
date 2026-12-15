@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { HOME_KEY } from "@/components/home/HomeMemory";
 
+// Work is the home grid; About and Contact share the /about page.
 const NAV = [
-  { label: "Work", hash: "#work" },
-  { label: "About", hash: "#about" },
-  { label: "Contact", hash: "#contact" },
+  { label: "Work", href: (home: string) => home },
+  { label: "About", href: () => "/about" },
+  { label: "Contact", href: () => "/about#contact" },
 ];
 
 /**
@@ -32,7 +33,7 @@ export function SiteHeader() {
             {NAV.map((n) => (
               <li key={n.label}>
                 <Link
-                  href={`${home}${n.hash}`}
+                  href={n.href(home)}
                   className="transition-opacity hover:opacity-60"
                 >
                   {n.label}
