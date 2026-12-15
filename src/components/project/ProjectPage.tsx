@@ -84,18 +84,18 @@ function Split({ project, question }: { project: Project; question?: string }) {
         <div className="grid gap-(--bm-gap) md:grid-cols-2">
           {question && (
             <div
-              className={`${card} flex flex-col gap-[0.6em] rounded-[6px] p-[max(20px,2vw)] md:min-h-[max(220px,18vw)]`}
+              className={`${card} flex flex-col gap-[0.5em] rounded-[6px] p-[max(16px,1.4vw)]`}
             >
               <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
-              <p className={LEAD}>{question}</p>
+              <p className={BODY}>{question}</p>
             </div>
           )}
           {concept && (
             <div
-              className={`${card} flex flex-col gap-[0.6em] rounded-[6px] p-[max(20px,2vw)] md:min-h-[max(220px,18vw)]`}
+              className={`${card} flex flex-col gap-[0.5em] rounded-[6px] p-[max(16px,1.4vw)]`}
             >
               <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
-              <p className={`${LEAD} font-medium`}>{concept.name}</p>
+              <p className={`${BODY} font-medium`}>{concept.name}</p>
               <p className={`${BODY} text-ink-secondary`}>{concept.text}</p>
             </div>
           )}
