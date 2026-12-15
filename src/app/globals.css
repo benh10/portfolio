@@ -299,17 +299,18 @@
   --bm-bio: clamp(22px, 2.3vw, 38px);
   --bm-lead: clamp(18px, 1.55vw, 26px); /* brief + concept on case studies */
   --bm-title: clamp(36px, 3.6vw, 60px);
-  --bm-project: clamp(56px, 7vw, 120px); /* case study title, well above the BEN HOLLAND name */
+  --bm-project: clamp(
+    56px,
+    7vw,
+    120px
+  ); /* case study title, well above the BEN HOLLAND name */
   --bm-name: clamp(24px, 2.1vw, 34px);
   /* Content width on wide screens (Ben Dec 15): narrow enough that the
      first row of the home grid fits the screen with a hint of the second
      row below. Two 4:3 images whose height is the screen minus the header,
      label, captions and row gap (measured: about 110px + 10vw) and a
      26svh peek (Ben: narrower still); never narrower than 960px. */
-  --bm-max: max(
-    960px,
-    calc((74svh - 110px - 10vw) * 8 / 3 + var(--bm-gx))
-  );
+  --bm-max: max(960px, calc((74svh - 110px - 10vw) * 8 / 3 + var(--bm-gx)));
   /* Side padding: the page margin, or more to centre the capped width. */
   --bm-px: max(var(--bm-m), calc((100vw - var(--bm-max)) / 2));
 }
