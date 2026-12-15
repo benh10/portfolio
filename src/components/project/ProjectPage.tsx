@@ -50,7 +50,7 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="grid items-end gap-x-(--bm-gx) gap-y-[max(28px,3vw)] md:grid-cols-2"
+        className="grid items-end gap-x-(--bm-gx) gap-y-[max(48px,5vw)] md:grid-cols-2"
       >
         <div className="flex flex-col gap-[max(14px,1.4vw)]">
           {title}
@@ -70,7 +70,7 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(20px,2vw)]"
+        className="flex flex-col gap-[max(56px,6vw)]"
       >
         {title}
         <div className="flex flex-col gap-[0.9em] md:w-[calc((100%-var(--bm-gx))*0.75)]">
@@ -91,13 +91,13 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(40px,4vw)]"
+        className="flex flex-col gap-[max(72px,7vw)]"
       >
         <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
           {title}
           <p className={BODY}>{project.summary}</p>
         </div>
-        <div className="grid gap-x-(--bm-gx) gap-y-[max(28px,3vw)] border-t border-ink/15 pt-[max(14px,1.4vw)] md:grid-cols-2">
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(48px,5vw)] border-t border-ink/15 pt-[max(20px,2vw)] md:grid-cols-2">
           {question && (
             <div className="flex flex-col gap-[0.5em]">
               <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
@@ -120,14 +120,14 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(20px,2vw)]"
+        className="flex flex-col gap-[max(56px,6vw)]"
       >
         {conceptImage && (
           <div className="relative">
             <Picture image={conceptImage} sizes={FULL} />
           </div>
         )}
-        <div className="grid gap-x-(--bm-gx) gap-y-[max(20px,2vw)] md:grid-cols-3">
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(32px,3vw)] md:grid-cols-3">
           <div className="flex flex-col gap-[max(10px,1vw)]">
             {title}
             <p className={BODY}>{project.summary}</p>
@@ -155,7 +155,7 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(16px,1.6vw)]"
+        className="flex flex-col gap-[max(80px,8vw)]"
       >
         <div className="flex flex-col gap-[0.3em]">
           <h1 className="font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase">
@@ -179,7 +179,7 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(28px,3vw)]"
+        className="flex flex-col gap-[max(64px,6.5vw)]"
       >
         <div className="flex flex-col gap-[max(14px,1.4vw)]">
           {title}
@@ -190,7 +190,7 @@ export function ProjectPage({
             </p>
           )}
         </div>
-        <div className="grid gap-x-(--bm-gx) gap-y-[max(16px,1.6vw)] border-t border-ink/15 pt-[max(14px,1.4vw)] md:grid-cols-2">
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(32px,3vw)] border-t border-ink/15 pt-[max(20px,2vw)] md:grid-cols-2">
           <div className="flex flex-col gap-[0.4em]">
             <h2 className={`${LABEL} text-ink-secondary`}>About</h2>
             <p className={BODY}>{project.summary}</p>
@@ -211,7 +211,7 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(20px,2vw)]"
+        className="flex flex-col gap-[max(56px,6vw)]"
       >
         {conceptImage && concept && (
           <div className="relative">
@@ -235,7 +235,7 @@ export function ProjectPage({
             </div>
           </div>
         )}
-        <div className="grid gap-x-(--bm-gx) gap-y-[max(16px,1.6vw)] md:grid-cols-2">
+        <div className="grid gap-x-(--bm-gx) gap-y-[max(32px,3vw)] md:grid-cols-2">
           <p className={BODY}>{project.summary}</p>
           {question && (
             <div className="flex flex-col gap-[0.4em]">
@@ -252,7 +252,7 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(36px,3.6vw)]"
+        className="flex flex-col gap-[max(64px,6.5vw)]"
       >
         <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
           {title}
@@ -277,14 +277,14 @@ export function ProjectPage({
     overview = (
       <section
         aria-label="Overview"
-        className="flex flex-col gap-[max(48px,5vw)]"
+        className="flex flex-col gap-[max(80px,8vw)]"
       >
         <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
           {title}
           <p className={BODY}>{project.summary}</p>
         </div>
         {brief && (
-          <div className="flex flex-col gap-[0.5em] border-t border-ink/15 pt-[max(14px,1.4vw)]">
+          <div className="flex flex-col gap-[0.5em] border-t border-ink/15 pt-[max(20px,2vw)]">
             <h2 className={LABEL}>Brief</h2>
             <div className="flex flex-col gap-[1em] md:w-[calc((100%-var(--bm-gx))/2)]">
               {brief.question && <p className={LEAD}>{brief.question}</p>}
@@ -304,7 +304,7 @@ export function ProjectPage({
       <SiteHeader />
 
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
-        {overview}
+        <div className="mb-[max(24px,3vw)]">{overview}</div>
 
         {project.slides.map((slide, i) =>
           slide.kind === "concept" && plainConcept ? (
@@ -446,7 +446,7 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-x-(--bm-gx) gap-y-[0.5em] border-t border-ink/15 py-[max(14px,1.4vw)] md:grid-cols-4">
+    <div className="grid gap-x-(--bm-gx) gap-y-[0.5em] border-t border-ink/15 py-[max(28px,3vw)] md:grid-cols-4">
       <h2 className={`${LABEL} flex gap-[0.8em]`}>
         <span className="font-mono text-ink-secondary">{n}</span>
         {label}
