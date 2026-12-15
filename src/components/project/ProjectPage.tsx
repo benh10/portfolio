@@ -42,7 +42,7 @@ export function ProjectPage({
     <>
       <SiteHeader chapters={chapters} />
 
-      <main className="flex flex-col gap-(--bm-gy) px-(--bm-m) pt-[max(24px,3.4vw)]">
+      <main className="flex flex-col gap-(--bm-gy) px-(--bm-px) pt-[max(24px,3.4vw)]">
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
             <section
@@ -67,7 +67,7 @@ export function ProjectPage({
 
       <footer
         aria-label="Contact"
-        className="px-(--bm-m) pt-[max(72px,8vw)] pb-[max(40px,4vw)]"
+        className="px-(--bm-px) pt-[max(72px,8vw)] pb-[max(40px,4vw)]"
       >
         <ContactSlide />
       </footer>

@@ -299,6 +299,17 @@
   --bm-bio: clamp(22px, 2.3vw, 38px);
   --bm-title: clamp(36px, 3.6vw, 60px);
   --bm-name: clamp(24px, 2.1vw, 34px);
+  /* Content width on wide screens (Ben Dec 15): narrow enough that the
+     first row of the home grid fits the screen with a hint of the second
+     row below. Two 4:3 images whose height is the screen minus the header,
+     label, captions and row gap (measured: about 100px + 15.5vw) and a
+     14svh peek; never narrower than 960px. */
+  --bm-max: max(
+    960px,
+    calc((86svh - 100px - 15.5vw) * 8 / 3 + var(--bm-gx))
+  );
+  /* Side padding: the page margin, or more to centre the capped width. */
+  --bm-px: max(var(--bm-m), calc((100vw - var(--bm-max)) / 2));
 }
 .bm-text {
   max-width: min(100%, 44rem);
