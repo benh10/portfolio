@@ -322,3 +322,36 @@
     max-width: calc((100% - var(--bm-gx)) / 2);
   }
 }
+
+/*
+ * Case study motion (Ben Dec 15): the opening loads in piece by piece
+ * (.load-in with --delay), and each later section fades up as it scrolls
+ * into view (.reveal, set by components/project/Reveal.tsx).
+ */
+@keyframes load-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.load-in {
+  animation: load-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
+}
+.reveal {
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .load-in {
+    animation: none;
+  }
+  .reveal:not(.is-in) {
+    opacity: 1;
+    transform: none;
+  }
+}
