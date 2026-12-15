@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
-import { ContactSlide } from "@/components/slides/ContactSlide";
 
 /**
  * A case study in one column (Ben Dec 15): the title and summary, then the
@@ -26,7 +25,7 @@ export function ProjectPage({
     <>
       <SiteHeader />
 
-      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)]">
+      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
         <section
           aria-label="Overview"
           className="flex flex-col gap-[max(48px,5vw)]"
@@ -58,12 +57,6 @@ export function ProjectPage({
         <NextProject project={next} />
       </main>
 
-      <footer
-        aria-label="Contact"
-        className="px-(--bm-px) pt-[max(48px,5vw)] pb-[max(32px,3vw)]"
-      >
-        <ContactSlide />
-      </footer>
     </>
   );
 }
