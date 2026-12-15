@@ -1,5 +1,6 @@
 import type { Audience } from "@/content/audiences";
 import { Intro } from "@/components/Intro";
+import { Reveal } from "@/components/project/Reveal";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HomeMemory } from "./HomeMemory";
 import { WorkList } from "./WorkList";
@@ -13,6 +14,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
     <>
       <HomeMemory path={audience ? `/for/${audience.slug}` : "/"} />
       <SiteHeader />
+      <Reveal selector="#work li, #work h2" />
       <main className="px-(--bm-px) pt-[max(12px,1.6vw)] pb-[max(48px,5vw)]">
         <section
           aria-label="Intro"

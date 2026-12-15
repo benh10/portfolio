@@ -21,7 +21,11 @@ export default function AboutPage() {
           className="flex flex-col gap-[max(48px,5vw)]"
         >
           <Intro />
-          <div id="contact" className="bm-text scroll-mt-6">
+          <div
+            id="contact"
+            style={{ "--delay": "0.3s" } as React.CSSProperties}
+            className="load-in bm-text scroll-mt-6"
+          >
             <ContactSlide />
           </div>
         </section>

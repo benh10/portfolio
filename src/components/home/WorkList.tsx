@@ -41,17 +41,32 @@ export function WorkList({
     return i < 0 ? order.length : i;
   };
   const projects = [...PROJECTS].sort((a, b) => rank(a.slug) - rank(b.slug));
+  // Entrance (Ben Dec 15): the group shown first loads in after the intro,
+  // label then its first row; everything below fades up on scroll (Reveal).
+  const first = experienceFirst ? "engineering" : "projects";
+  const enter = (group: string, i: number) =>
+    group === first
+      ? {
+          className: i < 2 ? "load-in" : undefined,
+          style: {
+            "--delay": `${0.24 + (i + 1) * 0.1}s`,
+          } as React.CSSProperties,
+        }
+      : {};
   return (
     <div
       className={`flex gap-(--bm-gy) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
-        <h2 className="text-(length:--bm-caption) text-ink-secondary">
+        <h2
+          {...enter("projects", -1)}
+          className={`${enter("projects", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
+        >
           Case studies
         </h2>
         <ul className={gridClass}>
           {projects.map((p, i) => (
-            <li key={p.slug}>
+            <li key={p.slug} {...enter("projects", i)}>
               <Link
                 href={`/${p.slug}`}
                 className="group flex flex-col gap-[max(8px,0.7vw)]"
@@ -67,12 +82,19 @@ export function WorkList({
         </ul>
       </div>
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
-        <h2 className="text-(length:--bm-caption) text-ink-secondary">
+        <h2
+          {...enter("engineering", -1)}
+          className={`${enter("engineering", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
+        >
           Professional experience
         </h2>
         <ul className={gridClass}>
-          {ENGINEERING.map((e) => (
-            <li key={e.name} className="flex flex-col gap-[max(8px,0.7vw)]">
+          {ENGINEERING.map((e, i) => (
+            <li
+              key={e.name}
+              style={enter("engineering", i).style}
+              className={`${enter("engineering", i).className ?? ""} flex flex-col gap-[max(8px,0.7vw)]`}
+            >
               <Thumb src={e.src} alt={`${e.name} work`} />
               <Caption title={e.name} line={e.summary} />
             </li>
