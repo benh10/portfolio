@@ -12,12 +12,18 @@ import { LiveSite } from "@/components/project/LiveSite";
  * Then the work at the full column width in the deck's order. Everything is
  * static (no reveal, no click-through) and nothing is cropped.
  */
+/** Lab (Ben Dec 15): logo hero + split Challenge | Concept cards. */
+export type SplitOption = "none" | "a" | "b";
+export const SPLIT_OPTIONS: SplitOption[] = ["a", "b"];
+
 export function ProjectPage({
   project,
   next,
+  split = "none",
 }: {
   project: Project;
   next: Project;
+  split?: SplitOption;
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -31,25 +37,36 @@ export function ProjectPage({
       <SiteHeader />
 
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
-        <section
-          aria-label="Overview"
-          className="mb-[max(24px,3vw)] flex max-w-[36em] flex-col gap-[max(40px,4vw)]"
-        >
-          <div className="flex flex-col gap-[max(12px,1vw)]">
-            <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
-              {project.title}
-            </h1>
-            <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
-          </div>
-          {brief?.question && (
-            <div className="flex flex-col gap-[0.5em]">
-              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
-              <p className={LEAD}>{brief.question}</p>
+        {split !== "none" ? (
+          <Split project={project} split={split} question={brief?.question} />
+        ) : (
+          <section
+            aria-label="Overview"
+            className="mb-[max(24px,3vw)] flex max-w-[36em] flex-col gap-[max(40px,4vw)]"
+          >
+            <div className="flex flex-col gap-[max(12px,1vw)]">
+              <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
+                {project.title}
+              </h1>
+              <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
             </div>
-          )}
-        </section>
+            {brief?.question && (
+              <div className="flex flex-col gap-[0.5em]">
+                <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+                <p className={LEAD}>{brief.question}</p>
+              </div>
+            )}
+          </section>
+        )}
 
         {project.slides.map((slide, i) => {
+          if (slide.kind === "concept" && split !== "none") {
+            return jolt ? (
+              <section key={i} aria-label="Concept">
+                <Picture image={jolt} sizes={FULL} />
+              </section>
+            ) : null;
+          }
           if (slide.kind === "concept") {
             const image = jolt ?? slide.photo ?? slide.image;
             return (
@@ -76,6 +93,71 @@ export function ProjectPage({
         <NextProject project={next} />
       </main>
     </>
+  );
+}
+
+/**
+ * Title and summary, the logo on its brand color, then the challenge and
+ * the concept side by side in two cards (stacked on phones). A: paper-grey
+ * cards; B: ink cards with white text.
+ */
+function Split({
+  project,
+  split,
+  question,
+}: {
+  project: Project;
+  split: SplitOption;
+  question?: string;
+}) {
+  const concept = project.slides.find(
+    (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
+      s.kind === "concept",
+  );
+  const card =
+    split === "b"
+      ? "bg-ink text-white [--color-ink-secondary:#ffffff99]"
+      : "bg-ink/[0.05]";
+  const logo: Img = {
+    src: `/work/${project.slug}/logo-hero.webp`,
+    w: 2400,
+    h: 1350,
+    alt: `The ${project.title} logo on its brand color`,
+  };
+  return (
+    <section
+      aria-label="Overview"
+      className="mb-[max(8px,1vw)] flex flex-col gap-[max(28px,3vw)]"
+    >
+      <div className="flex max-w-[36em] flex-col gap-[max(12px,1vw)]">
+        <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
+          {project.title}
+        </h1>
+        <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
+      </div>
+      <div className="flex flex-col gap-(--bm-gap)">
+        <Picture image={logo} sizes={FULL} />
+        <div className="grid gap-(--bm-gap) md:grid-cols-2">
+          {question && (
+            <div
+              className={`${card} flex flex-col gap-[0.6em] rounded-[6px] p-[max(20px,2vw)] md:min-h-[max(220px,18vw)]`}
+            >
+              <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
+              <p className={LEAD}>{question}</p>
+            </div>
+          )}
+          {concept && (
+            <div
+              className={`${card} flex flex-col gap-[0.6em] rounded-[6px] p-[max(20px,2vw)] md:min-h-[max(220px,18vw)]`}
+            >
+              <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
+              <p className={`${LEAD} font-medium`}>{concept.name}</p>
+              <p className={LEAD}>{concept.text}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
