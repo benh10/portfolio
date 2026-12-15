@@ -151,7 +151,9 @@ function Split({
               className={`${card} flex flex-col gap-[0.6em] rounded-[6px] p-[max(20px,2vw)] md:min-h-[max(220px,18vw)]`}
             >
               <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
-              <p className={`${LEAD} font-medium`}>{concept.name}</p>
+              <p className="mb-[0.2em] text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
+                {concept.name}
+              </p>
               <p className={LEAD}>{concept.text}</p>
             </div>
           )}
