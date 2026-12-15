@@ -12,16 +12,6 @@ import { ContactSlide } from "@/components/slides/ContactSlide";
  * width, images full width or two to a row with small captions under them,
  * and "Next project" at the end. Nothing is cropped.
  */
-/** The four sections every case study is told in, as in the deck. */
-const CHAPTERS = ["Brief", "Concept", "Identity", "Rollout"];
-
-/** Which of the four sections a slide belongs to (the cover opens the
- *  brief). */
-function chapterOf(step: string) {
-  const name = step.split(" · ")[0];
-  return CHAPTERS.includes(name) ? name : "Brief";
-}
-
 export function ProjectPage({
   project,
   next,
@@ -29,33 +19,18 @@ export function ProjectPage({
   project: Project;
   next: Project;
 }) {
-  // Every slide is tagged with its section, so the tracker can follow the
-  // page even when a deck tells the sections out of order. The tracker
-  // lists them in the order they first appear.
-  const chapters: string[] = [];
-  project.slides.forEach((s) => {
-    const c = chapterOf(s.step);
-    if (!chapters.includes(c)) chapters.push(c);
-  });
-
   return (
     <>
-      <SiteHeader chapters={chapters} />
+      <SiteHeader />
 
       <main className="flex flex-col gap-(--bm-gy) px-(--bm-px) pt-[max(24px,3.4vw)]">
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
-            <section
-              aria-label={slide.step}
-              data-chapter={chapterOf(slide.step)}
-            >
+            <section aria-label={slide.step}>
               <SectionBody project={project} slide={slide} />
             </section>
             {project.liveSite?.afterStep === slide.step && (
-              <section
-                aria-label={`${slide.step}, live`}
-                data-chapter={chapterOf(slide.step)}
-              >
+              <section aria-label={`${slide.step}, live`}>
                 <LiveSite {...project.liveSite} />
               </section>
             )}
@@ -204,7 +179,6 @@ function NextProject({ project }: { project: Project }) {
   return (
     <nav
       aria-label="Next project"
-      data-chapters-end
       className="flex justify-end pt-[max(24px,3vw)]"
     >
       <Link
