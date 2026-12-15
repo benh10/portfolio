@@ -88,7 +88,7 @@ export function BriefTracker({
       ...document.querySelectorAll<HTMLElement>(`[data-chapter="${c}"]`),
     ].find((e) => e.offsetParent !== null);
     if (!el) return;
-    const header = document.querySelector("header")?.offsetHeight ?? 0;
+    const header = (document.querySelector("header")?.offsetHeight ?? 0) + 24;
     window.scrollTo({
       top: el.getBoundingClientRect().top + window.scrollY - header,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches

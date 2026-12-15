@@ -1,62 +1,55 @@
 import type { Audience } from "@/content/audiences";
+import { SiteHeader } from "@/components/SiteHeader";
 import { HomeMemory } from "./HomeMemory";
 import { WorkList } from "./WorkList";
 import { ContactSlide } from "@/components/slides/ContactSlide";
-import { IntroOnce } from "./IntroOnce";
 
-// The home page (also used, tailored, by /for/<audience>): a short intro that leads into the work, each project as a large
-// preview linking to its own page (/keen etc.), then the engineering
-// companies, then Contact. #index and #contact keep working as anchors.
+// The home page (also used, tailored, by /for/<audience>), Beaumont style:
+// the work as a two-column grid of large images with small captions, then a
+// short bio set large, then contact as a quiet footer. #work, #about and
+// #contact are the header's anchors (#index is kept for old links).
 export function HomeView({ audience }: { audience?: Audience }) {
   return (
     <>
-      <IntroOnce />
       <HomeMemory path={audience ? `/for/${audience.slug}` : "/"} />
-      <main className="home-main pb-section lg:pb-0">
-        {/* Desktop: two columns, intro + contact on the left (sticky), the
-            index on the right. Phones: intro, index, then contact. */}
-        <div className="home-side">
-          <section
-            id="about"
-            aria-label="About"
-            className="home-about flex flex-col px-slide-x pt-[max(48px,calc(96*var(--px)))]"
-          >
-            <div className="flex flex-col gap-[max(10px,calc(20*var(--px)))]">
-              <h1 className="intro-in font-headline text-title leading-[0.95] font-extrabold">
-                I’m Ben, a design engineer in San Francisco.
-              </h1>
-              <p
-                className="intro-in max-w-[calc(1240*var(--px))] text-subhead text-ink-secondary max-md:max-w-none"
-                style={{ "--delay": "0.25s" } as React.CSSProperties}
-              >
-                {audience?.lead ??
-                  "I design and build products, from the brand to the code."}
-              </p>
-            </div>
-          </section>
-
-          <section
-            id="contact"
-            aria-label="Contact"
-            className="home-contact intro-in flex scroll-mt-slide-y flex-col px-slide-x"
-            style={{ "--delay": "0.5s" } as React.CSSProperties}
-          >
-            <ContactSlide />
-          </section>
-        </div>
-
-        <section
-          id="index"
-          style={{ "--delay": "0.7s" } as React.CSSProperties}
-          aria-label="Work"
-          className="home-index intro-in flex scroll-mt-slide-y flex-col px-slide-x"
-        >
+      <SiteHeader />
+      <main className="px-(--bm-m) pt-[max(24px,3.4vw)]">
+        <section id="work" aria-label="Work" className="scroll-mt-6">
+          <span id="index" />
           <WorkList
             order={audience?.order}
             experienceFirst={audience?.experienceFirst}
           />
         </section>
+
+        <section
+          id="about"
+          aria-label="About"
+          className="bm-text flex scroll-mt-6 flex-col gap-[1em] pt-[max(72px,8vw)] text-(length:--bm-bio) leading-[1.3] tracking-[-0.01em]"
+        >
+          <h1>
+            I’m Ben, a design engineer in San Francisco.{" "}
+            {audience?.lead ??
+              "I design and build products, from the brand to the code."}
+          </h1>
+          <p>
+            <a
+              href="#contact"
+              className="underline decoration-1 underline-offset-[0.18em] transition-opacity hover:opacity-60"
+            >
+              Let’s meet.
+            </a>
+          </p>
+        </section>
       </main>
+
+      <footer
+        id="contact"
+        aria-label="Contact"
+        className="scroll-mt-6 px-(--bm-m) pt-[max(72px,8vw)] pb-[max(40px,4vw)]"
+      >
+        <ContactSlide />
+      </footer>
     </>
   );
 }

@@ -1,116 +1,61 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { HOME_KEY } from "@/components/home/HomeMemory";
 import { BriefTracker } from "@/components/project/BriefTracker";
 
+const NAV = [
+  { label: "Work", hash: "#work" },
+  { label: "About", hash: "#about" },
+  { label: "Contact", hash: "#contact" },
+];
+
 /**
- * Home: the wordmark. Project pages: just a back arrow to the index.
- * Brand black. Sticky: it
- * slides away while you scroll down and comes back as soon as you scroll
- * up (always shown near the top of the page).
+ * Beaumont-style header: the name on the left (back to whichever home page
+ * this visitor came in on), Work / About / Contact on the right. On the home
+ * page it scrolls away with the page.
  *
- * With `chapters` (case studies) the header also carries the section
- * tracker, and stays put so the tracker is always in view.
+ * With `chapters` (case studies) it carries the section tracker between the
+ * name and the nav (under them on phones) and stays pinned to the top.
  */
-export function SiteHeader({
-  back = false,
-  chapters,
-}: {
-  back?: boolean;
-  chapters?: string[];
-}) {
-  const [hidden, setHidden] = useState(false);
-  const bar = useRef<HTMLElement>(null);
-  const last = useRef(0);
-  // Back to whichever home page this visitor came in on.
+export function SiteHeader({ chapters }: { chapters?: string[] }) {
   const home = useSyncExternalStore(noop, savedHome, () => "/");
-
-  // Case studies size each section to the screen under the header, so
-  // publish the header's height for the CSS (--header-h).
-  useEffect(() => {
-    const el = bar.current;
-    if (!chapters || !el) return;
-    const root = document.documentElement;
-    const ro = new ResizeObserver(() =>
-      root.style.setProperty("--header-h", `${el.offsetHeight}px`),
-    );
-    ro.observe(el);
-    return () => {
-      ro.disconnect();
-      root.style.removeProperty("--header-h");
-    };
-  }, [chapters]);
-
-  useEffect(() => {
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const y = Math.max(0, window.scrollY);
-        const dy = y - last.current;
-        if (Math.abs(dy) > 4) {
-          setHidden(!chapters && dy > 0 && y > 120);
-          last.current = y;
-        }
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [chapters]);
-
   return (
     <>
       <header
-        ref={bar}
-        className={`sticky top-0 z-30 flex items-center bg-page px-slide-x text-ink ${
-          chapters
-            ? "gap-[max(20px,calc(64*var(--px)))] py-[max(14px,calc(32*var(--px)))]"
-            : "pt-slide-y pb-[max(24px,calc(48*var(--px)))]"
-        } transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          hidden ? "-translate-y-full" : "translate-y-0"
+        className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-4 px-(--bm-m) pt-[max(20px,2.4vw)] pb-[max(16px,1.6vw)] text-ink ${
+          chapters ? "sticky top-0 z-30 bg-page" : ""
         }`}
       >
-        {back ? (
-          <Link
-            href={`${home}#index`}
-            className="-m-2 flex p-2 transition-opacity hover:opacity-60"
-            aria-label="Back to the index"
-          >
-            <svg
-              className="size-(--text-wordmark)"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.25"
-              aria-hidden="true"
-            >
-              <path d="M21 12H4" />
-              <path d="M11 5l-7 7 7 7" />
-            </svg>
-          </Link>
-        ) : (
-          <Link
-            href={home}
-            className="-ml-[0.036em] font-headline text-wordmark font-extrabold uppercase transition-opacity hover:opacity-60"
-            aria-label="Ben Holland, home"
-          >
-            Ben Holland
-          </Link>
-        )}
+        <Link
+          href={home}
+          className="font-headline text-(length:--bm-name) leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
+          aria-label="Ben Holland, home"
+        >
+          Ben Holland
+        </Link>
         {chapters && (
-          <>
-            <BriefTracker chapters={chapters} className="tracker-top" />
-          </>
+          <BriefTracker
+            chapters={chapters}
+            className="order-last basis-full md:basis-0 md:order-none md:mx-[2vw] md:w-auto md:max-w-[40vw]"
+          />
         )}
+        <nav aria-label="Site">
+          <ul className="flex gap-[max(16px,2vw)] text-[14px] font-medium tracking-[0.04em]">
+            {NAV.map((n) => (
+              <li key={n.label}>
+                <Link
+                  href={`${home}${n.hash}`}
+                  className="transition-opacity hover:opacity-60"
+                >
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
-      {chapters && (
-        <BriefTracker chapters={chapters} side className="tracker-side" />
-      )}
     </>
   );
 }

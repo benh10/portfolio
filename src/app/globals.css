@@ -284,38 +284,27 @@
 }
 
 /*
- * Case study sections: content-height with even spacing between them
- * (Ben Dec 14: the one-screen sections left too much empty space). The page
- * still eases gently onto a section's top once scrolling stops near one
- * (components/project/GentleSnap.tsx).
+ * Beaumont layout (Ben Dec 15: "make it look like the Squarespace Beaumont
+ * template, with our font and colors"). A fluid page: a small name + nav
+ * header, a two-column image grid with small captions under each image,
+ * generous gutters, and calm text set in half the width.
  */
-.slide {
-  display: flex;
-  flex-direction: column;
-  padding-block: var(--spacing-slide-y);
-  scroll-margin-top: var(--header-h, 0px);
+:root {
+  --bm-m: max(20px, 4vw); /* page margin */
+  --bm-gx: max(16px, 6vw); /* gutter between the two columns */
+  --bm-gy: max(40px, 5.5vw); /* space between rows of the grid */
+  --bm-gap: max(12px, 1.4vw); /* image grid gap on project pages */
+  --bm-caption: clamp(14px, 1.05vw, 17px);
+  --bm-body: clamp(16px, 1.3vw, 21px);
+  --bm-bio: clamp(22px, 2.3vw, 38px);
+  --bm-title: clamp(36px, 3.6vw, 60px);
+  --bm-name: clamp(24px, 2.1vw, 34px);
 }
-.slide-end {
-  padding-top: var(--spacing-slide-y);
+.bm-text {
+  max-width: min(100%, 44rem);
 }
-
-/*
- * Section tracker (Ben Dec 14): in the header on narrow screens; on wide
- * screens, where the page margin has room, a vertical strip pinned in the
- * left margin, vertically centred.
- */
-.tracker-side {
-  display: none;
-}
-@media (min-width: 1380px) {
-  .tracker-top {
-    display: none;
-  }
-  .tracker-side {
-    display: block;
-    position: fixed;
-    top: 50%;
-    left: max(32px, calc((100vw - var(--content)) / 2 - 220px));
-    transform: translateY(-50%);
+@media (min-width: 768px) {
+  .bm-text {
+    max-width: calc((100% - var(--bm-gx)) / 2);
   }
 }

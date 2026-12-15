@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 
-// Past engineering work: no pages yet, so these rows don't link.
+// Past engineering work: no pages yet, so these don't link.
 const ENGINEERING = [
   {
     name: "Roblox",
@@ -21,17 +21,13 @@ const ENGINEERING = [
   },
 ];
 
-const rowClass =
-  "work-row group grid items-center gap-[max(14px,calc(40*var(--px)))]";
-const imgClass =
-  "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none";
-const imgSizes = "(min-width: 1100px) 260px, 180px";
+const gridClass = "grid gap-x-(--bm-gx) gap-y-(--bm-gy) md:grid-cols-2";
+const imgSizes = "(min-width: 768px) 45vw, 92vw";
 
 /**
- * The home page's project list, like the deck's index but roomier: one row
- * per project with a brand-world preview on the left and the number, name
- * and one-line summary on the right, between hairlines. Two labelled
- * groups: the Shillington coursework, then the engineering companies.
+ * The work, Beaumont style: two columns of large images, each with its name
+ * and one line under it. Two groups: the Shillington coursework, then the
+ * engineering companies, each with a small label.
  */
 export function WorkList({
   order = [],
@@ -47,71 +43,74 @@ export function WorkList({
   const projects = [...PROJECTS].sort((a, b) => rank(a.slug) - rank(b.slug));
   return (
     <div
-      className={`work-list flex gap-(--group-gap) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
+      className={`flex gap-(--bm-gy) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
-      <div>
-        <h2 className="work-group">Shillington Graphic Design Course</h2>
-        <ol className="flex flex-col border-b border-hairline">
+      <div className="flex flex-col gap-[max(16px,1.6vw)]">
+        <h2 className="text-(length:--bm-caption) text-ink-secondary">
+          Shillington Graphic Design Course
+        </h2>
+        <ul className={gridClass}>
           {projects.map((p, i) => (
-            <li key={p.slug} className="border-t border-hairline">
+            <li key={p.slug}>
               <Link
                 href={`/${p.slug}`}
-                className={rowClass}
+                className="group flex flex-col gap-[max(10px,0.9vw)]"
                 data-track="Project click"
                 data-track-project={p.slug}
                 data-track-from="index"
               >
-                <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
-                  <Image
-                    src={p.cover.src}
-                    alt={p.cover.alt}
-                    fill
-                    sizes={imgSizes}
-                    priority={i === 0}
-                    className={imgClass}
-                  />
-                </span>
-                <span className="work-text flex min-w-0 flex-col">
-                  <span className="work-title font-headline leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
-                    {p.title}
-                  </span>
-                  <span className="work-summary truncate text-ink-secondary max-sm:hidden">
-                    {p.blurb}
-                  </span>
-                </span>
+                <Thumb src={p.cover.src} alt={p.cover.alt} priority={i < 2} />
+                <Caption title={p.title} line={p.blurb} />
               </Link>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
-      <div>
-        <h2 className="work-group">Professional experience</h2>
-        <ol className="flex flex-col border-b border-hairline">
+      <div className="flex flex-col gap-[max(16px,1.6vw)]">
+        <h2 className="text-(length:--bm-caption) text-ink-secondary">
+          Professional experience
+        </h2>
+        <ul className={gridClass}>
           {ENGINEERING.map((e) => (
-            <li key={e.name} className="border-t border-hairline">
-              <div className={rowClass}>
-                <span className="relative block h-full overflow-hidden rounded-[4px] bg-placeholder">
-                  <Image
-                    src={e.src}
-                    alt={`${e.name} work`}
-                    fill
-                    sizes={imgSizes}
-                    className="object-cover"
-                  />
-                </span>
-                <span className="work-text flex min-w-0 flex-col">
-                  <span className="work-title font-headline leading-[0.95] font-extrabold uppercase">
-                    {e.name}
-                  </span>
-                  <span className="work-summary truncate text-ink-secondary max-sm:hidden">
-                    {e.summary}
-                  </span>
-                </span>
-              </div>
+            <li key={e.name} className="flex flex-col gap-[max(10px,0.9vw)]">
+              <Thumb src={e.src} alt={`${e.name} work`} />
+              <Caption title={e.name} line={e.summary} />
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </div>
+  );
+}
+
+function Thumb({
+  src,
+  alt,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  priority?: boolean;
+}) {
+  return (
+    <span className="relative block aspect-[4/3] overflow-hidden bg-placeholder">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={imgSizes}
+        priority={priority}
+        className="object-cover transition-opacity duration-300 group-hover:opacity-85"
+      />
+    </span>
+  );
+}
+
+function Caption({ title, line }: { title: string; line: string }) {
+  return (
+    <span className="flex flex-col gap-[0.2em] text-(length:--bm-caption) leading-snug">
+      <span className="font-medium">{title}</span>
+      <span className="text-ink-secondary">{line}</span>
+    </span>
   );
 }

@@ -7,17 +7,17 @@ const LINKS: ContactLink[] = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/benholland1/" },
 ];
 
-/** Figma "Contact - 27". */
+/** Contact, as the Beaumont-style footer: small text, email and LinkedIn. */
 export function ContactSlide() {
   return (
-    <div className="flex flex-col gap-[max(10px,calc(20*var(--px)))]">
-      <h2 className="text-body font-semibold">Let’s Meet</h2>
-      <div className="flex max-w-[52rem] flex-col gap-[max(16px,calc(32*var(--px)))]">
-        <p className="text-body text-ink-secondary">
+    <div className="flex flex-col gap-[0.6em] text-(length:--bm-caption) leading-snug">
+      <h2 className="font-medium">Let’s Meet</h2>
+      <div className="flex max-w-[34rem] flex-col gap-[1em]">
+        <p className="text-ink-secondary">
           I’m looking for a role on a product or brand team starting in early
           2027. If that sounds like your team, I’d love to chat.
         </p>
-        <ul className="flex flex-col gap-[0.5em] text-body">
+        <ul className="flex flex-col gap-[0.4em]">
           <li>
             <CopyEmail email="bholland655@gmail.com" />
           </li>

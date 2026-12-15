@@ -4,13 +4,13 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
-import { GentleSnap } from "@/components/project/GentleSnap";
+import { ContactSlide } from "@/components/slides/ContactSlide";
 
 /**
- * A case study as one long scrolling page, following the deck (Dec 14):
- * a colour cover, the brief, the concept, the identity (process and
- * boards) and the rollout. Every section sits in the page column and
- * nothing is cropped.
+ * A case study, Beaumont style (Ben Dec 15): the title and one paragraph,
+ * then the deck's slides in order as calm blocks: text set in half the
+ * width, images full width or two to a row with small captions under them,
+ * and "Next project" at the end. Nothing is cropped.
  */
 /** The four sections every case study is told in, as in the deck. */
 const CHAPTERS = ["Brief", "Concept", "Identity", "Rollout"];
@@ -30,8 +30,8 @@ export function ProjectPage({
   next: Project;
 }) {
   // Every slide is tagged with its section, so the tracker can follow the
-  // page even when a deck tells the sections out of order (Soccer Fours,
-  // Dec 14). The tracker lists them in the order they first appear.
+  // page even when a deck tells the sections out of order. The tracker
+  // lists them in the order they first appear.
   const chapters: string[] = [];
   project.slides.forEach((s) => {
     const c = chapterOf(s.step);
@@ -40,16 +40,14 @@ export function ProjectPage({
 
   return (
     <>
-      <SiteHeader back chapters={chapters} />
-      <GentleSnap />
+      <SiteHeader chapters={chapters} />
 
-      <main className="slides flex flex-col pb-section">
+      <main className="flex flex-col gap-(--bm-gy) px-(--bm-m) pt-[max(24px,3.4vw)]">
         {project.slides.map((slide, i) => (
           <Fragment key={i}>
             <section
               aria-label={slide.step}
               data-chapter={chapterOf(slide.step)}
-              className="slide px-slide-x"
             >
               <SectionBody project={project} slide={slide} />
             </section>
@@ -57,7 +55,6 @@ export function ProjectPage({
               <section
                 aria-label={`${slide.step}, live`}
                 data-chapter={chapterOf(slide.step)}
-                className="slide"
               >
                 <LiveSite {...project.liveSite} />
               </section>
@@ -67,15 +64,20 @@ export function ProjectPage({
 
         <NextProject project={next} />
       </main>
+
+      <footer
+        aria-label="Contact"
+        className="px-(--bm-m) pt-[max(72px,8vw)] pb-[max(40px,4vw)]"
+      >
+        <ContactSlide />
+      </footer>
     </>
   );
 }
 
-/** The deck's sans headline (concept names, the brief's question). */
-const SANS_HEAD =
-  "text-[max(30px,calc(80*var(--px)))] leading-[1.08] tracking-[-0.02em]";
-const LEAD = "text-subhead text-ink-secondary";
-const CAPTION = "text-body text-ink-secondary";
+const BODY = "text-(length:--bm-body) leading-[1.55]";
+const CAPTION = "text-(length:--bm-caption) leading-snug text-ink-secondary";
+const STATEMENT = "text-(length:--bm-bio) leading-[1.3] tracking-[-0.01em]";
 
 function SectionBody({
   project,
@@ -87,30 +89,21 @@ function SectionBody({
   switch (slide.kind) {
     case "cover":
       return (
-        <div
-          className="flex min-h-[min(80svh,calc(var(--content)*0.5625))] flex-col justify-center gap-[max(20px,calc(64*var(--px)))] p-[max(24px,calc(80*var(--px)))] text-white max-md:aspect-[4/5] max-md:min-h-0"
-          style={{ backgroundColor: slide.color }}
-        >
-          <h1 className="font-headline text-[max(56px,calc(220*var(--px)))] leading-[0.9] font-extrabold uppercase">
+        <div className="bm-text flex flex-col gap-[max(16px,1.6vw)]">
+          <h1 className="font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase">
             {project.title}
           </h1>
-          <p className="max-w-[calc(900*var(--px))] text-subhead max-md:max-w-none">
-            {project.summary}
-          </p>
+          <p className={BODY}>{project.summary}</p>
         </div>
       );
     case "brief":
       return (
-        <div className="flex flex-col gap-[max(28px,calc(64*var(--px)))]">
+        <div className="flex flex-col gap-[max(24px,2.4vw)] pt-[max(16px,2vw)]">
           {slide.question && (
-            <h2
-              className={`max-w-[calc(1400*var(--px))] ${SANS_HEAD} max-md:max-w-none`}
-            >
-              {slide.question}
-            </h2>
+            <h2 className={`bm-text ${STATEMENT}`}>{slide.question}</h2>
           )}
           {(slide.audience || slide.goal) && (
-            <dl className="grid gap-[max(24px,calc(48*var(--px)))] md:grid-cols-2">
+            <dl className="grid gap-x-(--bm-gx) gap-y-6 md:grid-cols-2">
               {slide.audience && (
                 <BriefItem label="Audience" text={slide.audience} />
               )}
@@ -120,63 +113,44 @@ function SectionBody({
         </div>
       );
     case "concept":
-      if (slide.photo)
-        return (
-          <div className="relative flex min-h-[min(80svh,calc(var(--content)*0.5625))] flex-col justify-end overflow-hidden text-white max-md:aspect-[4/5] max-md:min-h-0">
-            <Image
-              src={slide.photo.src}
-              alt={slide.photo.alt}
-              fill
-              sizes="(min-width: 1100px) 1320px, 100vw"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-linear-to-b from-transparent via-black/35 to-black/70" />
-            <div className="relative flex flex-col gap-[max(20px,calc(64*var(--px)))] p-[max(24px,calc(80*var(--px)))]">
-              <h2 className="font-headline text-[max(56px,calc(220*var(--px)))] leading-[0.9] font-extrabold uppercase">
-                {slide.name}
-              </h2>
-              <p className="max-w-[calc(900*var(--px))] text-subhead max-md:max-w-none">
-                {slide.text}
-              </p>
-            </div>
-          </div>
-        );
       return (
-        <div className="grid items-start gap-[max(24px,calc(64*var(--px)))] md:grid-cols-[minmax(0,1fr)_minmax(0,42%)]">
-          <div className="flex flex-col gap-[max(16px,calc(32*var(--px)))]">
-            <h2 className={SANS_HEAD}>{slide.name}</h2>
-            <p className={LEAD}>{slide.text}</p>
+        <div className="grid items-start gap-x-(--bm-gx) gap-y-[max(16px,1.6vw)] md:grid-cols-2">
+          {slide.photo && (
+            <div className="md:col-span-2">
+              <Picture image={slide.photo} sizes="92vw" />
+            </div>
+          )}
+          <div className="flex flex-col gap-[0.5em]">
+            <h2 className="font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase">
+              {slide.name}
+            </h2>
+            <p className={BODY}>{slide.text}</p>
           </div>
-          {slide.image && (
+          {slide.image && !slide.photo && (
             <Picture
               image={slide.image}
-              sizes="(min-width: 768px) 440px, 100vw"
+              sizes="(min-width: 768px) 45vw, 92vw"
             />
           )}
         </div>
       );
     case "tiles":
       return (
-        <div className="flex flex-col gap-[max(28px,calc(64*var(--px)))]">
+        <div className="flex flex-col gap-[max(20px,2vw)]">
           {slide.intro && (
-            <div
-              className={`flex max-w-[calc(1240*var(--px))] flex-col gap-[1em] ${LEAD} max-md:max-w-none`}
-            >
+            <div className={`bm-text flex flex-col gap-[1em] ${BODY}`}>
               {slide.intro.split("\n\n").map((para) => (
                 <p key={para}>{para}</p>
               ))}
             </div>
           )}
-          <Tiles tiles={slide.tiles} variant={slide.variant} />
+          <Tiles tiles={slide.tiles} />
         </div>
       );
     case "image":
       return (
         <div style={{ backgroundColor: slide.background }}>
-          <Picture
-            image={slide.image}
-            sizes="(min-width: 1100px) 1320px, 100vw"
-          />
+          <Picture image={slide.image} sizes="92vw" />
         </div>
       );
   }
@@ -184,52 +158,27 @@ function SectionBody({
 
 function BriefItem({ label, text }: { label: string; text: string }) {
   return (
-    <div className="flex flex-col gap-[0.6em]">
-      <dt className="text-body font-semibold">{label}</dt>
-      <dd className={`max-w-[34em] ${CAPTION}`}>{text}</dd>
+    <div className="flex flex-col gap-[0.4em]">
+      <dt className="text-(length:--bm-caption) font-medium">{label}</dt>
+      <dd className={BODY}>{text}</dd>
     </div>
   );
 }
 
 /**
- * The deck's 4-column grid (2 on phones). Each tile is an image and its
- * caption; a subgrid keeps every caption on one line across the row, and
- * process images sit on a shared baseline above them.
+ * Images two to a row (one on phones), each at its own ratio with its
+ * caption under it. A tile marked span 2 gets the whole row.
  */
-function Tiles({
-  tiles,
-  variant,
-}: {
-  tiles: Tile[];
-  variant: "process" | "board";
-}) {
-  const captioned = tiles.some((t) => t.caption);
+function Tiles({ tiles }: { tiles: Tile[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-gutter gap-y-[max(28px,calc(56*var(--px)))] lg:grid-cols-4">
+    <ul className="grid items-end gap-x-(--bm-gap) gap-y-[max(24px,2.6vw)] md:grid-cols-2">
       {tiles.map((t) => (
         <li
           key={t.image.src}
-          className={`${
-            captioned
-              ? "row-span-2 grid grid-rows-subgrid gap-y-[max(12px,calc(24*var(--px)))]"
-              : "flex flex-col justify-end"
-          } ${t.span === 2 ? "col-span-2" : ""}`}
+          className={`flex h-full flex-col justify-end gap-[max(8px,0.8vw)] ${t.span === 2 && tiles.length > 2 ? "md:col-span-2" : ""}`}
         >
-          <div className={variant === "process" ? "self-end" : ""}>
-            <Picture
-              image={t.image}
-              sizes={
-                t.span === 2
-                  ? "(min-width: 1024px) 660px, 100vw"
-                  : "(min-width: 1024px) 330px, 50vw"
-              }
-            />
-          </div>
-          {captioned && (
-            <p className="text-[max(13px,calc(26*var(--px)))] leading-snug text-ink-secondary">
-              {t.caption}
-            </p>
-          )}
+          <Picture image={t.image} sizes="(min-width: 768px) 45vw, 92vw" />
+          {t.caption && <p className={CAPTION}>{t.caption}</p>}
         </li>
       ))}
     </ul>
@@ -250,38 +199,32 @@ function Picture({ image, sizes }: { image: Img; sizes: string }) {
   );
 }
 
-/** End of the page: on to the next project. */
+/** End of the page: on to the next project, right-aligned. */
 function NextProject({ project }: { project: Project }) {
   return (
     <nav
       aria-label="Next project"
       data-chapters-end
-      className="slide-end px-slide-x"
+      className="flex justify-end pt-[max(24px,3vw)]"
     >
       <Link
         href={`/${project.slug}`}
         data-track="Project click"
         data-track-project={project.slug}
         data-track-from="next project"
-        className="group flex items-center justify-between gap-gutter border-t border-hairline pt-[max(24px,calc(48*var(--px)))]"
+        className="group flex items-center gap-[0.4em] font-headline text-(length:--bm-title) leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
       >
-        <span className="flex flex-col gap-[0.4em]">
-          <span className="font-mono text-tag text-ink-label uppercase">
-            Next
-          </span>
-          <span className="font-headline text-headline leading-[0.95] font-extrabold uppercase transition-opacity group-hover:opacity-60">
-            {project.title}
-          </span>
-        </span>
-        <span className="relative aspect-video w-[max(110px,calc(260*var(--px)))] shrink-0 overflow-hidden rounded-[4px]">
-          <Image
-            src={project.cover.src}
-            alt=""
-            fill
-            sizes="200px"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </span>
+        {project.title}
+        <svg
+          className="h-[0.6em] w-[0.6em]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          aria-hidden="true"
+        >
+          <path d="M9 4l8 8-8 8" />
+        </svg>
       </Link>
     </nav>
   );
