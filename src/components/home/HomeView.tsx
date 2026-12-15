@@ -20,7 +20,6 @@ export function HomeView({ audience }: { audience?: Audience }) {
             experienceFirst={audience?.experienceFirst}
           />
         </section>
-
       </main>
     </>
   );

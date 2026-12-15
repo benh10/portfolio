@@ -12,13 +12,37 @@ import { LiveSite } from "@/components/project/LiveSite";
  * Then the work at the full column width in the deck's order. Everything is
  * static (no reveal, no click-through) and nothing is cropped.
  */
+/** Lab: ways to bring in the brand color like the deck (Ben Dec 15). */
+export type ColorOption = "none" | "a" | "b" | "c";
+export const COLOR_OPTIONS: ColorOption[] = ["a", "b", "c"];
+
+/** Ink or white text, whichever reads on this brand color. */
+function onColor(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.3 ? "light" : "dark";
+}
+
 export function ProjectPage({
   project,
   next,
+  color = "none",
 }: {
   project: Project;
   next: Project;
+  color?: ColorOption;
 }) {
+  const field = project.color;
+  const dark = onColor(field) === "dark";
+  // Text on a brand-color field: white on dark colors, ink on light ones.
+  const fieldText = dark
+    ? "text-white [--color-ink-secondary:#ffffffb3]"
+    : "text-ink";
+  const bleed = "-mx-(--bm-px) px-(--bm-px)";
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
   );
@@ -26,27 +50,42 @@ export function ProjectPage({
   const joltSlide = project.slides[conceptIdx + 1];
   const jolt = joltSlide?.kind === "image" ? joltSlide.image : undefined;
 
+  const tint =
+    color === "c"
+      ? ({
+          "--color-page": `color-mix(in srgb, ${field} 14%, #f4f1ea)`,
+          background: "var(--color-page)",
+        } as React.CSSProperties)
+      : undefined;
+
   return (
-    <>
+    <div style={tint} className={color === "c" ? "min-h-svh" : undefined}>
       <SiteHeader />
 
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
         <section
           aria-label="Overview"
-          className="mb-[max(24px,3vw)] flex max-w-[36em] flex-col gap-[max(40px,4vw)]"
+          className={
+            color === "a"
+              ? `${bleed} ${fieldText} -mt-[max(28px,3.2vw)] mb-[max(24px,3vw)] py-[max(48px,6vw)]`
+              : "mb-[max(24px,3vw)]"
+          }
+          style={color === "a" ? { background: field } : undefined}
         >
-          <div className="flex flex-col gap-[max(12px,1vw)]">
-            <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
-              {project.title}
-            </h1>
-            <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
-          </div>
-          {brief?.question && (
-            <div className="flex flex-col gap-[0.5em]">
-              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
-              <p className={LEAD}>{brief.question}</p>
+          <div className="flex max-w-[36em] flex-col gap-[max(40px,4vw)]">
+            <div className="flex flex-col gap-[max(12px,1vw)]">
+              <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
+                {project.title}
+              </h1>
+              <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
             </div>
-          )}
+            {brief?.question && (
+              <div className="flex flex-col gap-[0.5em]">
+                <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+                <p className={LEAD}>{brief.question}</p>
+              </div>
+            )}
+          </div>
         </section>
 
         {project.slides.map((slide, i) => {
@@ -56,7 +95,8 @@ export function ProjectPage({
               <section
                 key={i}
                 aria-label="Concept"
-                className="flex flex-col gap-[max(20px,2vw)]"
+                className={`flex flex-col gap-[max(20px,2vw)] ${color === "b" ? `${bleed} ${fieldText} py-[max(32px,4vw)]` : ""}`}
+                style={color === "b" ? { background: field } : undefined}
               >
                 {image && <Picture image={image} sizes={FULL} />}
                 <div className="flex max-w-[36em] flex-col gap-[0.4em]">
@@ -75,7 +115,7 @@ export function ProjectPage({
 
         <NextProject project={next} />
       </main>
-    </>
+    </div>
   );
 }
 
