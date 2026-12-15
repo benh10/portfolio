@@ -297,6 +297,7 @@
   --bm-caption: clamp(14px, 1.05vw, 17px);
   --bm-body: clamp(16px, 1.3vw, 21px);
   --bm-bio: clamp(22px, 2.3vw, 38px);
+  --bm-lead: clamp(18px, 1.55vw, 26px); /* brief + concept on case studies */
   --bm-title: clamp(36px, 3.6vw, 60px);
   --bm-name: clamp(24px, 2.1vw, 34px);
   /* Content width on wide screens (Ben Dec 15): narrow enough that the
