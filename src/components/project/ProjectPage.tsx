@@ -5,11 +5,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { LiveSite } from "@/components/project/LiveSite";
 
 /**
- * A case study in one column (Ben Dec 15): the title and summary, then the
- * brief and the concept side by side at the same level, then the work at
- * the full column width in the deck's order, with process notes set just
- * above their images. Everything is static (no reveal, no click-through)
- * and nothing is cropped.
+ * A case study in one column (Ben Dec 15, opening "V"): a plain sans title,
+ * the summary a step down in grey, then the brief question in ink. The
+ * concept leads with the project's jolt (the first rollout image after the
+ * concept in the deck) and its name and line sit under it as a caption.
+ * Then the work at the full column width in the deck's order. Everything is
+ * static (no reveal, no click-through) and nothing is cropped.
  */
 export function ProjectPage({
   project,
@@ -21,6 +22,10 @@ export function ProjectPage({
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
   );
+  const conceptIdx = project.slides.findIndex((s) => s.kind === "concept");
+  const joltSlide = project.slides[conceptIdx + 1];
+  const jolt = joltSlide?.kind === "image" ? joltSlide.image : undefined;
+
   return (
     <>
       <SiteHeader />
@@ -28,35 +33,48 @@ export function ProjectPage({
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
         <section
           aria-label="Overview"
-          className="flex flex-col gap-[max(48px,5vw)]"
+          className="mb-[max(24px,3vw)] flex max-w-[36em] flex-col gap-[max(40px,4vw)]"
         >
-          <div className="bm-text flex flex-col gap-[max(14px,1.4vw)]">
-            <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
+          <div className="flex flex-col gap-[max(12px,1vw)]">
+            <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
               {project.title}
             </h1>
-            <p className={BODY}>{project.summary}</p>
+            <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
           </div>
-          {brief && (
-            <div className="flex flex-col gap-[0.5em] border-t border-ink/15 pt-[max(14px,1.4vw)]">
-              <h2 className={LABEL}>Brief</h2>
-              <div className="flex flex-col gap-[1em] md:w-[calc((100%-var(--bm-gx))/2)]">
-                {brief.question && <p className={LEAD}>{brief.question}</p>}
-                {brief.audience && (
-                  <BriefItem label="Audience" text={brief.audience} />
-                )}
-                {brief.goal && <BriefItem label="Goal" text={brief.goal} />}
-              </div>
+          {brief?.question && (
+            <div className="flex flex-col gap-[0.5em]">
+              <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+              <p className={LEAD}>{brief.question}</p>
             </div>
           )}
         </section>
 
-        {project.slides.map((slide, i) => (
-          <SectionBody key={i} project={project} slide={slide} />
-        ))}
+        {project.slides.map((slide, i) => {
+          if (slide.kind === "concept") {
+            const image = jolt ?? slide.photo ?? slide.image;
+            return (
+              <section
+                key={i}
+                aria-label="Concept"
+                className="flex flex-col gap-[max(20px,2vw)]"
+              >
+                {image && <Picture image={image} sizes={FULL} />}
+                <div className="flex max-w-[36em] flex-col gap-[0.4em]">
+                  <h2 className={`${LABEL} text-ink-secondary`}>
+                    Concept: {slide.name}
+                  </h2>
+                  <p className={BODY}>{slide.text}</p>
+                </div>
+              </section>
+            );
+          }
+          // The jolt already leads the concept above.
+          if (jolt && i === conceptIdx + 1) return null;
+          return <SectionBody key={i} project={project} slide={slide} />;
+        })}
 
         <NextProject project={next} />
       </main>
-
     </>
   );
 }
@@ -65,8 +83,6 @@ const BODY = "text-(length:--bm-body) leading-[1.55]";
 const LEAD = "text-(length:--bm-lead) leading-[1.4] tracking-[-0.005em]";
 const CAPTION = "text-(length:--bm-caption) leading-snug text-ink-secondary";
 const LABEL = "text-(length:--bm-caption) font-medium";
-const TITLE =
-  "font-headline text-(length:--bm-title) leading-[0.95] font-extrabold uppercase";
 const FULL = "(min-width: 768px) 92vw, 100vw";
 
 /** The work: everything after the overview, at the full column width. */
@@ -80,62 +96,8 @@ function SectionBody({
   switch (slide.kind) {
     case "cover":
     case "brief":
+    case "concept":
       return null;
-    case "concept": {
-      // On md+ the words sit on the slide image: white over a soft dark
-      // fade ("photo"), white ("light") or ink ("dark"). On phones they sit
-      // under the image in ink.
-      const tone = slide.tone ?? "photo";
-      const ink = tone === "dark" ? "" : "md:text-white";
-      const words = (onPhoto: boolean) => (
-        <div className="flex flex-col gap-[0.45em]">
-          <h2
-            className={`${LABEL} ${onPhoto && tone !== "dark" ? "md:text-white/75" : ""}`}
-          >
-            Concept
-          </h2>
-          <p className={`${TITLE} ${onPhoto ? ink : ""}`}>{slide.name}</p>
-          <p className={`${LEAD} ${onPhoto ? ink : ""}`}>{slide.text}</p>
-        </div>
-      );
-      if (slide.photo) {
-        const top = slide.at === "top";
-        return (
-          <section
-            aria-label="Concept"
-            className="flex flex-col gap-[max(14px,1.4vw)] md:relative md:block"
-          >
-            <Picture image={slide.photo} sizes={FULL} />
-            {tone === "photo" && (
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 hidden from-black/70 via-black/25 to-transparent md:block ${top ? "bg-linear-to-b" : "bg-linear-to-t"}`}
-              />
-            )}
-            <div
-              className={`md:absolute md:left-[3.5%] md:w-[min(46%,40rem)] ${top ? "md:top-[5%]" : "md:bottom-[5%]"}`}
-            >
-              {words(true)}
-            </div>
-          </section>
-        );
-      }
-      // Beside an image: image and words side by side, bottoms aligned.
-      return (
-        <section
-          aria-label="Concept"
-          className="grid items-end gap-x-(--bm-gx) gap-y-[max(14px,1.4vw)] md:grid-cols-2"
-        >
-          {slide.image && (
-            <Picture
-              image={slide.image}
-              sizes="(min-width: 768px) 46vw, 100vw"
-            />
-          )}
-          {words(false)}
-        </section>
-      );
-    }
     case "tiles":
       return (
         <section
@@ -171,15 +133,6 @@ function SectionBody({
       );
     }
   }
-}
-
-function BriefItem({ label, text }: { label: string; text: string }) {
-  return (
-    <div className="flex flex-col gap-[0.4em]">
-      <span className={CAPTION}>{label}</span>
-      <span className={LEAD}>{text}</span>
-    </div>
-  );
 }
 
 /**
