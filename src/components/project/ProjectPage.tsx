@@ -32,7 +32,10 @@ export type Opening =
   | "r"
   | "s"
   | "t"
-  | "u";
+  | "u"
+  | "v"
+  | "w"
+  | "x";
 export const OPENINGS: Opening[] = [
   "a",
   "b",
@@ -54,6 +57,9 @@ export const OPENINGS: Opening[] = [
   "s",
   "t",
   "u",
+  "v",
+  "w",
+  "x",
 ];
 
 /** Ink or white text, whichever reads on this brand color. */
@@ -83,7 +89,14 @@ export function ProjectPage({
     (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
       s.kind === "concept",
   );
-  const conceptImage = concept?.photo ?? concept?.image;
+  // V, W, X: the concept is shown with the jolt (the first rollout image
+  // right after the concept) instead of its own tease photo.
+  const joltLead = ["v", "w", "x"].includes(opening);
+  const conceptIdx = project.slides.findIndex((s) => s.kind === "concept");
+  const joltSlide = project.slides[conceptIdx + 1];
+  const jolt =
+    joltLead && joltSlide?.kind === "image" ? joltSlide.image : undefined;
+  const conceptImage = jolt ?? concept?.photo ?? concept?.image;
   // Options D and E say the concept in words up top, so its image follows
   // plain; E uses that image as the opening hero instead.
   const plainConcept = [
@@ -100,11 +113,14 @@ export function ProjectPage({
     "s",
     "t",
     "u",
+    "v",
+    "w",
+    "x",
   ].includes(opening);
   const heroConcept = ["e", "h", "o"].includes(opening);
   const question = brief?.question;
   // T and U: the concept name and text sit under the concept photo.
-  const conceptAfter = opening === "t" || opening === "u";
+  const conceptAfter = ["t", "u", "v", "w", "x"].includes(opening);
   const title = (
     <h1 className="font-headline text-(length:--bm-project) leading-[0.9] font-extrabold uppercase">
       {project.title}
@@ -590,6 +606,72 @@ export function ProjectPage({
     );
   }
 
+  if (opening === "v") {
+    // V: three clear steps. A real title (sans, semibold), the summary a
+    // size down in grey, then the brief question in ink at that same size.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex max-w-[36em] flex-col gap-[max(40px,4vw)]"
+      >
+        <div className="flex flex-col gap-[max(12px,1vw)]">
+          <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
+            {project.title}
+          </h1>
+          <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
+        </div>
+        {question && (
+          <div className="flex flex-col gap-[0.5em]">
+            <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+            <p className={LEAD}>{question}</p>
+          </div>
+        )}
+      </section>
+    );
+  } else if (opening === "w") {
+    // W: one statement. Title and summary read as a single sentence at
+    // the bio size (title ink, summary grey); the brief follows as body.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(40px,4vw)]"
+      >
+        <h1 className="max-w-[24em] text-(length:--bm-bio) leading-[1.2] tracking-[-0.01em]">
+          <span className="font-medium">{project.title}.</span>{" "}
+          <span className="text-ink-secondary">{project.summary}</span>
+        </h1>
+        {question && (
+          <div className="flex max-w-[36em] flex-col gap-[0.4em]">
+            <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+            <p className={BODY}>{question}</p>
+          </div>
+        )}
+      </section>
+    );
+  } else if (opening === "x") {
+    // X: title and summary above, then a two-column fact row: a small
+    // label column (1/4) and the brief beside it. Stacks on phones.
+    overview = (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-[max(40px,4vw)]"
+      >
+        <div className="flex max-w-[36em] flex-col gap-[max(12px,1vw)]">
+          <h1 className="text-(length:--bm-title) leading-[1.05] font-semibold tracking-[-0.025em]">
+            {project.title}
+          </h1>
+          <p className={LEAD}>{project.summary}</p>
+        </div>
+        {question && (
+          <div className="grid gap-x-(--bm-gx) gap-y-[0.4em] border-t border-ink/15 pt-[max(16px,1.4vw)] md:grid-cols-4">
+            <h2 className={`${LABEL} text-ink-secondary`}>Brief</h2>
+            <p className={`${BODY} md:col-span-2`}>{question}</p>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   if (opening === "m") {
     return (
       <>
@@ -645,7 +727,8 @@ export function ProjectPage({
         <div className="mb-[max(24px,3vw)]">{overview}</div>
 
         {project.slides.map((slide, i) =>
-          slide.kind === "concept" && plainConcept ? (
+          jolt && i === conceptIdx + 1 ? null : slide.kind === "concept" &&
+            plainConcept ? (
             heroConcept || !conceptImage ? null : (
               <section
                 key={i}
