@@ -21,9 +21,11 @@ const ENGINEERING = [
   },
 ];
 
-// Tighter gutter between the two columns (Ben Dec 15).
-const gridClass = "grid gap-x-[max(12px,1.1vw)] gap-y-(--bm-gy) md:grid-cols-2";
-const imgSizes = "(min-width: 768px) 45vw, 92vw";
+// Tighter gutter between the two columns (Ben Dec 15). In the slides view
+// (WorkView, the default) each project gets the whole row at 16:9.
+const gridClass =
+  "grid gap-x-[max(12px,1.1vw)] gap-y-(--bm-gy) md:grid-cols-2 md:group-data-[view=slides]/view:grid-cols-1";
+const imgSizes = "92vw";
 
 /**
  * The work, Beaumont style: two columns of large images, each with its name
@@ -116,7 +118,7 @@ function Thumb({
   priority?: boolean;
 }) {
   return (
-    <span className="relative block aspect-[4/3] overflow-hidden bg-placeholder">
+    <span className="relative block aspect-[4/3] overflow-hidden bg-placeholder group-data-[view=slides]/view:aspect-video">
       <Image
         src={src}
         alt={alt}
@@ -131,7 +133,7 @@ function Thumb({
 
 function Caption({ title, line }: { title: string; line: string }) {
   return (
-    <span className="flex flex-col gap-[0.2em] text-(length:--bm-caption) leading-snug">
+    <span className="flex flex-col gap-[0.2em] text-(length:--bm-caption) leading-snug group-data-[view=slides]/view:text-(length:--bm-body)">
       <span className="font-medium">{title}</span>
       <span className="text-ink-secondary">{line}</span>
     </span>
