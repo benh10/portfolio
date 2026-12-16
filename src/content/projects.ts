@@ -95,8 +95,6 @@ export type Project = {
   /** A silent loop that plays in place of `first`, which becomes its
    *  poster (Ben Dec 16: SPIL hall loop as the page's splash). */
   firstVideo?: string;
-  /** Credit line under the loop. AI-generated footage must say so (Ben Dec 16). */
-  firstVideoCredit?: string;
   /** false hides the wordmark band after the jolt (Ben Dec 16: SPIL). */
   logoBand?: false;
   /** A working coded site, shown live in a phone frame after the slide
@@ -126,7 +124,6 @@ const SIZE: Record<string, [number, number]> = {
   "spil-expo/posters": [3200, 1800],
   "spil-expo/generator": [3200, 1800],
   "spil-expo/brand-world": [3200, 1800],
-  "spil-expo/wayfinding": [3200, 1800],
   "spil-expo/main-stage": [3200, 1800],
   "spil-expo/sketches": [3200, 1800],
   "spil-expo/merch": [3200, 1800],
@@ -341,8 +338,6 @@ export const PROJECTS: Project[] = [
       alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
     },
     firstVideo: "/work/spil-expo/wayfinding-loop.mp4",
-    firstVideoCredit:
-      "AI-generated hall footage (Seedance), with my skill-tree graphics composited onto the wall.",
     logoBand: false,
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
@@ -393,11 +388,6 @@ export const PROJECTS: Project[] = [
         "Rollout · Brand world",
         "spil-expo/brand-world",
         "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
-      ),
-      shot(
-        "Rollout · Wayfinding",
-        "spil-expo/wayfinding",
-        "A dark expo hall with an ESCAPE TO PLAY lightbox, colored floor lines and a Find your way sign",
       ),
       shot(
         "Rollout · Main stage",
