@@ -263,7 +263,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "positive-space",
     first: fixed(
-      "positive-space/first-concept",
+      "positive-space/first-concept-v2",
       3200,
       1800,
       "Fill in the Blank: the concept",
