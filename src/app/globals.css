@@ -419,3 +419,13 @@
 :root[data-theme="light"] .theme-to-light {
   display: none;
 }
+
+/* Story progress bar fill (StoriesRibbon). */
+@keyframes bh-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

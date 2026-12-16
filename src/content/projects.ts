@@ -77,6 +77,10 @@ export type ProjectSlide =
       /** An animated overlay drawn in code over the image (Ben Dec 16:
        *  the SF closer badge plays like the deck). */
       badge?: "soccer-fours";
+      /** Replace the image with a coded animation (Ben Dec 16: the SF
+       *  stories ribbon plays like the deck). The image stays as the
+       *  source of the alt text and the home/OG fallback. */
+      motion?: "sf-stories";
     }
   /** Squares in a row on a field of colour (Ben Dec 16: PS welcome kit
    *  with the motion loop in the middle). An item with `video` plays it as
@@ -193,6 +197,8 @@ export const PROJECTS: Project[] = [
       src: "/sites/soccer-fours",
       afterStep: "Rollout · Website",
       title: "The Soccer Fours site, live",
+      // Ben Dec 16: not blue again right after the blue stories slide.
+      color: "#b98cff",
     },
     cover: fixed(
       "soccer-fours/chaos-wall-v2",
@@ -228,12 +234,15 @@ export const PROJECTS: Project[] = [
         "soccer-fours/sketches",
         "Process sketches: story layouts for intro, explain and call to action, poster thumbnails, FOUR FOUR mark ideas, and logo lockups ending in SOCCER FOURS",
       ),
-      shot(
-        "Rollout · Stories",
-        "soccer-fours/stories-4",
-        "A ribbon of Soccer Fours Instagram stories running into a phone on blue: MOVE YOUR BODY, GRAB A BIB, night game photos, 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, EVERYONE'S WELCOME and 2X A WEEK",
-        false,
-      ),
+      {
+        ...shot(
+          "Rollout · Stories",
+          "soccer-fours/stories-4",
+          "A ribbon of Soccer Fours Instagram stories running into a phone on blue: MOVE YOUR BODY, GRAB A BIB, night game photos, 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, EVERYONE'S WELCOME and 2X A WEEK",
+          false,
+        ),
+        motion: "sf-stories",
+      } as ProjectSlide,
       {
         kind: "image",
         step: "Rollout · Website",
@@ -336,7 +345,7 @@ export const PROJECTS: Project[] = [
         items: [
           {
             image: {
-              src: "/work/positive-space/kit-handover.webp",
+              src: "/work/positive-space/kit-handover-color-v1.webp",
               w: 1334,
               h: 1334,
               alt: "A host handing keys to two laughing creatives in an empty shopfront",

@@ -19,6 +19,21 @@ const TOUCH_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
  * Makes a same-origin site in a phone frame feel like a phone: no
  * scrollbar (it still scrolls) and a touch-dot cursor over the screen.
  */
+/** Hides the scrollbar of a same-origin framed site (it still scrolls). */
+export function noScrollbar(e: React.SyntheticEvent<HTMLIFrameElement>) {
+  try {
+    const doc = e.currentTarget.contentDocument;
+    if (!doc || doc.getElementById("no-scrollbar")) return;
+    const style = doc.createElement("style");
+    style.id = "no-scrollbar";
+    style.textContent =
+      "html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}";
+    doc.head.appendChild(style);
+  } catch {
+    // Cross-origin site: leave it as it is.
+  }
+}
+
 export function asPhone(e: React.SyntheticEvent<HTMLIFrameElement>) {
   try {
     const doc = e.currentTarget.contentDocument;
@@ -222,7 +237,7 @@ function Stage({
               key={mode}
               src={src}
               title={`${title} (${mode})`}
-              onLoad={phone ? asPhone : undefined}
+              onLoad={phone ? asPhone : noScrollbar}
               style={{ width: vp.w, height: vp.h }}
               className={`block bg-white ${phone ? "rounded-[44px]" : ""}`}
             />

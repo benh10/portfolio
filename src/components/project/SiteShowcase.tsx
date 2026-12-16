@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { LiveSite, asPhone } from "@/components/project/LiveSite";
+import { LiveSite, asPhone, noScrollbar } from "@/components/project/LiveSite";
 
 /**
  * The coded site itself in the case study, not a picture of it (Ben
@@ -91,14 +91,14 @@ function Scaled({
           title={title}
           loading="lazy"
           tabIndex={phone ? -1 : 0}
-          onLoad={phone ? asPhone : undefined}
+          onLoad={phone ? asPhone : noScrollbar}
           style={{
             width: w,
             height: h,
             transform: `scale(${scale})`,
             transformOrigin: "0 0",
           }}
-          className="absolute top-0 left-0 block border-0 max-md:pointer-events-none"
+          className="absolute top-0 left-0 block border-0"
         />
       )}
     </div>
