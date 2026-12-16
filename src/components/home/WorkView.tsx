@@ -98,8 +98,10 @@ function ViewButton({
     >
       <svg
         viewBox="0 0 24 24"
-        className="size-[22px]"
-        // The current view's icon is filled, the others are outlines.
+        // The current view's icon is filled, the others are outlines. Filled
+        // shapes drop their outline so they don't read thick (Ben Dec 15);
+        // lines keep it.
+        className={`size-[22px] ${on ? "[&_rect]:stroke-none" : ""}`}
         fill={on ? "currentColor" : "none"}
         stroke="currentColor"
         strokeWidth="1.75"
