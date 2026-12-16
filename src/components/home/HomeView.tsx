@@ -30,7 +30,8 @@ export function HomeView({ audience }: { audience?: Audience }) {
             index={
               <WorkIndex
                 order={audience?.order}
-                engineering={ENGINEERING.map((e) => e.name)}
+                engineering={ENGINEERING}
+                experienceFirst={audience?.experienceFirst}
               />
             }
           >
