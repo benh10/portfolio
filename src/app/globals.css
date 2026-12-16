@@ -151,7 +151,7 @@
 @keyframes intro-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(6px);
   }
 }
 [data-intro-seen] .intro-in {
@@ -159,7 +159,8 @@
 }
 
 .intro-in {
-  animation: intro-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
+  animation: intro-in 0.35s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--delay, 0s) * 0.4) both;
 }
 
 /* The intro is sized to leave room at the bottom of the screen for the
@@ -334,20 +335,24 @@
 @keyframes load-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(6px);
   }
 }
+/* Kept short and quiet (Ben Dec 15: "too slow and noticeable"): delays
+   are scaled down to 40% so the whole page settles in about half a
+   second. */
 .load-in {
-  animation: load-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
+  animation: load-in 0.35s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--delay, 0s) * 0.4) both;
 }
 .reveal {
   transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal:not(.is-in) {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(8px);
 }
 @media (prefers-reduced-motion: reduce) {
   .load-in {
@@ -359,14 +364,9 @@
   }
 }
 
-/* Home slides <-> grid switch (Ben Dec 15): each project glides to its new
-   place and size. */
-::view-transition-group(*) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-::view-transition-old(*),
-::view-transition-new(*) {
-  height: 100%;
-  object-fit: cover;
+/* Home slides <-> grid switch (Ben Dec 15): a quick, quiet crossfade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.15s;
+  animation-timing-function: ease-out;
 }

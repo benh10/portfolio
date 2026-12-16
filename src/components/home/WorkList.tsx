@@ -74,7 +74,6 @@ export function WorkList({
               className={enter("projects", i).className}
               style={{
                 ...enter("projects", i).style,
-                viewTransitionName: `work-${p.slug}`,
               }}
             >
               <Link
@@ -104,7 +103,6 @@ export function WorkList({
               key={e.name}
               style={{
                 ...enter("engineering", i).style,
-                viewTransitionName: `work-${e.name.toLowerCase()}`,
               }}
               className={`${enter("engineering", i).className ?? ""} flex flex-col gap-[max(8px,0.7vw)]`}
             >
