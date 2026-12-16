@@ -73,7 +73,7 @@ export function WorkList({
           >
             Shillington
           </a>{" "}
-          case studies
+          Case Studies
         </h2>
         <ul className={gridClass}>
           {projects.map((p, i) => (
@@ -103,7 +103,7 @@ export function WorkList({
           {...enter("engineering", -1)}
           className={`${enter("engineering", -1).className ?? ""} imm-px text-(length:--bm-caption) text-ink-secondary`}
         >
-          Professional experience
+          Professional Experience
         </h2>
         <ul className={gridClass}>
           {ENGINEERING.map((e, i) => (

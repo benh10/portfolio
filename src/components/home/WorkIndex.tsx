@@ -47,7 +47,7 @@ export function WorkIndex({
           >
             Shillington
           </a>{" "}
-          case studies
+          Case Studies
         </h2>
         <ol>
           {projects.map((p, i) => (
@@ -78,7 +78,7 @@ export function WorkIndex({
         </ol>
       </div>
       <div className="flex flex-col gap-[max(10px,0.9vw)]">
-        <h2 className={label}>Professional experience</h2>
+        <h2 className={label}>Professional Experience</h2>
         <ol>
           {engineering.map((e, i) => (
             <li
