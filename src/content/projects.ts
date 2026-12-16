@@ -80,7 +80,7 @@ export type ProjectSlide =
       /** Replace the image with a coded animation (Ben Dec 16: the SF
        *  stories ribbon plays like the deck). The image stays as the
        *  source of the alt text and the home/OG fallback. */
-      motion?: "sf-stories";
+      motion?: "sf-stories" | "ps-app";
     }
   /** Squares in a row on a field of colour (Ben Dec 16: PS welcome kit
    *  with the motion loop in the middle). An item with `video` plays it as
@@ -332,12 +332,15 @@ export const PROJECTS: Project[] = [
         "positive-space/poster-wall-v2",
         "A woman walking past a wall of plum Positive Space posters: Your idea. Its new home. Room to make it happen. Find a place to gather your people.",
       ),
-      shot(
-        "Rollout · App",
-        "positive-space/app-v2",
-        "The Positive Space app on plum: four phones from Find your space for a supper club, to matching spaces, The Old Print Works, and the booked supper club for 20",
-        false,
-      ),
+      {
+        ...shot(
+          "Rollout · App",
+          "positive-space/app-v2",
+          "The Positive Space app on plum: four phones from Find your space for a supper club, to matching spaces, The Old Print Works, and the booked supper club for 20",
+          false,
+        ),
+        motion: "ps-app",
+      } as ProjectSlide,
       {
         kind: "trio",
         step: "Rollout · Welcome kit",
