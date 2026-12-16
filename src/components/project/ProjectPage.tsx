@@ -6,9 +6,9 @@ import { LiveSite } from "@/components/project/LiveSite";
 import { Reveal } from "@/components/project/Reveal";
 
 /**
- * A case study in one column (Ben Dec 15): the jolt (the first rollout
- * image after the concept in the deck) first, then three modules (brand,
- * challenge, concept), then the brand wordmark on its color,
+ * A case study in one column (Ben Dec 15): a quiet concept image first,
+ * then three modules (brand, challenge, concept), then the jolt (the first
+ * rollout image after the concept in the deck), then the brand wordmark,
  * then the work at the full column width in the deck's order. Everything
  * is static (no reveal, no click-through) and nothing is cropped.
  */
@@ -35,7 +35,7 @@ export function ProjectPage({
         <Reveal />
 
         {project.slides.map((slide, i) => {
-          // The jolt already opens the page.
+          // The jolt already sits in the overview.
           if (jolt && i === conceptIdx + 1) return null;
           return <SectionBody key={i} project={project} slide={slide} />;
         })}
@@ -47,9 +47,9 @@ export function ProjectPage({
 }
 
 /**
- * The opening (Ben Dec 15): the jolt first, then three modules side by
- * side (stacked on phones): the brand (title + summary), the challenge and
- * the concept; then the wordmark on its brand color as a wide band. Each
+ * The opening (Ben Dec 15): the concept image first, then three modules side
+ * by side (stacked on phones): the brand (title + summary), the challenge
+ * and the concept; then the jolt; then the wordmark on its brand color as a wide band. Each
  * piece fades up in turn on load.
  */
 function Overview({
@@ -69,20 +69,16 @@ function Overview({
     "load-in flex flex-col gap-[0.5em] rounded-[6px] bg-ink/[0.05] p-[max(16px,1.4vw)]";
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
-      {jolt && (
-        <div className="load-in">
-          <Picture image={jolt} sizes={FULL} priority />
-        </div>
-      )}
+      <div className="load-in">
+        <Picture image={project.first} sizes={FULL} priority />
+      </div>
       <div className="grid gap-(--bm-gap) md:grid-cols-3">
         <div
           className={card}
           style={{ "--delay": "0.15s" } as React.CSSProperties}
         >
-          <div className={`${BODY} text-ink-secondary`}>
-            <h1 className={`inline text-ink ${NAME}`}>{project.title}.</h1>{" "}
-            {project.summary}
-          </div>
+          <h1 className={`${BODY} text-ink ${NAME}`}>{project.title}</h1>
+          <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
         </div>
         {question && (
           <div
@@ -106,9 +102,17 @@ function Overview({
           </div>
         )}
       </div>
+      {jolt && (
+        <div
+          className="load-in"
+          style={{ "--delay": "0.45s" } as React.CSSProperties}
+        >
+          <Picture image={jolt} sizes={FULL} />
+        </div>
+      )}
       <div
         className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
-        style={{ "--delay": "0.45s" } as React.CSSProperties}
+        style={{ "--delay": "0.55s" } as React.CSSProperties}
       >
         <Image
           src={`/work/${project.slug}/logo-hero.webp`}
