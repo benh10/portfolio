@@ -484,20 +484,20 @@ export const PROJECTS: Project[] = [
             },
           },
           {
+            image: {
+              src: "/work/positive-space/kit-booklet.webp",
+              w: 1334,
+              h: 1334,
+              alt: "The welcome kit booklet, Come in. Make it yours., with a key and charms on marigold",
+            },
+          },
+          {
             video: "/work/positive-space/popup-loop.mp4",
             image: {
               src: "/work/positive-space/popup-loop.webp",
               w: 1080,
               h: 1080,
               alt: "Keys with heart and plus charms drop into an empty room; a yellow paint stroke goes on the wall and a drawn artist and painter set up a pop-up shop",
-            },
-          },
-          {
-            image: {
-              src: "/work/positive-space/kit-booklet.webp",
-              w: 1334,
-              h: 1334,
-              alt: "The welcome kit booklet, Come in. Make it yours., with a key and charms on marigold",
             },
           },
         ],
