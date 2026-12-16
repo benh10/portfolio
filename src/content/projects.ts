@@ -430,10 +430,10 @@ export const PROJECTS: Project[] = [
       "Turning Sheffield’s empty buildings into homes for local creatives and entrepreneurs, with a brand and a booking app that brings spaces back to life.",
     color: "#4a0b3f",
     cover: fixed(
-      "positive-space/07-welcome-kit",
-      3840,
-      2160,
-      "The Positive Space welcome kit booklet with a key on a yellow background",
+      "positive-space/billboard",
+      3200,
+      1800,
+      "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
     ),
     slides: [
       { kind: "cover", step: "Cover", color: "#4a0b3f" },
