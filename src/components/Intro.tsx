@@ -19,7 +19,8 @@ export function Intro({ lead, as = "h1" }: { lead?: string; as?: "h1" | "p" }) {
         style={{ "--delay": "0.12s" } as React.CSSProperties}
         className="load-in max-w-[24em] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em] text-ink-secondary"
       >
-        {lead ?? "I design & build products, from the brand to the code."}
+        {lead ??
+          "I design & build products, from the brand to the code, bringing craft and systems thinking to every detail, from the first sketch to the shipped site."}
       </p>
     </div>
   );

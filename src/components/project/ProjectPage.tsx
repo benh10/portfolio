@@ -180,7 +180,11 @@ function SectionBody({
         >
           {slide.items.map((item) =>
             item.video ? (
-              <SquareLoop key={item.video} src={item.video} image={item.image} />
+              <SquareLoop
+                key={item.video}
+                src={item.video}
+                image={item.image}
+              />
             ) : (
               <Image
                 key={item.image.src}
