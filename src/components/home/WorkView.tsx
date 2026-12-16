@@ -66,7 +66,10 @@ export function WorkView({
           on={view === "index"}
           pick={() => pick("index")}
         >
-          <path d="M3 6h18M3 12h18M3 18h18" />
+          <rect x="3" y="4" width="4" height="4" rx="1" />
+          <rect x="3" y="10" width="4" height="4" rx="1" />
+          <rect x="3" y="16" width="4" height="4" rx="1" />
+          <path d="M10 6h11M10 12h11M10 18h11" />
         </ViewButton>
       </div>
       {view === "index" ? index : children}
@@ -91,12 +94,13 @@ function ViewButton({
       aria-label={label}
       aria-pressed={on}
       onClick={pick}
-      className={`grid size-10 place-items-center rounded-[8px] transition-colors ${on ? "bg-ink/[0.08] text-ink" : "text-ink-secondary hover:bg-ink/[0.05] hover:text-ink"}`}
+      className={`grid size-10 place-items-center rounded-[8px] transition-colors ${on ? "text-ink" : "text-ink-secondary hover:bg-ink/[0.05] hover:text-ink"}`}
     >
       <svg
         viewBox="0 0 24 24"
         className="size-[22px]"
-        fill="none"
+        // The current view's icon is filled, the others are outlines.
+        fill={on ? "currentColor" : "none"}
         stroke="currentColor"
         strokeWidth="1.75"
         aria-hidden="true"
