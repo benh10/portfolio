@@ -115,13 +115,11 @@ export type Project = {
 const SIZE: Record<string, [number, number]> = {
   "soccer-fours/concept-photo": [3200, 1800],
   "soccer-fours/street-posters": [3200, 1800],
-  "soccer-fours/stories-2": [3200, 1800],
-  "soccer-fours/website": [3200, 1360],
-  "soccer-fours/at-the-event-v2": [3200, 1800],
+  "soccer-fours/stories-3": [3200, 1800],
+  "soccer-fours/website-v2": [2702, 1732],
   "soccer-fours/house-rules-v2": [3200, 1800],
   "soccer-fours/color": [3200, 1800],
-  "soccer-fours/beach-chalet": [3200, 1800],
-  "soccer-fours/arrival-v2": [3200, 1800],
+  "soccer-fours/beach-chalet-v2": [3200, 1800],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
   "keen/jolt-v2": [1920, 1080],
@@ -136,7 +134,7 @@ const SIZE: Record<string, [number, number]> = {
   "spil-expo/brand-world": [3200, 1800],
   "spil-expo/main-stage": [3200, 1800],
   "spil-expo/sketches": [3200, 1800],
-  "spil-expo/merch-v2": [3200, 1800],
+  "spil-expo/merch-v3": [3200, 1800],
   "positive-space/concept-keys": [1920, 1080],
   "positive-space/billboard": [3200, 1800],
   "positive-space/poster-wall": [3200, 1800],
@@ -223,27 +221,22 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Stories",
-        "soccer-fours/stories-2",
-        "Three Soccer Fours Instagram stories on blue: 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, and 2X A WEEK on orange",
+        "soccer-fours/stories-3",
+        "Three Soccer Fours Instagram stories side by side on blue: 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, and 2X A WEEK on orange",
         false,
       ),
       {
         kind: "image",
         step: "Rollout · Website",
-        // Three windows across: shown whole on phones.
+        // One browser window: shown whole on phones.
         image: {
           ...img(
-            "soccer-fours/website",
-            "The Soccer Fours website in three browser windows: the 4v4 PICKUP SOCCER hero, Pick a night and Everyone's welcome, and Where we play",
+            "soccer-fours/website-v2",
+            "The Soccer Fours website in a browser window: the 4v4 PICKUP SOCCER hero over a foggy night game",
           ),
           phone: false,
         },
       },
-      shot(
-        "Rollout · At the event",
-        "soccer-fours/at-the-event-v2",
-        "A flat lay on turf: colored bibs, a ball, a phone playing the playlist, a House Rules card and three posters for warm up, game on and cool down",
-      ),
       shot(
         "Rollout · House rules + playlist",
         "soccer-fours/house-rules-v2",
@@ -256,13 +249,8 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Beach Chalet at dusk",
-        "soccer-fours/beach-chalet",
-        "The Beach Chalet fields at dusk: floodlights on over the turf, cypress trees against an orange sunset",
-      ),
-      shot(
-        "Identity · Arrival",
-        "soccer-fours/arrival-v2",
-        "Four players walking off the pitch at night in volt, orange, lilac and blue S4 bibs",
+        "soccer-fours/beach-chalet-v2",
+        "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
       ),
     ],
   },
@@ -429,7 +417,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Merch",
-        "spil-expo/merch-v2",
+        "spil-expo/merch-v3",
         "Three SPIL merch shots: a white tee printed with tape glyphs on red, a FIND THE FUN tote with a maze map on blue, and a black SPIL 2027 tee on green",
       ),
     ],
