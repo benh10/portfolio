@@ -19,15 +19,22 @@ const NAV = [
  *
  * `float` (case studies, Ben Dec 15): the bar goes away when you open a
  * project, so the work starts near the top. It floats over the page and
- * only slides in once you scroll back up.
+ * slides in when you scroll up or move the mouse, like video player
+ * controls, then slides away once the mouse settles (Ben Dec 15).
  */
 export function SiteHeader({ float = false }: { float?: boolean }) {
   const home = useSyncExternalStore(noop, savedHome, () => "/");
-  const { hidden, up } = useHideOnScrollDown();
-  const away = float ? !up : hidden;
+  const { hidden } = useHideOnScrollDown();
+  const [over, setOver] = useState(false);
+  const awake = usePeek(float);
+  const away = float ? !(awake || over) : hidden;
   return (
     <>
       <header
+        onPointerEnter={() => setOver(true)}
+        onPointerLeave={() => setOver(false)}
+        onFocus={() => setOver(true)}
+        onBlur={() => setOver(false)}
         className={`${float ? "fixed inset-x-0" : "sticky"} top-0 z-40 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-4 bg-page px-(--bm-px) pt-[max(16px,1.8vw)] pb-[max(12px,1.2vw)] text-ink transition-transform duration-300 ease-out ${away ? "-translate-y-full" : "translate-y-0"}`}
       >
         <Link
@@ -56,13 +63,9 @@ export function SiteHeader({ float = false }: { float?: boolean }) {
   );
 }
 
-/**
- * hidden: the reader is scrolling down past the header. up: the reader is
- * scrolling back up somewhere below the top of the page.
- */
+/** True while the reader is scrolling down past the header. */
 function useHideOnScrollDown() {
   const [hidden, setHidden] = useState(false);
-  const [up, setUp] = useState(false);
   const last = useRef(0);
   useEffect(() => {
     last.current = window.scrollY;
@@ -71,13 +74,55 @@ function useHideOnScrollDown() {
       const dy = y - last.current;
       if (Math.abs(dy) < 6) return;
       setHidden(dy > 0 && y > 80);
-      setUp(dy < 0 && y > 80);
       last.current = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  return { hidden, up };
+  return { hidden };
+}
+
+/**
+ * For the floating header: true after a scroll up or a mouse move, until
+ * 2s pass with neither, or while the pointer rests by the bar (scrolling
+ * down hides it at once).
+ */
+function usePeek(on: boolean) {
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let lastY = window.scrollY;
+    const wake = () => {
+      setAwake(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setAwake(false), 2000);
+    };
+    const onScroll = () => {
+      const dy = window.scrollY - lastY;
+      if (Math.abs(dy) < 6) return;
+      lastY = window.scrollY;
+      if (dy < 0) wake();
+      else {
+        clearTimeout(timer);
+        setAwake(false);
+      }
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      wake();
+      // Pointer up by the bar: keep it out until the pointer leaves.
+      if (e.clientY < 110) clearTimeout(timer);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, [on]);
+  return awake;
 }
 
 const noop = () => () => {};
