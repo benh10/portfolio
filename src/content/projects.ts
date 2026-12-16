@@ -182,7 +182,7 @@ export const PROJECTS: Project[] = [
         kind: "concept",
         step: "Concept",
         name: "Keep It Moving",
-        text: "An identity inspired by dance club culture: house rules, blurs of color, movement and emotion, capturing the cathartic experience of playing soccer with Soccer Fours.",
+        text: "An identity inspired by dance club culture: house rules, blurs of color, movement and emotion, capturing the cathartic feeling of playing soccer.",
         photo: img(
           "soccer-fours/concept-photo",
           "A flash-lit night shot of one player dribbling, legs and ball trailing light",
@@ -319,7 +319,8 @@ export const PROJECTS: Project[] = [
     ),
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
-    summary: "A new gaming expo in Copenhagen looking for its identity.",
+    summary:
+      "A new gaming expo in Copenhagen looking for an identity that feels distinctively gaming without the clichés, for newcomers and veterans alike.",
     color: "#00d75e",
     cover: fixed(
       "spil-expo/cover-simple",
@@ -389,7 +390,7 @@ export const PROJECTS: Project[] = [
     title: "Positive Space",
     blurb: "A brand and booking app for Sheffield creatives.",
     summary:
-      "Turning Sheffield’s empty buildings into homes for local creatives, with a brand and booking app.",
+      "Turning Sheffield’s empty buildings into homes for local creatives and entrepreneurs, with a brand and a booking app that brings spaces back to life.",
     color: "#4a0b3f",
     cover: fixed(
       "positive-space/07-welcome-kit",
@@ -441,7 +442,7 @@ export const PROJECTS: Project[] = [
       shot(
         "Rollout · Welcome kit",
         "positive-space/welcome-kit",
-        "A host handing keys to two laughing creatives in an empty shopfront, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on lilac",
+        "A host handing keys to two laughing creatives in an empty shopfront, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on marigold",
         false,
       ),
     ],
