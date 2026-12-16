@@ -123,7 +123,7 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/arrival": [3200, 1800],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
-  "keen/jolt": [1920, 1080],
+  "keen/jolt-v2": [1920, 1080],
   "keen/website": [3200, 1800],
   "keen/packaging": [3200, 1800],
   "keen/sketches": [3200, 1800],
@@ -305,7 +305,7 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · Pouches",
-        "keen/jolt",
+        "keen/jolt-v2",
         "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
       ),
       shot(
