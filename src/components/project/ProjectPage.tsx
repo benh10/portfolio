@@ -8,6 +8,7 @@ import { PsAppLoop } from "@/components/project/PsAppLoop";
 import { StoriesRibbon } from "@/components/project/StoriesRibbon";
 import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
+import { LoopVideo } from "@/components/project/LoopVideo";
 
 /**
  * A case study in one column (Ben Dec 15): a quiet concept image first,
@@ -301,20 +302,21 @@ function Picture({
  * image as its poster. Phones crop it to 4:3 like the other wide images.
  */
 function Loop({ src, image }: { src: string; image: Img }) {
+  // phone: false keeps the whole frame on phones (e.g. the SF closer logo).
+  const whole = image.phone === false;
   return (
-    <div className="max-md:aspect-[4/3] max-md:overflow-hidden">
-      <video
+    <div
+      className={
+        whole ? undefined : "max-md:aspect-[4/3] max-md:overflow-hidden"
+      }
+    >
+      <LoopVideo
         src={src}
         poster={image.src}
         width={image.w}
         height={image.h}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
         aria-label={image.alt}
-        className="block h-auto w-full max-md:h-full max-md:object-cover"
+        className={`block h-auto w-full ${whole ? "" : "max-md:h-full max-md:object-cover"}`}
         style={{ objectPosition: image.phone || "center" }}
       />
     </div>
@@ -324,16 +326,11 @@ function Loop({ src, image }: { src: string; image: Img }) {
 /** A square silent loop with its poster frame (Ben Dec 16: PS motion). */
 function SquareLoop({ src, image }: { src: string; image: Img }) {
   return (
-    <video
+    <LoopVideo
       src={src}
       poster={image.src}
       width={image.w}
       height={image.h}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="auto"
       aria-label={image.alt}
       className="block aspect-square h-auto w-full rounded-[4%] object-cover"
     />

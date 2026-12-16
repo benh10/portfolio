@@ -30,8 +30,8 @@ export default function ConnectPage() {
           >
             Away from the screen, you’ll find me walking my dogs, Archie and
             Wyatt, stalking Zillow for mid&#8209;century houses to renovate and
-            playing sports and video games. I also shoot hoops every day;
-            it’s my version of meditation.
+            playing sports and video games. I also shoot hoops every day; it’s
+            my version of meditation.
           </p>
           <div
             id="contact"

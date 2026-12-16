@@ -232,15 +232,16 @@ export const PROJECTS: Project[] = [
         "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
       ),
       {
-        // Clean photo; the badge is drawn and animated in code (SfBadge).
-        // Shown whole on phones so the badge keeps its place.
+        // The closer loops the logo (Ben Dec 16, 3:51 PM): full lockup ->
+        // collapses to the S4 mark -> expands back. Logo baked into the video;
+        // the poster (first frame) is the full lockup. Whole frame on phones.
         ...shot(
           "Rollout · Beach Chalet at dusk",
-          "soccer-fours/beach-chalet-clean",
+          "soccer-fours/closer-loop-poster",
           "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
           false,
         ),
-        badge: "soccer-fours",
+        video: assetSrc("soccer-fours/closer-loop"),
       } as ProjectSlide,
     ],
   },
