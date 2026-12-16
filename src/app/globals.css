@@ -370,3 +370,45 @@
   animation-duration: 0.15s;
   animation-timing-function: ease-out;
 }
+
+/*
+ * Lab (Ben Dec 15, 10 PM): "darker, more immersive", the work close to
+ * full bleed like the deck. A marker element with data-immersive switches
+ * the whole page: dark ink page, paper text, and (a) slim edges and gaps or
+ * (b) no edges and no gaps between the work, text kept inset.
+ */
+:root:has([data-immersive]) {
+  --color-page: #0e0e0e;
+  --color-placeholder: #f4f1ea12;
+  --color-ink: #f4f1ea;
+  --color-ink-secondary: #f4f1ea8c;
+  --color-ink-tertiary: #f4f1ea59;
+  --color-ink-label: #f4f1eaa6;
+  --color-hairline: #f4f1ea26;
+  --color-strong: #f4f1ea;
+  color-scheme: dark;
+}
+:root:has([data-immersive="a"]) {
+  --bm-px: max(8px, 0.6vw);
+  --bm-gap: max(8px, 0.6vw);
+}
+:root:has([data-immersive="b"]) {
+  --bm-px: 0px;
+  --bm-gap: 0px;
+}
+:root:has([data-immersive]) header {
+  padding-inline: max(16px, 1.4vw);
+}
+:root:has([data-immersive="b"]) .imm-pad {
+  padding: max(28px, 3vw) max(16px, 1.4vw);
+  gap: max(8px, 0.6vw);
+}
+:root:has([data-immersive]) .imm-px {
+  padding-inline: max(8px, 0.8vw);
+}
+:root:has([data-immersive="b"]) .imm-px {
+  padding-inline: max(16px, 1.4vw);
+}
+:root:has([data-immersive]) [data-view] > .absolute {
+  right: max(8px, 0.8vw);
+}

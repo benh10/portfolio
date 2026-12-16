@@ -11,16 +11,24 @@ import { WorkView } from "./WorkView";
 // a short intro set large, then the work as a two-column grid of large
 // images with small captions. About and contact live on their own page
 // (/about). #index is kept for old links.
-export function HomeView({ audience }: { audience?: Audience }) {
+export function HomeView({
+  audience,
+  immersive,
+}: {
+  audience?: Audience;
+  /** Lab only (Ben Dec 15): dark, slim edges. */
+  immersive?: "a" | "b";
+}) {
   return (
     <>
+      {immersive && <span hidden data-immersive={immersive} />}
       <HomeMemory path={audience ? `/for/${audience.slug}` : "/"} />
       <SiteHeader />
       <Reveal selector="#work li, #work h2" />
       <main className="px-(--bm-px) pt-[max(12px,1.6vw)] pb-[max(48px,5vw)]">
         <section
           aria-label="Intro"
-          className="pt-[max(16px,2vw)] pb-[max(48px,5vw)]"
+          className="imm-px pt-[max(16px,2vw)] pb-[max(48px,5vw)]"
         >
           <Intro lead={audience?.lead} />
         </section>
