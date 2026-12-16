@@ -1,4 +1,3 @@
-import { BrandOverlay } from "@/components/BrandTransition";
 import type { Metadata } from "next";
 import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -47,7 +46,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
-        <BrandOverlay />
         <Metrics />
       </body>
     </html>
