@@ -21,6 +21,15 @@ export default function ConnectPage() {
           className="flex flex-col gap-[max(48px,5vw)]"
         >
           <Intro />
+          {/* Ben's own words (Dec 16). */}
+          <p
+            style={{ "--delay": "0.2s" } as React.CSSProperties}
+            className="load-in max-w-[24em] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em] text-ink-secondary"
+          >
+            Away from the screen, you’ll find me walking my dogs, Archie and
+            Wyatt, stalking Zillow for mid&#8209;century houses to renovate and
+            playing sports and video games.
+          </p>
           <div
             id="contact"
             style={{ "--delay": "0.3s" } as React.CSSProperties}
