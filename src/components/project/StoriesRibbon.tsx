@@ -39,16 +39,23 @@ export function StoriesRibbon({ alt }: { alt: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // Motion allowed: start dimmed (Ben Dec 16); reduced motion keeps the
+  // undimmed still.
+  const [canMove, setCanMove] = useState(false);
 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const raf = requestAnimationFrame(() => setCanMove(true));
     const io = new IntersectionObserver(([e]) => setPlaying(e.isIntersecting), {
       threshold: 0.3,
     });
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -94,10 +101,10 @@ export function StoriesRibbon({ alt }: { alt: string }) {
               width: pct(b.w, W),
               height: pct(b.h, H),
               borderRadius: `${(b.r / b.w) * 100}% / ${(b.r / b.h) * 100}%`,
-              // While it plays, the cards outside the phone dim (deck:
-              // 55% black) so the featured story leads; the still stays
-              // undimmed (Ben Dec 16).
-              filter: playing && k !== n ? "brightness(0.45)" : "none",
+              // The cards outside the phone are dimmed (deck: 55% black)
+              // so the featured story leads, from the first frame when
+              // motion is allowed; the reduced-motion still stays undimmed.
+              filter: canMove && k !== n ? "brightness(0.45)" : "none",
               transition: playing
                 ? `left ${MOVE}ms ${EASE}, top ${MOVE}ms ${EASE}, width ${MOVE}ms ${EASE}, height ${MOVE}ms ${EASE}, border-radius ${MOVE}ms ${EASE}, filter 1100ms ease`
                 : "none",
