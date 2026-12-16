@@ -132,7 +132,6 @@ const BODY = "text-(length:--bm-body) leading-[1.55]";
 // line at body size, then grey body text.
 const HEAD = `${BODY} font-medium text-ink`;
 const CAPTION = "text-(length:--bm-caption) leading-snug text-ink-secondary";
-const LABEL = "text-(length:--bm-caption) font-medium";
 const FULL = "(min-width: 768px) 92vw, 100vw";
 
 /** The work: everything after the overview, at the full column width. */
@@ -241,6 +240,11 @@ function Picture({
   );
 }
 
+// End-of-page buttons (Ben Dec 15): Back on the left, the next project on
+// the right, the same size and style.
+const NAV_BUTTON =
+  "group flex items-center gap-[0.45em] rounded-[6px] bg-ink/[0.05] px-[0.5em] py-[0.4em] font-headline text-(length:--bm-title) leading-none font-extrabold uppercase transition-colors hover:bg-ink/[0.1]";
+
 /**
  * End of the page (Ben Dec 15): a rule, then the next project as a button:
  * its brand color square (as on the deck slides), its name and an arrow.
@@ -248,16 +252,29 @@ function Picture({
 function NextProject({ project }: { project: Project }) {
   return (
     <nav
-      aria-label="Next project"
+      aria-label="Project navigation"
       className="imm-pad mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] border-t border-ink/15 pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
     >
-      <span className={LABEL + " text-ink-secondary"}>Next project</span>
+      <Link href="/" aria-label="Back to all work" className={NAV_BUTTON}>
+        <svg
+          className="h-[0.6em] w-[0.6em] transition-transform group-hover:-translate-x-[0.12em]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          aria-hidden="true"
+        >
+          <path d="M15 4l-8 8 8 8" />
+        </svg>
+        Back
+      </Link>
       <Link
         href={`/${project.slug}`}
+        aria-label={`Next project: ${project.title}`}
         data-track="Project click"
         data-track-project={project.slug}
         data-track-from="next project"
-        className="group flex items-center gap-[0.45em] rounded-[6px] bg-ink/[0.05] px-[0.5em] py-[0.4em] font-headline text-(length:--bm-title) leading-none font-extrabold uppercase transition-colors hover:bg-ink/[0.1] max-md:justify-between"
+        className={`${NAV_BUTTON} max-md:justify-between`}
       >
         <span className="flex items-center gap-[0.35em]">
           <span
