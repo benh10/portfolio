@@ -11,7 +11,17 @@
  * changes.
  */
 
-export type Img = { src: string; w: number; h: number; alt: string };
+export type Img = {
+  src: string;
+  w: number;
+  h: number;
+  alt: string;
+  /**
+   * Phones crop wide full-width images to 4:3 (Ben Dec 15). Where to keep
+   * (CSS object-position, default "center"), or false to show it whole.
+   */
+  phone?: string | false;
+};
 
 export type Tile = {
   image: Img;
@@ -118,11 +128,16 @@ const fixed = (src: string, w: number, h: number, alt: string): Img => ({
   h,
   alt,
 });
-/** A full slide image. */
-const shot = (step: string, name: string, alt: string): ProjectSlide => ({
+/** A full slide image; `phone` sets its phone crop (see Img.phone). */
+const shot = (
+  step: string,
+  name: string,
+  alt: string,
+  phone?: Img["phone"],
+): ProjectSlide => ({
   kind: "image",
   step,
-  image: img(name, alt),
+  image: phone === undefined ? img(name, alt) : { ...img(name, alt), phone },
 });
 
 export const PROJECTS: Project[] = [
@@ -171,14 +186,19 @@ export const PROJECTS: Project[] = [
         "Rollout · Stories",
         "soccer-fours/stories-2",
         "Two Soccer Fours Instagram stories on blue: 2X A WEEK on orange, and NO KEEPER NO SCORE JUST VIBES over a player at night",
+        false,
       ),
       {
         kind: "image",
         step: "Rollout · Website",
-        image: img(
-          "soccer-fours/website",
-          "The Soccer Fours website in three browser windows: the 4v4 PICKUP SOCCER hero, Pick a night and Everyone's welcome, and Where we play",
-        ),
+        // Three windows across: shown whole on phones.
+        image: {
+          ...img(
+            "soccer-fours/website",
+            "The Soccer Fours website in three browser windows: the 4v4 PICKUP SOCCER hero, Pick a night and Everyone's welcome, and Where we play",
+          ),
+          phone: false,
+        },
       },
       shot(
         "Rollout · At the event",
@@ -253,6 +273,7 @@ export const PROJECTS: Project[] = [
         "Rollout · Website",
         "keen/website",
         "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
+        false,
       ),
       shot(
         "Concept · Sketches",
@@ -370,6 +391,7 @@ export const PROJECTS: Project[] = [
         "Rollout · Billboard",
         "positive-space/billboard",
         "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
+        "25% center",
       ),
       shot(
         "Rollout · Poster wall",
@@ -380,11 +402,13 @@ export const PROJECTS: Project[] = [
         "Rollout · App",
         "positive-space/app",
         "The Positive Space app on plum: a large Find your space screen for a supper club, and three smaller screens from results to a booked space",
+        false,
       ),
       shot(
         "Rollout · Welcome kit",
         "positive-space/welcome-kit",
         "A host handing keys to two laughing creatives in an empty shopfront, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on lilac",
+        false,
       ),
       shot(
         "Concept · Sketches",

@@ -21,7 +21,8 @@ const ENGINEERING = [
   },
 ];
 
-const gridClass = "grid gap-x-(--bm-gx) gap-y-(--bm-gy) md:grid-cols-2";
+// Tighter gutter between the two columns (Ben Dec 15).
+const gridClass = "grid gap-x-[max(12px,1.1vw)] gap-y-(--bm-gy) md:grid-cols-2";
 const imgSizes = "(min-width: 768px) 45vw, 92vw";
 
 /**
