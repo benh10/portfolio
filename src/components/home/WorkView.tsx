@@ -1,0 +1,85 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type View = "slides" | "grid";
+const KEY = "bh-work-view";
+
+/**
+ * Home work views (Ben Dec 15): "slides" (default) shows each project as a
+ * full-width 16:9 slide; the grid icon switches to the two-column grid.
+ * The choice is kept for the visit.
+ */
+export function WorkView({ children }: { children: React.ReactNode }) {
+  const [view, setView] = useState<View>("slides");
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore the saved view after hydration
+      if (saved === "grid" || saved === "slides") setView(saved);
+    } catch {}
+  }, []);
+  const pick = (v: View) => {
+    setView(v);
+    try {
+      sessionStorage.setItem(KEY, v);
+    } catch {}
+  };
+  return (
+    <div data-view={view} className="group/view relative">
+      <div
+        role="group"
+        aria-label="Layout"
+        className="absolute top-[-6px] right-0 z-10 flex gap-[2px]"
+      >
+        <ViewButton
+          label="Slides"
+          on={view === "slides"}
+          pick={() => pick("slides")}
+        >
+          <rect x="3" y="5" width="18" height="14" rx="1.5" />
+        </ViewButton>
+        <ViewButton label="Grid" on={view === "grid"} pick={() => pick("grid")}>
+          <rect x="3" y="3" width="8" height="8" rx="1" />
+          <rect x="13" y="3" width="8" height="8" rx="1" />
+          <rect x="3" y="13" width="8" height="8" rx="1" />
+          <rect x="13" y="13" width="8" height="8" rx="1" />
+        </ViewButton>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ViewButton({
+  label,
+  on,
+  pick,
+  children,
+}: {
+  label: string;
+  on: boolean;
+  pick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={on}
+      onClick={pick}
+      className={`grid size-8 place-items-center rounded-[6px] transition-colors ${on ? "bg-ink/[0.08] text-ink" : "text-ink-secondary hover:bg-ink/[0.05] hover:text-ink"}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="size-[18px]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        aria-hidden="true"
+      >
+        {children}
+      </svg>
+    </button>
+  );
+}

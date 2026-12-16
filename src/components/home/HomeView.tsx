@@ -4,6 +4,7 @@ import { Reveal } from "@/components/project/Reveal";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HomeMemory } from "./HomeMemory";
 import { WorkList } from "./WorkList";
+import { WorkView } from "./WorkView";
 
 // The home page (also used, tailored, by /for/<audience>), Beaumont style:
 // a short intro set large, then the work as a two-column grid of large
@@ -24,10 +25,12 @@ export function HomeView({ audience }: { audience?: Audience }) {
         </section>
         <section id="work" aria-label="Work" className="scroll-mt-6">
           <span id="index" />
-          <WorkList
-            order={audience?.order}
-            experienceFirst={audience?.experienceFirst}
-          />
+          <WorkView>
+            <WorkList
+              order={audience?.order}
+              experienceFirst={audience?.experienceFirst}
+            />
+          </WorkView>
         </section>
       </main>
     </>
