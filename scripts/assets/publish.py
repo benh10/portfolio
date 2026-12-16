@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish HD master images to the website (and prepare them for Figma).
+"""Publish HD masters (images, videos, 3D models) to the website and prepare Figma.
 
 One shared pipeline for portfolio images (Ben, Dec 16). Rules for agents:
 scripts/assets/RULES.md. How-to: scripts/assets/README.md.
@@ -33,6 +33,7 @@ import io
 import json
 import shutil
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -47,6 +48,7 @@ FIGMA_MAX = 4096  # Figma's largest image side
 FIGMA_BYTES = 10 * 1024 * 1024  # upload_assets limit per file
 WEBP_QUALITY = 92
 VIDEO = {".mp4", ".webm"}
+MODEL = {".glb"}
 IMAGE = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff"}
 
 # Minimum the MASTER must meet, by slot (where the image sits on the site and
@@ -67,9 +69,15 @@ MINIMUMS = {
     "part": {"max_site_kb": 800},
     # Poster frame of a video: same size as its video.
     "poster": {"max_site_kb": 800},
-    # Silent loop: H.264, at least 1080 on the short edge, at most 8 MB.
-    "video": {"min_short": 1080, "max_site_kb": 8000},
+    # Silent loop. mp4 = H.264 (webm = VP9/AV1), at least 1080 on the short
+    # edge, at most 30 s, 12 Mbit/s and 8 MB. Audio is stripped on publish.
+    # "min_short" / "max_seconds" in the entry override (say why in "note").
+    "video": {"min_short": 1080, "max_seconds": 30, "max_mbps": 12, "max_site_kb": 8000},
+    # 3D model for a web viewer: one binary glTF 2.0 file (.glb), at most
+    # 15 MB, with "license" (CC0 / CC-BY credit) in the entry.
+    "model": {"max_site_kb": 15000},
 }
+VIDEO_CODECS = {".mp4": {"h264"}, ".webm": {"vp9", "av1"}}
 ASPECT_TOL = 0.01
 
 
@@ -108,21 +116,58 @@ def to_srgb(im: Image.Image) -> tuple[Image.Image, str | None]:
     return im.convert("RGBA" if alpha else "RGB"), note
 
 
-def video_info(path: Path) -> tuple[str, int, int]:
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=codec_name,width,height", "-of", "csv=p=0", str(path)],
-        capture_output=True, text=True, check=True).stdout.strip()
-    codec, w, h = out.split(",")[:3]
-    return codec, int(w), int(h)
+def video_info(path: Path) -> dict:
+    """codec, w, h, seconds, mbps, audio (bool) of a video file."""
+    out = json.loads(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "stream=codec_type,codec_name,width,height:format=duration,bit_rate",
+         "-of", "json", str(path)],
+        capture_output=True, text=True, check=True).stdout)
+    v = next(x for x in out["streams"] if x["codec_type"] == "video")
+    fmt = out.get("format", {})
+    return {"codec": v["codec_name"], "w": int(v["width"]), "h": int(v["height"]),
+            "seconds": float(fmt.get("duration", 0)),
+            "mbps": int(fmt.get("bit_rate", 0)) / 1e6,
+            "audio": any(x["codec_type"] == "audio" for x in out["streams"])}
+
+
+def web_video(master: Path) -> bytes:
+    """The master re-muxed for the web without re-encoding: audio and
+    metadata dropped, mp4 index moved to the front (faststart)."""
+    ext = master.suffix.lower()
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / f"web{ext}"
+        cmd = ["ffmpeg", "-v", "error", "-i", str(master), "-map", "0:v:0", "-c", "copy",
+               "-an", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact"]
+        if ext == ".mp4":
+            cmd += ["-movflags", "+faststart"]
+        subprocess.run(cmd + [str(out)], check=True)
+        return out.read_bytes()
+
+
+def first_frame(master: Path) -> Image.Image:
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "frame.png"
+        subprocess.run(["ffmpeg", "-v", "error", "-i", str(master), "-frames:v", "1",
+                        str(out)], check=True)
+        return Image.open(out).convert("RGB")
+
+
+def webp(im: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=WEBP_QUALITY, method=4)
+    return buf.getvalue()
 
 
 def site_bytes(master: Path, width: int | None) -> tuple[bytes, str, int, int, str | None]:
     """The site file for a master: (bytes, extension, w, h, note)."""
     ext = master.suffix.lower()
     if ext in VIDEO:
-        _, w, h = video_info(master)
-        return master.read_bytes(), ext, w, h, None
+        info = video_info(master)
+        note = "audio stripped" if info["audio"] else None
+        return web_video(master), ext, info["w"], info["h"], note
+    if ext in MODEL:
+        return master.read_bytes(), ext, 0, 0, None
     with Image.open(master) as raw:
         w, h = raw.size
         target = width or min(w, round(w * SITE_MAX / max(w, h)))
@@ -135,9 +180,7 @@ def site_bytes(master: Path, width: int | None) -> tuple[bytes, str, int, int, s
         im, note = to_srgb(raw)
     if target != w:
         im = im.resize((target, round(h * target / w)), Image.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, "WEBP", quality=WEBP_QUALITY, method=4)
-    return buf.getvalue(), ".webp", im.size[0], im.size[1], note
+    return webp(im), ".webp", im.size[0], im.size[1], note
 
 
 def problems(aid: str, entry: dict, master: Path, site_kb: int | None, manifest: dict) -> list[str]:
@@ -150,12 +193,27 @@ def problems(aid: str, entry: dict, master: Path, site_kb: int | None, manifest:
     ext = master.suffix.lower()
     if slot == "video":
         if ext not in VIDEO:
-            return ["slot video needs an .mp4/.webm master"]
-        codec, w, h = video_info(master)
-        if codec != "h264":
-            out.append(f"video codec {codec}, needs h264")
-        if min(w, h) < rule["min_short"]:
-            out.append(f"video {w}x{h}, short edge under {rule['min_short']}")
+            return ["slot video needs an .mp4 or .webm master"]
+        rule.update({k: entry[k] for k in ("min_short", "max_seconds") if k in entry})
+        v = video_info(master)
+        if v["codec"] not in VIDEO_CODECS[ext]:
+            out.append(f"{ext} video is {v['codec']}, needs {'/'.join(sorted(VIDEO_CODECS[ext]))}")
+        if min(v["w"], v["h"]) < rule["min_short"]:
+            out.append(f"video {v['w']}x{v['h']}, short edge under {rule['min_short']}")
+        if v["seconds"] > rule["max_seconds"]:
+            out.append(f"video {v['seconds']:.1f} s, over {rule['max_seconds']} s")
+        if v["mbps"] > rule["max_mbps"]:
+            out.append(f"video {v['mbps']:.1f} Mbit/s, over {rule['max_mbps']}")
+    elif slot == "model":
+        if ext not in MODEL:
+            return ["slot model needs one .glb file (binary glTF 2.0)"]
+        head = master.read_bytes()[:8]
+        if head[:4] != b"glTF" or int.from_bytes(head[4:8], "little") != 2:
+            out.append("not a glTF 2.0 binary (.glb)")
+        if not entry.get("license"):
+            out.append('model needs "license" (e.g. "CC0 Poly Haven" or "CC-BY <author> <url>")')
+        if entry.get("figma"):
+            out.append("Figma can't show a model: link its render still as an image asset instead")
     else:
         if ext not in IMAGE:
             return [f"{ext} is not an image master"]
@@ -168,7 +226,8 @@ def problems(aid: str, entry: dict, master: Path, site_kb: int | None, manifest:
             if not vid:
                 out.append('poster needs "video": the id of its video')
             else:
-                _, vw, vh = video_info(hd_root(master) / vid["master"])
+                vi = video_info(hd_root(master) / vid["master"])
+                vw, vh = vi["w"], vi["h"]
                 if (w, h) != (vw, vh):
                     out.append(f"poster {w}x{h} does not match its video {vw}x{vh}")
         if slot == "part" and "min_w" not in entry:
@@ -192,8 +251,13 @@ def hd_root(master: Path) -> Path:
 
 def figma_file(master: Path, out: Path) -> Path | None:
     """A copy of the master that upload_assets accepts (sRGB, <=4096 px, <=10 MB)."""
-    if master.suffix.lower() in VIDEO:
+    ext = master.suffix.lower()
+    if ext in MODEL:
         return None
+    if ext in VIDEO:  # Figma can't play video: the deck gets the first frame
+        dst = out.with_suffix(".png")
+        first_frame(master).save(dst, "PNG")
+        return dst
     with Image.open(master) as raw:
         w, h = raw.size
         plain = raw.mode in ("RGB", "RGBA") and not raw.info.get("icc_profile")
@@ -250,7 +314,8 @@ def check(manifest: dict, masters: Path, site: dict) -> int:
             print(f"NOT PUBLISHED   {aid}")
             bad += 1
     for aid, s in sorted(site.items()):
-        if aid not in manifest:
+        auto = aid.endswith("-poster") and manifest.get(aid[:-7], {}).get("poster") == "auto"
+        if aid not in manifest and not auto:
             print(f"NO MASTER       {aid} (site has {s['src']})")
             bad += 1
         elif not (ROOT / "public" / s["src"].lstrip("/")).exists():
@@ -258,6 +323,21 @@ def check(manifest: dict, masters: Path, site: dict) -> int:
             bad += 1
     print(f"\n{len(manifest)} assets, {bad} problem(s), {waived} waived (need HD masters)")
     return 1 if bad else 0
+
+
+def put(site: dict, aid: str, data: bytes, ext: str, w: int, h: int) -> bool:
+    """Write one site file under its content-hashed name and record it in the
+    site map, removing the file it replaces. Returns True when it changed."""
+    src = f"/work/{aid}.{short_hash(data)}{ext}"
+    old = site.get(aid, {}).get("src")
+    if old != src:
+        dst = ROOT / "public" / src.lstrip("/")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(data)
+        if old:
+            (ROOT / "public" / old.lstrip("/")).unlink(missing_ok=True)
+    site[aid] = {"src": src, "w": w, "h": h} if w else {"src": src}
+    return old != src
 
 
 def main() -> int:
@@ -305,20 +385,22 @@ def main() -> int:
         elif not found:
             entry.pop("waiver", None)
 
-        src = f"/work/{aid}.{short_hash(data)}{ext}"
-        old = site.get(aid, {}).get("src")
-        if old != src:
-            dst = ROOT / "public" / src.lstrip("/")
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_bytes(data)
-            if old:
-                (ROOT / "public" / old.lstrip("/")).unlink(missing_ok=True)
+        fresh = put(site, aid, data, ext, w, h)
+        if fresh:
             changed.append(aid)
-        site[aid] = {"src": src, "w": w, "h": h}
         entry["published_master"] = sha
         entry["published"] = today
-        flag = "new " if old != src else "same"
-        print(f"{flag}  {aid:42} {src}  {w}x{h}" + (f"  ({note})" if note else ""))
+        size = f"{w}x{h}" if w else f"{len(data) // 1024} KB"
+        print(f"{'new ' if fresh else 'same'}  {aid:42} {site[aid]['src']}  {size}"
+              + (f"  ({note})" if note else ""))
+
+        # "poster": "auto" on a video: its first frame becomes <id>-poster,
+        # unless the manifest has its own <id>-poster master.
+        if ext in VIDEO and entry.get("poster") == "auto" and f"{aid}-poster" not in manifest:
+            pdata = webp(first_frame(master))
+            if put(site, f"{aid}-poster", pdata, ".webp", w, h):
+                changed.append(f"{aid}-poster")
+            print(f"      {aid + '-poster':42} {site[aid + '-poster']['src']}  {w}x{h}  (first frame)")
 
         for n in entry.get("figma") or []:
             up = figma_file(master, FIGMA_OUT / aid.replace("/", "__"))
