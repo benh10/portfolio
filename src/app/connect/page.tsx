@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Intro } from "@/components/Intro";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ContactSlide } from "@/components/slides/ContactSlide";
 
@@ -20,7 +19,10 @@ export default function ConnectPage() {
           aria-label="About"
           className="flex flex-col gap-[max(48px,5vw)]"
         >
-          <Intro />
+          {/* Ben Dec 16: a big HELLO! in place of the bio headline here. */}
+          <h1 className="load-in font-headline text-[clamp(96px,16vw,280px)] leading-[0.85] font-extrabold uppercase">
+            Hello!
+          </h1>
           {/* Ben's own words (Dec 16). */}
           <p
             style={{ "--delay": "0.2s" } as React.CSSProperties}
