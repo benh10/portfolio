@@ -3,8 +3,7 @@ import { Intro } from "@/components/Intro";
 import { Reveal } from "@/components/project/Reveal";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HomeMemory } from "./HomeMemory";
-import { WorkIndex } from "./WorkIndex";
-import { ENGINEERING, WorkList } from "./WorkList";
+import { WorkList } from "./WorkList";
 import { WorkView } from "./WorkView";
 
 // The home page (also used, tailored, by /for/<audience>), Beaumont style:
@@ -26,15 +25,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
         </section>
         <section id="work" aria-label="Work" className="scroll-mt-6">
           <span id="index" />
-          <WorkView
-            index={
-              <WorkIndex
-                order={audience?.order}
-                engineering={ENGINEERING}
-                experienceFirst={audience?.experienceFirst}
-              />
-            }
-          >
+          <WorkView>
             <WorkList
               order={audience?.order}
               experienceFirst={audience?.experienceFirst}
