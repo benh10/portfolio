@@ -33,6 +33,8 @@ function slotBox(s: number) {
   return { x: cx - CARD.w / 2, y: CARD.y, w: CARD.w, h: CARD.h, r: CARD.r };
 }
 
+const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+
 export function StoriesRibbon({ alt }: { alt: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(0);
@@ -92,8 +94,12 @@ export function StoriesRibbon({ alt }: { alt: string }) {
               width: pct(b.w, W),
               height: pct(b.h, H),
               borderRadius: `${(b.r / b.w) * 100}% / ${(b.r / b.h) * 100}%`,
+              // While it plays, the cards outside the phone dim (deck:
+              // 55% black) so the featured story leads; the still stays
+              // undimmed (Ben Dec 16).
+              filter: playing && k !== n ? "brightness(0.45)" : "none",
               transition: playing
-                ? `all ${MOVE}ms cubic-bezier(0.65, 0, 0.35, 1)`
+                ? `left ${MOVE}ms ${EASE}, top ${MOVE}ms ${EASE}, width ${MOVE}ms ${EASE}, height ${MOVE}ms ${EASE}, border-radius ${MOVE}ms ${EASE}, filter 1100ms ease`
                 : "none",
             }}
           />
