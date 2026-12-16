@@ -389,7 +389,7 @@
      share one edge, the header's. Case studies (data-bleed) override. */
   --bm-px: var(--bm-tx);
 }
-:root:has([data-bleed]) {
+[data-bleed] {
   --bm-px: max(0px, calc((100vw - var(--imm-max)) / 2));
   --bm-gap: 0px;
 }
@@ -407,7 +407,7 @@
 .imm-px {
   padding-inline: calc(var(--bm-tx) - var(--bm-px));
 }
-:root:has([data-bleed]) .imm-pad {
+[data-bleed] .imm-pad {
   padding: max(28px, 3vw) calc(var(--bm-tx) - var(--bm-px));
   gap: max(8px, 0.6vw);
 }
