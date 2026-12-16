@@ -391,7 +391,8 @@
 }
 [data-bleed] {
   --bm-px: max(0px, calc((100vw - var(--imm-max)) / 2));
-  /* Ben Dec 16: keep the gap between images (was 0). */
+  /* Ben Dec 16: a slightly bigger gap between images (was 0, then the home gap). */
+  --bm-gap: max(14px, 1.1vw);
 }
 :root:not([data-theme="light"]) {
   --color-page: #0e0e0e;
@@ -409,7 +410,7 @@
 }
 [data-bleed] .imm-pad {
   padding: max(28px, 3vw) calc(var(--bm-tx) - var(--bm-px));
-  gap: max(8px, 0.6vw);
+  gap: var(--bm-gap);
 }
 [data-view] > .absolute {
   right: calc(var(--bm-tx) - var(--bm-px));
