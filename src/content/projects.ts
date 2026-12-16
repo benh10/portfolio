@@ -147,7 +147,7 @@ const SIZE: Record<string, [number, number]> = {
   "spil-expo/brand-world-v3": [3840, 2160],
   "spil-expo/main-stage-v2": [3200, 1800],
   "spil-expo/sketches": [3200, 1800],
-  "spil-expo/merch-v4": [3200, 1800],
+  "spil-expo/merch-v5": [3200, 1800],
   "positive-space/concept-keys": [1920, 1080],
   "positive-space/billboard-v3": [3840, 2160],
   "positive-space/poster-wall-v2": [3200, 1800],
@@ -444,7 +444,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Merch",
-        "spil-expo/merch-v4",
+        "spil-expo/merch-v5",
         "Three SPIL merch shots: a white tee printed with tape glyphs on red, a FIND THE FUN tote with a maze map on blue, and a black SPIL 2027 tee on green",
       ),
     ],
