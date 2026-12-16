@@ -133,7 +133,7 @@ const SIZE: Record<string, [number, number]> = {
   "keen/packaging-v2": [3200, 1800],
   "keen/sketches": [3200, 1800],
   "keen/color-v4": [3200, 1800],
-  "keen/closer-v2": [3200, 1800],
+  "keen/closer-v3": [3200, 1800],
   "spil-expo/concept-tape": [3200, 1800],
   "spil-expo/posters-v2": [3200, 1800],
   "spil-expo/generator": [3200, 1800],
@@ -500,7 +500,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Merch",
-        "keen/closer-v2",
+        "keen/closer-v3",
         "Two cream Keen tees on hangers against orange: a small logo on the front, GOOD DOG GONE BAD on the back",
       ),
     ],
