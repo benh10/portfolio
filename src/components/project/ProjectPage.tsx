@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
+import { assetSrc } from "@/content/assets";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SfBadge } from "@/components/project/SfBadge";
 import { PsAppLoop } from "@/components/project/PsAppLoop";
@@ -128,7 +129,7 @@ function Overview({
           style={{ "--delay": "0.55s" } as React.CSSProperties}
         >
           <Image
-            src={`/work/${project.slug}/logo-hero.webp`}
+            src={assetSrc(`${project.slug}/logo-hero`)}
             alt={`The ${project.title} logo on its brand color`}
             fill
             sizes={FULL}

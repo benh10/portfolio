@@ -1,23 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
+import { assetSrc } from "@/content/assets";
 
 // Past engineering work: no pages yet, so these don't link.
 export const ENGINEERING = [
   {
     name: "Roblox",
     summary: "Server-driven UI, events and badges, game page videos.",
-    src: "/work/engineering/roblox.webp",
+    src: assetSrc("engineering/roblox"),
   },
   {
     name: "Meta",
     summary: "Instagram web, safer DMs, encrypted backups.",
-    src: "/work/engineering/meta.webp",
+    src: assetSrc("engineering/meta"),
   },
   {
     name: "Oculus",
     summary: "Web apps and watching together in VR.",
-    src: "/work/engineering/oculus.webp",
+    src: assetSrc("engineering/oculus"),
   },
 ];
 
