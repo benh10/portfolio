@@ -473,7 +473,6 @@ export const PROJECTS: Project[] = [
           alt: "Keys with heart and plus charms drop into an empty room; a yellow paint stroke is scrubbed onto the wall and a drawn artist and painter set up a pop-up shop",
         },
         panel: "#e5daeb",
-        note: "Motion study. Room photo generated with Midjourney.",
       },
       shot(
         "Concept · Sketches",
