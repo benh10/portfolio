@@ -152,7 +152,7 @@ export const PROJECTS: Project[] = [
       "soccer-fours/concept-photo",
       3200,
       1800,
-      "Keep It Moving: the concept",
+      "Keep It Moving: a flash-lit night shot of one player dribbling, legs and ball trailing light",
     ),
     title: "Soccer Fours",
     blurb: "A new brand for a San Francisco 4v4 pickup soccer club.",
@@ -185,7 +185,7 @@ export const PROJECTS: Project[] = [
         text: "An identity inspired by dance club culture: house rules, blurs of color, movement and emotion, capturing the cathartic experience of playing soccer with Soccer Fours.",
         photo: img(
           "soccer-fours/concept-photo",
-          "A flash-lit motion blur of players' legs and a ball at night",
+          "A flash-lit night shot of one player dribbling, legs and ball trailing light",
         ),
       },
       shot(
