@@ -137,7 +137,7 @@ const SIZE: Record<string, [number, number]> = {
   "spil-expo/concept-tape": [3200, 1800],
   "spil-expo/posters-v2": [3200, 1800],
   "spil-expo/generator": [3200, 1800],
-  "spil-expo/brand-world-v2": [3200, 1800],
+  "spil-expo/brand-world-v3": [3840, 2160],
   "spil-expo/main-stage-v2": [3200, 1800],
   "spil-expo/sketches": [3200, 1800],
   "spil-expo/merch-v4": [3200, 1800],
@@ -372,9 +372,9 @@ export const PROJECTS: Project[] = [
       "A new gaming expo in Copenhagen looking for an identity that feels distinctively gaming without the clichés, for newcomers and veterans alike.",
     color: "#00d75e",
     cover: fixed(
-      "spil-expo/cover-simple",
-      1920,
-      1080,
+      "spil-expo/cover-simple-v2",
+      3840,
+      2160,
       "A Player lanyard badge, a loose pin and a Collect all six pin card on SPIL blue",
     ),
     slides: [
@@ -413,7 +413,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Brand world",
-        "spil-expo/brand-world-v2",
+        "spil-expo/brand-world-v3",
         "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
       ),
       shot(
