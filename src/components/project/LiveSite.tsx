@@ -93,20 +93,9 @@ export function LiveSite({
   return (
     <div className="group relative">
       {inline ? (
-        <>
+        <InlineShell title={title} onOpen={show}>
           {children}
-          <button
-            type="button"
-            onClick={show}
-            data-track="Live site expand"
-            data-track-site={title}
-            aria-label={`Open full screen: ${title}`}
-            title="Open full screen"
-            className={`absolute top-[max(12px,1.2vw)] right-[max(12px,1.2vw)] z-10 ${ROUND}`}
-          >
-            <ExpandIcon />
-          </button>
-        </>
+        </InlineShell>
       ) : (
         <button
           type="button"
@@ -296,5 +285,62 @@ function ExpandIcon() {
     >
       <path d="M9.5 2.5h4v4M13.5 2.5 8 8M6.5 13.5h-4v-4M2.5 13.5 8 8" />
     </svg>
+  );
+}
+
+/**
+ * The inline showcase is a picture you can't scroll (Ben Dec 16: people
+ * scrolling the page got stuck in the framed site). Scrolling over it
+ * scrolls the page and calls out the full-screen button with a hint; a
+ * click anywhere opens the viewer.
+ */
+function InlineShell({
+  title,
+  onOpen,
+  children,
+}: {
+  title: string;
+  onOpen: () => void;
+  children: React.ReactNode;
+}) {
+  const [hint, setHint] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const nudge = () => {
+    setHint(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setHint(false), 2200);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return (
+    <>
+      <div
+        onWheel={nudge}
+        onTouchMove={nudge}
+        onClick={onOpen}
+        className="cursor-pointer [&_iframe]:pointer-events-none"
+      >
+        {children}
+      </div>
+      {/* The hint sits in the middle, where the eye is while scrolling. */}
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute top-1/2 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-[0.6em] rounded-full bg-page px-[1.2em] py-[0.75em] text-[15px] font-medium tracking-[0.02em] whitespace-nowrap text-ink shadow-[0_12px_32px_-10px_rgb(0_0_0/0.5)] transition-[opacity,translate] duration-300 ${hint ? "-translate-y-1/2 opacity-100" : "-translate-y-[40%] opacity-0"}`}
+      >
+        <ExpandIcon />
+        Open full screen to explore
+      </span>
+      <button
+        type="button"
+        onClick={onOpen}
+        data-track="Live site expand"
+        data-track-site={title}
+        aria-label={`Open full screen: ${title}`}
+        title="Open full screen"
+        className={`absolute top-[max(12px,1.2vw)] right-[max(12px,1.2vw)] z-10 transition-transform duration-300 ${hint ? "scale-110" : ""} ${ROUND}`}
+      >
+        <ExpandIcon />
+      </button>
+    </>
   );
 }
