@@ -127,7 +127,7 @@ export type Project = {
 // Pixel sizes of the cropped exports (from the crop script).
 const SIZE: Record<string, [number, number]> = {
   "soccer-fours/concept-photo-v2": [3200, 1800],
-  "soccer-fours/street-posters": [3200, 1800],
+  "soccer-fours/street-posters-v2": [3840, 2160],
   "soccer-fours/stories-4": [3200, 1800],
   "soccer-fours/website-v2": [2702, 1732],
   "soccer-fours/house-rules-v3": [3200, 1800],
@@ -226,7 +226,7 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · Street posters",
-        "soccer-fours/street-posters",
+        "soccer-fours/street-posters-v2",
         "A brick wall covered in Soccer Fours street posters: MOVE YOUR BODY, EVERYONE'S WELCOME, COME AS YOU ARE, JUST VIBES, BRING A FRIEND, HOP ON",
       ),
       shot(
@@ -281,9 +281,9 @@ export const PROJECTS: Project[] = [
   {
     slug: "positive-space",
     first: fixed(
-      "positive-space/first-concept-v2",
-      3200,
-      1800,
+      "positive-space/first-concept-v3",
+      3840,
+      2160,
       "Fill in the Blank: the concept",
     ),
     title: "Positive Space",
