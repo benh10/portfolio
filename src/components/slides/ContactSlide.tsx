@@ -16,8 +16,8 @@ export function ContactSlide() {
     <div className="flex flex-col gap-[0.8em] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">
       <h2 className="sr-only">Contact</h2>
       <p className="max-w-[24em] text-ink-secondary">
-        I’m looking for a role on a product or brand team starting in early
-        2027. If that sounds like your team, I’d love to chat.
+        I’m looking for a design engineer role on a brand or product team
+        starting in early 2027. If that sounds like your team, I’d love to chat.
       </p>
       <ul className="flex flex-col items-start gap-y-[0.4em]">
         <li>
