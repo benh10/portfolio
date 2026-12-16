@@ -74,6 +74,17 @@ export type ProjectSlide =
       /** A silent looping video that plays in place of the image, which
        *  becomes its poster (Ben Dec 16: SPIL hall loop). */
       video?: string;
+    }
+  /** Two squares side by side (Ben Dec 16, PS motion loop): a silent
+   *  looping video and a plain field of colour. Phones show the video only.
+   *  `note` is a small caption under it (e.g. the AI-generated label). */
+  | {
+      kind: "pair";
+      step: string;
+      video: string;
+      image: Img;
+      panel: string;
+      note?: string;
     };
 
 export type Project = {
@@ -455,6 +466,18 @@ export const PROJECTS: Project[] = [
         "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
         "25% center",
       ),
+      {
+        kind: "pair",
+        step: "Concept · Motion",
+        video: "/work/positive-space/popup-loop.mp4",
+        image: {
+          src: "/work/positive-space/popup-loop.webp",
+          w: 1080,
+          h: 1080,
+          alt: "Keys with heart and plus charms drop into an empty room; a yellow paint stroke is scrubbed onto the wall and a drawn artist and painter set up a pop-up shop",
+        },
+        panel: "#e5daeb",
+      },
       shot(
         "Concept · Sketches",
         "positive-space/sketches",
