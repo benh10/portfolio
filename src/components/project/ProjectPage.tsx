@@ -73,7 +73,14 @@ function Overview({
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
       <div className="load-in">
         {project.firstVideo ? (
-          <Loop src={project.firstVideo} image={project.first} />
+          <figure className="flex flex-col gap-[max(8px,0.8vw)]">
+            <Loop src={project.firstVideo} image={project.first} />
+            {project.firstVideoCredit && (
+              <figcaption className={`imm-px ${CAPTION}`}>
+                {project.firstVideoCredit}
+              </figcaption>
+            )}
+          </figure>
         ) : (
           <Picture image={project.first} sizes={FULL} priority />
         )}

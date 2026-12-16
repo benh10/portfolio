@@ -95,6 +95,8 @@ export type Project = {
   /** A silent loop that plays in place of `first`, which becomes its
    *  poster (Ben Dec 16: SPIL hall loop as the page's splash). */
   firstVideo?: string;
+  /** Credit line under the loop. AI-generated footage must say so (Ben Dec 16). */
+  firstVideoCredit?: string;
   /** false hides the wordmark band after the jolt (Ben Dec 16: SPIL). */
   logoBand?: false;
   /** A working coded site, shown live in a phone frame after the slide
@@ -339,6 +341,8 @@ export const PROJECTS: Project[] = [
       alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
     },
     firstVideo: "/work/spil-expo/wayfinding-loop.mp4",
+    firstVideoCredit:
+      "AI-generated hall footage (Seedance), with my skill-tree graphics composited onto the wall.",
     logoBand: false,
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
