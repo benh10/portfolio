@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 
 // Past engineering work: no pages yet, so these don't link.
-const ENGINEERING = [
+export const ENGINEERING = [
   {
     name: "Roblox",
     summary: "Server-driven UI, events and badges, game page videos.",
