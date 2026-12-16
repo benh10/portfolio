@@ -492,9 +492,9 @@ export const PROJECTS: Project[] = [
             },
           },
           {
-            video: "/work/positive-space/popup-loop.mp4",
+            video: "/work/positive-space/popup-loop-v2.mp4",
             image: {
-              src: "/work/positive-space/popup-loop.webp",
+              src: "/work/positive-space/popup-loop-v2.webp",
               w: 1080,
               h: 1080,
               alt: "Keys with heart and plus charms drop into an empty room; a yellow paint stroke goes on the wall and a drawn artist and painter set up a pop-up shop",
