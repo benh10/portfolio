@@ -388,16 +388,21 @@
   --color-strong: #f4f1ea;
   color-scheme: dark;
 }
+:root:has([data-immersive]) {
+  /* Ultra-wide cap: a 16:9 slide never taller than the screen under the
+     header, and never past 2400px; the dark page fills either side. */
+  --imm-max: min(2400px, calc((100svh - 50px) * 16 / 9));
+}
 :root:has([data-immersive="a"]) {
-  --bm-px: max(8px, 0.6vw);
+  --bm-px: max(max(8px, 0.6vw), calc((100vw - var(--imm-max)) / 2));
   --bm-gap: max(8px, 0.6vw);
 }
 :root:has([data-immersive="b"]) {
-  --bm-px: 0px;
+  --bm-px: max(0px, calc((100vw - var(--imm-max)) / 2));
   --bm-gap: 0px;
 }
 :root:has([data-immersive]) header {
-  padding-inline: max(16px, 1.4vw);
+  padding-inline: max(16px, 1.4vw, calc((100vw - var(--imm-max)) / 2 + 16px));
 }
 :root:has([data-immersive="b"]) .imm-pad {
   padding: max(28px, 3vw) max(16px, 1.4vw);
