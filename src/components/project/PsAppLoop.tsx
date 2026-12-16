@@ -10,12 +10,12 @@ import { useEffect, useRef, useState } from "react";
  */
 const W = 1920;
 const H = 1080;
-// Exported phones (2x, shadow + plum baked in): image size and where the
+// Exported phones (2x, shadow baked in as alpha, transparent so overlapping phones show whole): image size and where the
 // phone body sits inside it, at 1x.
 const PHONES = [
   {
     x: 136,
-    src: "/work/positive-space/app-phone-1-v1.webp",
+    src: "/work/positive-space/app-phone-1-v2.webp",
     w: 460,
     h: 861.5,
     ox: 50.5,
@@ -23,7 +23,7 @@ const PHONES = [
   },
   {
     x: 566,
-    src: "/work/positive-space/app-phone-2-v1.webp",
+    src: "/work/positive-space/app-phone-2-v2.webp",
     w: 514.5,
     h: 916,
     ox: 78,
@@ -31,7 +31,7 @@ const PHONES = [
   },
   {
     x: 996,
-    src: "/work/positive-space/app-phone-3-v1.webp",
+    src: "/work/positive-space/app-phone-3-v2.webp",
     w: 514.5,
     h: 916,
     ox: 78,
@@ -39,7 +39,7 @@ const PHONES = [
   },
   {
     x: 1426,
-    src: "/work/positive-space/app-phone-4-v1.webp",
+    src: "/work/positive-space/app-phone-4-v2.webp",
     w: 514.5,
     h: 916,
     ox: 78,
