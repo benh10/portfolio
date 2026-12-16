@@ -133,8 +133,10 @@ function Thumb({
   alt: string;
   priority?: boolean;
 }) {
+  // 16:9 in both views so the whole cover shows (Ben Dec 16: the grid's
+  // 4:3 cut off the billboard and the Keen box).
   return (
-    <span className="relative block aspect-[4/3] overflow-hidden bg-placeholder group-data-[view=slides]/view:aspect-video">
+    <span className="relative block aspect-video overflow-hidden bg-placeholder">
       <Image
         src={src}
         alt={alt}
