@@ -188,10 +188,10 @@ export const PROJECTS: Project[] = [
       title: "The Soccer Fours site, live",
     },
     cover: fixed(
-      "soccer-fours/07-brand-world",
-      3840,
-      2160,
-      "A street wall layered with Soccer Fours posters, flyers and lightbox signs",
+      "soccer-fours/chaos-wall-v2",
+      2000,
+      1125,
+      "A wall layered with Soccer Fours posters: Come As You Are, Bring a Friend, Zero Pressure, Move Your Body and the 4v4 repeats",
     ),
     slides: [
       { kind: "cover", step: "Cover", color: "#2f4bff" },
