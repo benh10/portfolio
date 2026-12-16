@@ -65,15 +65,27 @@ export function WorkList({
           {...enter("projects", -1)}
           className={`${enter("projects", -1).className ?? ""} imm-px text-(length:--bm-caption) text-ink-secondary`}
         >
+          {/* No underline; a small link-out arrow marks the link (Ben Dec 16). */}
           <a
             href="https://www.shillingtoneducation.com"
             target="_blank"
             rel="noreferrer"
-            className="underline decoration-1 underline-offset-[0.2em] transition-opacity hover:opacity-60"
+            className="inline-flex items-center gap-[0.3em] transition-opacity hover:opacity-60"
           >
-            Shillington
-          </a>{" "}
-          Case Studies
+            Shillington Brand Case Studies
+            <svg
+              aria-hidden
+              viewBox="0 0 12 12"
+              className="size-[0.7em] shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 2h6v6M10 2 2 10" />
+            </svg>
+          </a>
         </h2>
         <ul className={gridClass}>
           {projects.map((p, i) => (
