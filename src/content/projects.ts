@@ -75,16 +75,14 @@ export type ProjectSlide =
        *  becomes its poster (Ben Dec 16: SPIL hall loop). */
       video?: string;
     }
-  /** Two squares side by side (Ben Dec 16, PS motion loop): a silent
-   *  looping video and a plain field of colour. Phones show the video only.
-   *  `note` is a small caption under it (e.g. the AI-generated label). */
+  /** Squares in a row on a field of colour (Ben Dec 16: PS welcome kit
+   *  with the motion loop in the middle). An item with `video` plays it as
+   *  a silent loop with the image as its poster. Phones stack them. */
   | {
-      kind: "pair";
+      kind: "trio";
       step: string;
-      video: string;
-      image: Img;
-      panel: string;
-      note?: string;
+      background: string;
+      items: { image: Img; video?: string }[];
     };
 
 export type Project = {
@@ -466,18 +464,6 @@ export const PROJECTS: Project[] = [
         "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
         "25% center",
       ),
-      {
-        kind: "pair",
-        step: "Concept · Motion",
-        video: "/work/positive-space/popup-loop.mp4",
-        image: {
-          src: "/work/positive-space/popup-loop.webp",
-          w: 1080,
-          h: 1080,
-          alt: "Keys with heart and plus charms drop into an empty room; a yellow paint stroke is scrubbed onto the wall and a drawn artist and painter set up a pop-up shop",
-        },
-        panel: "#e5daeb",
-      },
       shot(
         "Concept · Sketches",
         "positive-space/sketches",
@@ -494,12 +480,38 @@ export const PROJECTS: Project[] = [
         "The Positive Space app on plum: a large Find your space screen for a supper club, and three smaller screens from results to a booked space",
         false,
       ),
-      shot(
-        "Rollout · Welcome kit",
-        "positive-space/welcome-kit",
-        "A host handing keys to two laughing creatives in an empty shopfront, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on marigold",
-        false,
-      ),
+      {
+        kind: "trio",
+        step: "Rollout · Welcome kit",
+        background: "#e6daec",
+        items: [
+          {
+            image: {
+              src: "/work/positive-space/kit-handover.webp",
+              w: 1334,
+              h: 1334,
+              alt: "A host handing keys to two laughing creatives in an empty shopfront",
+            },
+          },
+          {
+            video: "/work/positive-space/popup-loop.mp4",
+            image: {
+              src: "/work/positive-space/popup-loop.webp",
+              w: 1080,
+              h: 1080,
+              alt: "Keys with heart and plus charms drop into an empty room; a yellow paint stroke goes on the wall and a drawn artist and painter set up a pop-up shop",
+            },
+          },
+          {
+            image: {
+              src: "/work/positive-space/kit-booklet.webp",
+              w: 1334,
+              h: 1334,
+              alt: "The welcome kit booklet, Come in. Make it yours., with a key and charms on marigold",
+            },
+          },
+        ],
+      },
     ],
   },
 ];
