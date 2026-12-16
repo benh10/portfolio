@@ -28,9 +28,9 @@ export function ProjectPage({
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader float />
 
-      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
+      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-(--bm-px) pb-[max(48px,5vw)] md:pt-[max(32px,2.6vw)]">
         <Overview project={project} question={brief?.question} jolt={jolt} />
         <Reveal />
 
@@ -87,7 +87,7 @@ function Overview({
             className={card}
             style={{ "--delay": "0.25s" } as React.CSSProperties}
           >
-            <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
+            <h2 className={`${LABEL} text-ink-secondary`}>The Problem</h2>
             <p className={`${BODY} font-medium`}>{question}</p>
           </div>
         )}
@@ -96,7 +96,7 @@ function Overview({
             className={card}
             style={{ "--delay": "0.35s" } as React.CSSProperties}
           >
-            <h2 className={`${LABEL} text-ink-secondary`}>The Concept</h2>
+            <h2 className={`${LABEL} text-ink-secondary`}>The Solution</h2>
             <p className={`${BODY} font-medium`}>{concept.name}</p>
             <p className={`${BODY} text-ink-secondary`}>{concept.text}</p>
           </div>
