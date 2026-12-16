@@ -123,12 +123,12 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/street-posters": [3200, 1800],
   "soccer-fours/stories-4": [3200, 1800],
   "soccer-fours/website-v2": [2702, 1732],
-  "soccer-fours/house-rules-v3": [3200, 1800],
-  "soccer-fours/color-v2": [3200, 1800],
-  "soccer-fours/beach-chalet-v3": [3200, 1800],
+  "soccer-fours/house-rules-v4": [3840, 2160],
+  "soccer-fours/color-v3": [3200, 1800],
+  "soccer-fours/beach-chalet-v4": [3840, 2160],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
-  "keen/jolt-v3": [1920, 1080],
+  "keen/jolt-v4": [1920, 1080],
   "keen/website-v3": [3200, 1800],
   "keen/packaging-v2": [3200, 1800],
   "keen/sketches": [3200, 1800],
@@ -142,7 +142,7 @@ const SIZE: Record<string, [number, number]> = {
   "spil-expo/sketches": [3200, 1800],
   "spil-expo/merch-v4": [3200, 1800],
   "positive-space/concept-keys": [1920, 1080],
-  "positive-space/billboard-v2": [3200, 1800],
+  "positive-space/billboard-v3": [3840, 2160],
   "positive-space/poster-wall-v2": [3200, 1800],
   "positive-space/app": [3200, 1800],
   "positive-space/welcome-kit": [3200, 1800],
@@ -245,17 +245,17 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · House rules + playlist",
-        "soccer-fours/house-rules-v3",
+        "soccer-fours/house-rules-v4",
         "A House Rules card on turf: no keepers, no scores, no slide tackles, subs every 2 min, all levels, just vibe, beside a phone playing the Warm Up playlist, a pill speaker and a pile of bibs",
       ),
       shot(
         "Identity · Color",
-        "soccer-fours/color-v2",
+        "soccer-fours/color-v3",
         "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
       ),
       shot(
         "Rollout · Beach Chalet at dusk",
-        "soccer-fours/beach-chalet-v3",
+        "soccer-fours/beach-chalet-v4",
         "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
       ),
     ],
@@ -274,9 +274,9 @@ export const PROJECTS: Project[] = [
       "Turning Sheffield’s empty buildings into homes for local creatives and entrepreneurs, with a brand and a booking app that brings spaces back to life.",
     color: "#4a0b3f",
     cover: fixed(
-      "positive-space/billboard-v2",
-      3200,
-      1800,
+      "positive-space/billboard-v3",
+      3840,
+      2160,
       "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
     ),
     slides: [
@@ -300,7 +300,7 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · Billboard",
-        "positive-space/billboard-v2",
+        "positive-space/billboard-v3",
         "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
         "25% center",
       ),
@@ -448,7 +448,7 @@ export const PROJECTS: Project[] = [
     },
     // Ben Dec 16: home tile = the jolt (pouches standing in front of the box).
     cover: fixed(
-      "keen/jolt-v3",
+      "keen/jolt-v4",
       1920,
       1080,
       "Three Keen biscuit pouches standing in front of a taped kraft box, with bowls of bone biscuits",
@@ -495,7 +495,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Pouches",
-        "keen/jolt-v3",
+        "keen/jolt-v4",
         "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
       ),
       shot(
