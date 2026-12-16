@@ -38,7 +38,17 @@ export function WorkIndex({
       className={`flex gap-[max(24px,2.4vw)] ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
       <div className="flex flex-col gap-[max(10px,0.9vw)]">
-        <h2 className={label}>Case studies</h2>
+        <h2 className={label}>
+          <a
+            href="https://www.shillingtoneducation.com"
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-1 underline-offset-[0.2em] transition-opacity hover:opacity-60"
+          >
+            Shillington
+          </a>{" "}
+          case studies
+        </h2>
         <ol>
           {projects.map((p, i) => (
             <li key={p.slug} className="border-b border-ink/10 first:border-t">
