@@ -118,17 +118,17 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/stories-2": [3200, 1800],
   "soccer-fours/website": [3200, 1360],
   "soccer-fours/at-the-event-v2": [3200, 1800],
-  "soccer-fours/house-rules": [3200, 1800],
+  "soccer-fours/house-rules-v2": [3200, 1800],
   "soccer-fours/color": [3200, 1800],
   "soccer-fours/beach-chalet": [3200, 1800],
   "soccer-fours/arrival-v2": [3200, 1800],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
   "keen/jolt-v2": [1920, 1080],
-  "keen/website": [3200, 1800],
+  "keen/website-v2": [3200, 1800],
   "keen/packaging": [3200, 1800],
   "keen/sketches": [3200, 1800],
-  "keen/color-v2": [3200, 1800],
+  "keen/color-v3": [3200, 1800],
   "keen/closer": [3200, 1800],
   "spil-expo/concept-tape": [3200, 1800],
   "spil-expo/posters": [3200, 1800],
@@ -217,6 +217,11 @@ export const PROJECTS: Project[] = [
         "A brick wall covered in Soccer Fours street posters: MOVE YOUR BODY, EVERYONE'S WELCOME, COME AS YOU ARE, JUST VIBES, BRING A FRIEND, HOP ON",
       ),
       shot(
+        "Concept · Sketches",
+        "soccer-fours/sketches",
+        "Process sketches: story layouts for intro, explain and call to action, poster thumbnails, FOUR FOUR mark ideas, and logo lockups ending in SOCCER FOURS",
+      ),
+      shot(
         "Rollout · Stories",
         "soccer-fours/stories-2",
         "Three Soccer Fours Instagram stories on blue: 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, and 2X A WEEK on orange",
@@ -235,19 +240,14 @@ export const PROJECTS: Project[] = [
         },
       },
       shot(
-        "Concept · Sketches",
-        "soccer-fours/sketches",
-        "Process sketches: story layouts for intro, explain and call to action, poster thumbnails, FOUR FOUR mark ideas, and logo lockups ending in SOCCER FOURS",
-      ),
-      shot(
         "Rollout · At the event",
         "soccer-fours/at-the-event-v2",
         "A flat lay on turf: colored bibs, a ball, a phone playing the playlist, a House Rules card and three posters for warm up, game on and cool down",
       ),
       shot(
         "Rollout · House rules + playlist",
-        "soccer-fours/house-rules",
-        "A House Rules card on turf: no keepers, no scores, no slide tackles, subs every 2 min, all levels, just vibe, beside a phone playing the Warm Up playlist and a pill speaker",
+        "soccer-fours/house-rules-v2",
+        "A House Rules card on turf: no keepers, no scores, no slide tackles, subs every 2 min, all levels, just vibe, beside a phone playing the Warm Up playlist, a pill speaker and a pile of bibs",
       ),
       shot(
         "Identity · Color",
@@ -310,11 +310,6 @@ export const PROJECTS: Project[] = [
         tone: "light",
       },
       shot(
-        "Rollout · Pouches",
-        "keen/jolt-v2",
-        "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
-      ),
-      shot(
         "Rollout · Packaging",
         "keen/packaging",
         "A Keen Duck Confit & Caviar biscuit pouch, front and back, with bone biscuits on cream",
@@ -326,14 +321,19 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Website",
-        "keen/website",
+        "keen/website-v2",
         "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
         false,
       ),
       shot(
         "Identity · Color",
-        "keen/color-v2",
+        "keen/color-v3",
         "Three dog owners in persimmon, coral and turmeric with their three dogs, beside the Keen palette: Pink #DA4F6C, Turmeric #D9A520, Persimmon #E8702A, Cream #FAF6EC, Ink #111111",
+      ),
+      shot(
+        "Rollout · Pouches",
+        "keen/jolt-v2",
+        "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
       ),
       shot(
         "Rollout · Merch",
