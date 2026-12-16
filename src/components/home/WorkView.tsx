@@ -49,10 +49,11 @@ export function WorkView({ children }: { children: React.ReactNode }) {
           <rect x="3" y="5" width="18" height="14" rx="1.5" />
         </ViewButton>
         <ViewButton label="Grid" on={view === "grid"} pick={() => pick("grid")}>
-          <rect x="3" y="3" width="8" height="8" rx="1" />
-          <rect x="13" y="3" width="8" height="8" rx="1" />
-          <rect x="3" y="13" width="8" height="8" rx="1" />
-          <rect x="13" y="13" width="8" height="8" rx="1" />
+          {/* 3-unit gap so the outlined squares never touch (Ben Dec 16). */}
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
+          <rect x="13.5" y="3.5" width="7" height="7" rx="1" />
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1" />
         </ViewButton>
       </div>
       {children}
