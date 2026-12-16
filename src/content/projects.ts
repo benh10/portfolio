@@ -74,6 +74,9 @@ export type ProjectSlide =
       /** A silent looping video that plays in place of the image, which
        *  becomes its poster (Ben Dec 16: SPIL hall loop). */
       video?: string;
+      /** An animated overlay drawn in code over the image (Ben Dec 16:
+       *  the SF closer badge plays like the deck). */
+      badge?: "soccer-fours";
     }
   /** Squares in a row on a field of colour (Ben Dec 16: PS welcome kit
    *  with the motion loop in the middle). An item with `video` plays it as
@@ -125,7 +128,7 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/website-v2": [2702, 1732],
   "soccer-fours/house-rules-v3": [3200, 1800],
   "soccer-fours/color-v2": [3200, 1800],
-  "soccer-fours/beach-chalet-v4": [3200, 1800],
+  "soccer-fours/beach-chalet-clean-v1": [3200, 1800],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
   "keen/jolt-v4": [1920, 1080],
@@ -253,11 +256,17 @@ export const PROJECTS: Project[] = [
         "soccer-fours/color-v2",
         "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
       ),
-      shot(
-        "Rollout · Beach Chalet at dusk",
-        "soccer-fours/beach-chalet-v4",
-        "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
-      ),
+      {
+        // Clean photo; the badge is drawn and animated in code (SfBadge).
+        // Shown whole on phones so the badge keeps its place.
+        ...shot(
+          "Rollout · Beach Chalet at dusk",
+          "soccer-fours/beach-chalet-clean-v1",
+          "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
+          false,
+        ),
+        badge: "soccer-fours",
+      } as ProjectSlide,
     ],
   },
   {

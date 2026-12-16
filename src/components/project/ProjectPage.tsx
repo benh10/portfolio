@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SfBadge } from "@/components/project/SfBadge";
 import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
 
@@ -205,7 +206,11 @@ function SectionBody({
       );
     case "image": {
       const picture = (
-        <div style={{ backgroundColor: slide.background }}>
+        <div
+          style={{ backgroundColor: slide.background }}
+          className={slide.badge ? "relative" : undefined}
+        >
+          {slide.badge === "soccer-fours" && <SfBadge />}
           {slide.video ? (
             <Loop src={slide.video} image={slide.image} />
           ) : (
