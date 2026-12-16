@@ -382,10 +382,12 @@
  */
 :root {
   --imm-max: min(1680px, calc((100svh - 50px) * 16 / 9));
-  --bm-px: max(max(8px, 0.6vw), calc((100vw - var(--imm-max)) / 2));
   --bm-gap: max(8px, 0.6vw);
   /* Text inset: lines text up with the header on every page. */
   --bm-tx: max(16px, 1.4vw, calc((100vw - var(--imm-max)) / 2 + 16px));
+  /* Home and About (Ben Dec 15, "doesn't look aligned"): images and text
+     share one edge, the header's. Case studies (data-bleed) override. */
+  --bm-px: var(--bm-tx);
 }
 :root:has([data-bleed]) {
   --bm-px: max(0px, calc((100vw - var(--imm-max)) / 2));
