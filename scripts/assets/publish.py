@@ -41,6 +41,7 @@ from PIL import Image, ImageCms
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE_MAP = ROOT / "src" / "content" / "assets.json"
+LEGACY = ROOT / "src" / "content" / "assets-legacy.json"  # old URL -> id
 FIGMA_OUT = ROOT / ".asset-publish"
 
 SITE_MAX = 3840  # long edge on the site (next.config deviceSizes go to 3840)
@@ -335,7 +336,12 @@ def put(site: dict, aid: str, data: bytes, ext: str, w: int, h: int) -> bool:
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
         if old:
+            # The old URL keeps working (next.config rewrites it to the
+            # current file), so tabs opened before the deploy don't break.
             (ROOT / "public" / old.lstrip("/")).unlink(missing_ok=True)
+            legacy = load_json(LEGACY, {})
+            legacy[old] = aid
+            LEGACY.write_text(json.dumps(dict(sorted(legacy.items())), indent=2) + "\n")
     site[aid] = {"src": src, "w": w, "h": h} if w else {"src": src}
     return old != src
 

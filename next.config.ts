@@ -1,4 +1,15 @@
 import type { NextConfig } from "next";
+import ASSETS from "./src/content/assets.json";
+import LEGACY from "./src/content/assets-legacy.json";
+
+// Old image/video URLs (pre-pipeline -vN names and replaced hashed files)
+// keep working for tabs and caches opened before a deploy: each one serves
+// the asset's CURRENT file. publish.py adds a line to assets-legacy.json
+// whenever it replaces a file (Ben Dec 16: open tabs showed empty panels).
+const assetSrc: Record<string, { src: string }> = ASSETS;
+const legacyRewrites = Object.entries(LEGACY as Record<string, string>)
+  .filter(([, id]) => assetSrc[id])
+  .map(([source, id]) => ({ source, destination: assetSrc[id].src }));
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -22,6 +33,7 @@ const nextConfig: NextConfig = {
         destination: "/sites/soccer-fours/index.html",
       },
       { source: "/sites/keen", destination: "/sites/keen/index.html" },
+      ...legacyRewrites,
     ];
   },
   partialPrefetching: true,
