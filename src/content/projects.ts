@@ -201,9 +201,9 @@ export const PROJECTS: Project[] = [
       color: "#b98cff",
     },
     cover: fixed(
-      "soccer-fours/chaos-wall-v2",
-      2000,
-      1125,
+      "soccer-fours/chaos-wall-v3",
+      3840,
+      2160,
       "A wall layered with Soccer Fours posters: Come As You Are, Bring a Friend, Zero Pressure, Move Your Body and the 4v4 repeats",
     ),
     slides: [
