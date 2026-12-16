@@ -101,10 +101,10 @@ export function StoriesRibbon({ alt }: { alt: string }) {
               width: pct(b.w, W),
               height: pct(b.h, H),
               borderRadius: `${(b.r / b.w) * 100}% / ${(b.r / b.h) * 100}%`,
-              // The cards outside the phone are dimmed (deck: 55% black)
+              // The cards outside the phone are dimmed (40% black; Ben Dec 16: a bit less dim)
               // so the featured story leads, from the first frame when
               // motion is allowed; the reduced-motion still stays undimmed.
-              filter: canMove && k !== n ? "brightness(0.45)" : "none",
+              filter: canMove && k !== n ? "brightness(0.6)" : "none",
               transition: playing
                 ? `left ${MOVE}ms ${EASE}, top ${MOVE}ms ${EASE}, width ${MOVE}ms ${EASE}, height ${MOVE}ms ${EASE}, border-radius ${MOVE}ms ${EASE}, filter 1100ms ease`
                 : "none",
