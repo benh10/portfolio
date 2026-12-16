@@ -105,7 +105,7 @@ const SIZE: Record<string, [number, number]> = {
   "keen/website": [3200, 1800],
   "keen/packaging": [3200, 1800],
   "keen/sketches": [3200, 1800],
-  "keen/color": [3200, 1800],
+  "keen/color-v2": [3200, 1800],
   "keen/closer": [3200, 1800],
   "spil-expo/concept-tape": [3200, 1800],
   "spil-expo/posters": [3200, 1800],
@@ -240,7 +240,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "keen",
-    first: fixed("keen/first-concept", 3200, 1800, "The Beg Face: the concept"),
+    first: fixed("keen/first-concept-v2", 3200, 1800, "The Beg Face: the concept"),
     title: "Keen Dog Treats",
     blurb: "Packaging and a website for Melbourne dog treats.",
     summary:
@@ -299,7 +299,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Identity · Color",
-        "keen/color",
+        "keen/color-v2",
         "Three dog owners in persimmon, coral and turmeric with their three dogs, beside the Keen palette: Pink #DA4F6C, Turmeric #D9A520, Persimmon #E8702A, Cream #FAF6EC, Ink #111111",
       ),
       shot(
