@@ -171,6 +171,20 @@ function SectionBody({
           <Tiles tiles={slide.tiles} />
         </section>
       );
+    case "pair":
+      return (
+        <section aria-label={slide.step} className="flex flex-col gap-[max(8px,0.8vw)]">
+          <div className="grid gap-(--bm-gap) md:grid-cols-2">
+            <SquareLoop src={slide.video} image={slide.image} />
+            <div
+              aria-hidden="true"
+              className="aspect-square max-md:hidden"
+              style={{ backgroundColor: slide.panel }}
+            />
+          </div>
+          {slide.note && <p className={`imm-px ${CAPTION}`}>{slide.note}</p>}
+        </section>
+      );
     case "image": {
       const picture = (
         <div style={{ backgroundColor: slide.background }}>
@@ -272,6 +286,25 @@ function Loop({ src, image }: { src: string; image: Img }) {
         style={{ objectPosition: image.phone || "center" }}
       />
     </div>
+  );
+}
+
+/** A square silent loop with its poster frame (Ben Dec 16: PS motion). */
+function SquareLoop({ src, image }: { src: string; image: Img }) {
+  return (
+    <video
+      src={src}
+      poster={image.src}
+      width={image.w}
+      height={image.h}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-label={image.alt}
+      className="block aspect-square h-auto w-full object-cover"
+    />
   );
 }
 
