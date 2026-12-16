@@ -228,23 +228,34 @@ function Picture({
   );
 }
 
-/** End of the page: on to the next project, right-aligned. */
+/**
+ * End of the page (Ben Dec 15): a rule, then the next project as a button:
+ * its brand color square (as on the deck slides), its name and an arrow.
+ */
 function NextProject({ project }: { project: Project }) {
   return (
     <nav
       aria-label="Next project"
-      className="flex justify-end pt-[max(12px,1.4vw)]"
+      className="mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] border-t border-ink/15 pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
     >
+      <span className={LABEL + " text-ink-secondary"}>Next project</span>
       <Link
         href={`/${project.slug}`}
         data-track="Project click"
         data-track-project={project.slug}
         data-track-from="next project"
-        className="group flex items-center gap-[0.4em] font-headline text-(length:--bm-title) leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
+        className="group flex items-center gap-[0.45em] rounded-[6px] bg-ink/[0.05] px-[0.5em] py-[0.4em] font-headline text-(length:--bm-title) leading-none font-extrabold uppercase transition-colors hover:bg-ink/[0.1] max-md:justify-between"
       >
-        {project.title}
+        <span className="flex items-center gap-[0.35em]">
+          <span
+            aria-hidden="true"
+            className="size-[0.55em] shrink-0"
+            style={{ backgroundColor: project.color }}
+          />
+          {project.title}
+        </span>
         <svg
-          className="h-[0.6em] w-[0.6em]"
+          className="h-[0.6em] w-[0.6em] transition-transform group-hover:translate-x-[0.12em]"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
