@@ -8,8 +8,8 @@ import { WorkView } from "./WorkView";
 
 // The home page (also used, tailored, by /for/<audience>), Beaumont style:
 // a short intro set large, then the work as a two-column grid of large
-// images with small captions. About and contact live on their own page
-// (/about). #index is kept for old links.
+// images with small captions. About and contact live on the Connect page
+// (/connect). #index is kept for old links.
 export function HomeView({ audience }: { audience?: Audience }) {
   return (
     <>

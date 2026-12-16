@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
   },
   // Coded project sites (Soccer Fours, Keen): self-contained static pages in
   // public/sites/<name>, served at a clean URL (no layout, no globals).
+  // About + Contact became one Connect page (Ben Dec 16); old links still work
+  // (a #contact fragment carries over the redirect).
+  async redirects() {
+    return [{ source: "/about", destination: "/connect", permanent: true }];
+  },
   async rewrites() {
     return [
       {

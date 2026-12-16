@@ -4,13 +4,13 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ContactSlide } from "@/components/slides/ContactSlide";
 
 export const metadata: Metadata = {
-  title: "About · Ben Holland",
+  title: "Connect · Ben Holland",
   description: "Ben Holland, a design engineer in San Francisco.",
 };
 
-// About and contact on their own page: the short bio set large, with the
-// contact links right under it.
-export default function AboutPage() {
+// Connect (Ben Dec 16: About and Contact as one page): the short bio set
+// large, with the contact links right under it. /about redirects here.
+export default function ConnectPage() {
   return (
     <>
       <SiteHeader />
