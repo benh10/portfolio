@@ -178,18 +178,28 @@ function SectionBody({
           <Tiles tiles={slide.tiles} />
         </section>
       );
-    case "pair":
+    case "trio":
       return (
-        <section aria-label={slide.step} className="flex flex-col gap-[max(8px,0.8vw)]">
-          <div className="grid gap-(--bm-gap) md:grid-cols-2">
-            <SquareLoop src={slide.video} image={slide.image} />
-            <div
-              aria-hidden="true"
-              className="aspect-square max-md:hidden"
-              style={{ backgroundColor: slide.panel }}
-            />
-          </div>
-          {slide.note && <p className={`imm-px ${CAPTION}`}>{slide.note}</p>}
+        <section
+          aria-label={slide.step}
+          className="grid gap-[4.125%] px-[6.25%] py-[6.25%] md:grid-cols-3"
+          style={{ backgroundColor: slide.background }}
+        >
+          {slide.items.map((item) =>
+            item.video ? (
+              <SquareLoop key={item.video} src={item.video} image={item.image} />
+            ) : (
+              <Image
+                key={item.image.src}
+                src={item.image.src}
+                alt={item.image.alt}
+                width={item.image.w}
+                height={item.image.h}
+                sizes="(min-width: 768px) 28vw, 88vw"
+                className="block aspect-square h-auto w-full rounded-[4%] object-cover"
+              />
+            ),
+          )}
         </section>
       );
     case "image": {
@@ -310,7 +320,7 @@ function SquareLoop({ src, image }: { src: string; image: Img }) {
       playsInline
       preload="auto"
       aria-label={image.alt}
-      className="block aspect-square h-auto w-full object-cover"
+      className="block aspect-square h-auto w-full rounded-[4%] object-cover"
     />
   );
 }
