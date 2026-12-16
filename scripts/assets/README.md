@@ -13,6 +13,8 @@ benh10/portfolio
   scripts/assets/publish.py      checks masters, writes the site files and the Figma plan
   src/content/assets.json        id -> /work/<id>.<hash>.webp + size (written by the script)
   src/content/assets.ts          asset(id) / assetSrc(id): the site looks images up by id
+  src/content/assets-legacy.json old URL -> id; next.config rewrites every old URL to the
+                                 asset's current file, so tabs opened before a deploy keep working
 ```
 
 ## Publish a new or updated image
