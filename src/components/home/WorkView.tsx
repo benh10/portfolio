@@ -46,7 +46,7 @@ export function WorkView({
       <div
         role="group"
         aria-label="Layout"
-        className="absolute top-[-6px] right-0 z-10 flex gap-[2px]"
+        className="absolute top-[-10px] right-0 z-10 flex gap-[4px]"
       >
         <ViewButton
           label="Slides"
@@ -91,11 +91,11 @@ function ViewButton({
       aria-label={label}
       aria-pressed={on}
       onClick={pick}
-      className={`grid size-8 place-items-center rounded-[6px] transition-colors ${on ? "bg-ink/[0.08] text-ink" : "text-ink-secondary hover:bg-ink/[0.05] hover:text-ink"}`}
+      className={`grid size-10 place-items-center rounded-[8px] transition-colors ${on ? "bg-ink/[0.08] text-ink" : "text-ink-secondary hover:bg-ink/[0.05] hover:text-ink"}`}
     >
       <svg
         viewBox="0 0 24 24"
-        className="size-[18px]"
+        className="size-[22px]"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
