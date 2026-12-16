@@ -125,10 +125,10 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/website-v2": [2702, 1732],
   "soccer-fours/house-rules-v3": [3200, 1800],
   "soccer-fours/color-v2": [3200, 1800],
-  "soccer-fours/beach-chalet-v3": [3200, 1800],
+  "soccer-fours/beach-chalet-v4": [3200, 1800],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
-  "keen/jolt-v3": [1920, 1080],
+  "keen/jolt-v4": [1920, 1080],
   "keen/website-v3": [3200, 1800],
   "keen/packaging-v2": [3200, 1800],
   "keen/sketches": [3200, 1800],
@@ -144,7 +144,7 @@ const SIZE: Record<string, [number, number]> = {
   "positive-space/concept-keys": [1920, 1080],
   "positive-space/billboard-v2": [3200, 1800],
   "positive-space/poster-wall-v2": [3200, 1800],
-  "positive-space/app": [3200, 1800],
+  "positive-space/app-v2": [3200, 1800],
   "positive-space/welcome-kit": [3200, 1800],
   "positive-space/sketches": [3200, 1800],
 };
@@ -255,7 +255,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Beach Chalet at dusk",
-        "soccer-fours/beach-chalet-v3",
+        "soccer-fours/beach-chalet-v4",
         "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
       ),
     ],
@@ -316,8 +316,8 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · App",
-        "positive-space/app",
-        "The Positive Space app on plum: a large Find your space screen for a supper club, and three smaller screens from results to a booked space",
+        "positive-space/app-v2",
+        "The Positive Space app on plum: four phones from Find your space for a supper club, to matching spaces, The Old Print Works, and the booked supper club for 20",
         false,
       ),
       {
@@ -448,7 +448,7 @@ export const PROJECTS: Project[] = [
     },
     // Ben Dec 16: home tile = the jolt (pouches standing in front of the box).
     cover: fixed(
-      "keen/jolt-v3",
+      "keen/jolt-v4",
       1920,
       1080,
       "Three Keen biscuit pouches standing in front of a taped kraft box, with bowls of bone biscuits",
@@ -495,7 +495,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Pouches",
-        "keen/jolt-v3",
+        "keen/jolt-v4",
         "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
       ),
       shot(
