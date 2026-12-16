@@ -99,6 +99,7 @@ const SIZE: Record<string, [number, number]> = {
   "keen/concept-beg-face": [3200, 1800],
   "keen/jolt": [3200, 1800],
   "keen/website": [3200, 1800],
+  "keen/packaging": [3200, 1800],
   "keen/sketches": [3200, 1800],
   "keen/color": [3200, 1800],
   "keen/closer": [3200, 1800],
@@ -185,7 +186,7 @@ export const PROJECTS: Project[] = [
       shot(
         "Rollout · Stories",
         "soccer-fours/stories-2",
-        "Two Soccer Fours Instagram stories on blue: 2X A WEEK on orange, and NO KEEPER NO SCORE JUST VIBES over a player at night",
+        "Three Soccer Fours Instagram stories on blue: 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, and 2X A WEEK on orange",
         false,
       ),
       {
@@ -201,14 +202,14 @@ export const PROJECTS: Project[] = [
         },
       },
       shot(
-        "Rollout · At the event",
-        "soccer-fours/at-the-event",
-        "A flat lay on turf: colored bibs, a ball, a speaker, a phone playing the playlist, a House Rules card and three posters",
-      ),
-      shot(
         "Concept · Sketches",
         "soccer-fours/sketches",
         "Process sketches: story layouts for intro, explain and call to action, poster thumbnails, FOUR FOUR mark ideas, and logo lockups ending in SOCCER FOURS",
+      ),
+      shot(
+        "Rollout · At the event",
+        "soccer-fours/at-the-event",
+        "A flat lay on turf: colored bibs, a ball, a speaker, a phone playing the playlist, a House Rules card and three posters",
       ),
       shot(
         "Identity · Color",
@@ -270,15 +271,20 @@ export const PROJECTS: Project[] = [
         "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
       ),
       shot(
-        "Rollout · Website",
-        "keen/website",
-        "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
-        false,
+        "Rollout · Packaging",
+        "keen/packaging",
+        "A Keen Duck Confit & Caviar biscuit pouch, front and back, with bone biscuits on cream",
       ),
       shot(
         "Concept · Sketches",
         "keen/sketches",
         "Process sketches: Keen and Gimme Treats name lettering, pouch thumbnails with peeking dogs, and website wireframes",
+      ),
+      shot(
+        "Rollout · Website",
+        "keen/website",
+        "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
+        false,
       ),
       shot(
         "Identity · Color",
@@ -329,6 +335,11 @@ export const PROJECTS: Project[] = [
         "A wall of ESCAPE TO PLAY posters in blue, red and green, with a passer-by blurred in front",
       ),
       shot(
+        "Concept · Sketches",
+        "spil-expo/sketches",
+        "Pencil sketches of ESCAPE TO PLAY posters: type layouts, tape triangles, a skill tree, READY SET PLAY and HIGH SCORE",
+      ),
+      shot(
         "Concept · Generator",
         "spil-expo/generator",
         "Eight different radial skill trees of neon tape, each made by the pattern generator",
@@ -347,11 +358,6 @@ export const PROJECTS: Project[] = [
         "Rollout · Main stage",
         "spil-expo/main-stage",
         "A theater stage screen announcing a speaker, Sofie Larsen: The maths of happy accidents",
-      ),
-      shot(
-        "Concept · Sketches",
-        "spil-expo/sketches",
-        "Pencil sketches of ESCAPE TO PLAY posters: type layouts, tape triangles, a skill tree, READY SET PLAY and HIGH SCORE",
       ),
     ],
   },
@@ -394,6 +400,11 @@ export const PROJECTS: Project[] = [
         "25% center",
       ),
       shot(
+        "Concept · Sketches",
+        "positive-space/sketches",
+        "Process sketches: app wireframes for finding a space, and rows of Positive Space logo explorations ending in +space",
+      ),
+      shot(
         "Rollout · Poster wall",
         "positive-space/poster-wall",
         "A woman walking past a wall of plum Positive Space posters: Your idea. Its new home. Room to make it happen. Find a place to gather your people.",
@@ -409,11 +420,6 @@ export const PROJECTS: Project[] = [
         "positive-space/welcome-kit",
         "A host handing keys to two laughing creatives in an empty shopfront, beside the welcome kit booklet, Come in. Make it yours., with a key and charms on lilac",
         false,
-      ),
-      shot(
-        "Concept · Sketches",
-        "positive-space/sketches",
-        "Process sketches: app wireframes for finding a space, and rows of Positive Space logo explorations ending in +space",
       ),
     ],
   },
