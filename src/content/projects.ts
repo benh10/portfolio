@@ -74,6 +74,13 @@ export type ProjectSlide =
       /** A silent looping video that plays in place of the image, which
        *  becomes its poster (Ben Dec 16: SPIL hall loop). */
       video?: string;
+      /** An animated overlay drawn in code over the image (Ben Dec 16:
+       *  the SF closer badge plays like the deck). */
+      badge?: "soccer-fours";
+      /** Replace the image with a coded animation (Ben Dec 16: the SF
+       *  stories ribbon plays like the deck). The image stays as the
+       *  source of the alt text and the home/OG fallback. */
+      motion?: "sf-stories" | "ps-app";
     }
   /** Squares in a row on a field of colour (Ben Dec 16: PS welcome kit
    *  with the motion loop in the middle). An item with `video` plays it as
@@ -125,7 +132,7 @@ const SIZE: Record<string, [number, number]> = {
   "soccer-fours/website-v2": [2702, 1732],
   "soccer-fours/house-rules-v4": [3840, 2160],
   "soccer-fours/color-v3": [3200, 1800],
-  "soccer-fours/beach-chalet-v4": [3840, 2160],
+  "soccer-fours/beach-chalet-clean-v1": [3200, 1800],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
   "keen/jolt-v4": [1920, 1080],
@@ -144,7 +151,7 @@ const SIZE: Record<string, [number, number]> = {
   "positive-space/concept-keys": [1920, 1080],
   "positive-space/billboard-v3": [3840, 2160],
   "positive-space/poster-wall-v2": [3200, 1800],
-  "positive-space/app": [3200, 1800],
+  "positive-space/app-v2": [3200, 1800],
   "positive-space/welcome-kit": [3200, 1800],
   "positive-space/sketches": [3200, 1800],
 };
@@ -190,6 +197,8 @@ export const PROJECTS: Project[] = [
       src: "/sites/soccer-fours",
       afterStep: "Rollout · Website",
       title: "The Soccer Fours site, live",
+      // Ben Dec 16: not blue again right after the blue stories slide.
+      color: "#b98cff",
     },
     cover: fixed(
       "soccer-fours/chaos-wall-v2",
@@ -225,12 +234,15 @@ export const PROJECTS: Project[] = [
         "soccer-fours/sketches",
         "Process sketches: story layouts for intro, explain and call to action, poster thumbnails, FOUR FOUR mark ideas, and logo lockups ending in SOCCER FOURS",
       ),
-      shot(
-        "Rollout · Stories",
-        "soccer-fours/stories-4",
-        "A ribbon of Soccer Fours Instagram stories running into a phone on blue: MOVE YOUR BODY, GRAB A BIB, night game photos, 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, EVERYONE'S WELCOME and 2X A WEEK",
-        false,
-      ),
+      {
+        ...shot(
+          "Rollout · Stories",
+          "soccer-fours/stories-4",
+          "A ribbon of Soccer Fours Instagram stories running into a phone on blue: MOVE YOUR BODY, GRAB A BIB, night game photos, 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, EVERYONE'S WELCOME and 2X A WEEK",
+          false,
+        ),
+        motion: "sf-stories",
+      } as ProjectSlide,
       {
         kind: "image",
         step: "Rollout · Website",
@@ -253,17 +265,23 @@ export const PROJECTS: Project[] = [
         "soccer-fours/color-v3",
         "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
       ),
-      shot(
-        "Rollout · Beach Chalet at dusk",
-        "soccer-fours/beach-chalet-v4",
-        "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
-      ),
+      {
+        // Clean photo; the badge is drawn and animated in code (SfBadge).
+        // Shown whole on phones so the badge keeps its place.
+        ...shot(
+          "Rollout · Beach Chalet at dusk",
+          "soccer-fours/beach-chalet-clean-v1",
+          "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
+          false,
+        ),
+        badge: "soccer-fours",
+      } as ProjectSlide,
     ],
   },
   {
     slug: "positive-space",
     first: fixed(
-      "positive-space/first-concept",
+      "positive-space/first-concept-v2",
       3200,
       1800,
       "Fill in the Blank: the concept",
@@ -314,12 +332,15 @@ export const PROJECTS: Project[] = [
         "positive-space/poster-wall-v2",
         "A woman walking past a wall of plum Positive Space posters: Your idea. Its new home. Room to make it happen. Find a place to gather your people.",
       ),
-      shot(
-        "Rollout · App",
-        "positive-space/app",
-        "The Positive Space app on plum: a large Find your space screen for a supper club, and three smaller screens from results to a booked space",
-        false,
-      ),
+      {
+        ...shot(
+          "Rollout · App",
+          "positive-space/app-v2",
+          "The Positive Space app on plum: four phones from Find your space for a supper club, to matching spaces, The Old Print Works, and the booked supper club for 20",
+          false,
+        ),
+        motion: "ps-app",
+      } as ProjectSlide,
       {
         kind: "trio",
         step: "Rollout · Welcome kit",
@@ -327,7 +348,7 @@ export const PROJECTS: Project[] = [
         items: [
           {
             image: {
-              src: "/work/positive-space/kit-handover.webp",
+              src: "/work/positive-space/kit-handover-color-v1.webp",
               w: 1334,
               h: 1334,
               alt: "A host handing keys to two laughing creatives in an empty shopfront",
@@ -342,9 +363,9 @@ export const PROJECTS: Project[] = [
             },
           },
           {
-            video: "/work/positive-space/popup-loop-v2.mp4",
+            video: "/work/positive-space/popup-loop-v3.mp4",
             image: {
-              src: "/work/positive-space/popup-loop-v2.webp",
+              src: "/work/positive-space/popup-loop-v3.webp",
               w: 1080,
               h: 1080,
               alt: "Keys with heart and plus charms drop into an empty room; a yellow paint stroke goes on the wall and a drawn artist and painter set up a pop-up shop",

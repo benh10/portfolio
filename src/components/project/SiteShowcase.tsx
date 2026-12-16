@@ -1,15 +1,16 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { LiveSite, asPhone } from "@/components/project/LiveSite";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LiveSite, asPhone, noScrollbar } from "@/components/project/LiveSite";
 
 /**
  * The coded site itself in the case study, not a picture of it (Ben
  * Dec 16): the desktop layout large on the brand color, with the phone
- * layout overlapping its lower right corner. Both are the real site, so
- * they scroll and click. No fake browser chrome. On phones only the phone
- * layout shows, and a tap opens the full-screen viewer (scrolling a site
- * inside a page is awkward on a small screen).
+ * layout overlapping its lower right corner. Both are the real site, and
+ * they step through its sections on their own like the deck's snap scroll
+ * (Ben Dec 16); they don't take the scroll themselves, the full-screen
+ * viewer is for exploring. No fake browser chrome. On phones only the
+ * phone layout shows.
  */
 export function SiteShowcase({
   src,
@@ -70,6 +71,8 @@ function Scaled({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -78,6 +81,65 @@ function Scaled({
     ro.observe(el);
     return () => ro.disconnect();
   }, [w]);
+
+  // The frame can finish loading before React attaches onLoad.
+  useEffect(() => {
+    if (!scale || ready) return;
+    const id = setInterval(() => {
+      const d = frame.current?.contentDocument;
+      if (d?.readyState === "complete" && d.body?.childElementCount) {
+        setReady(true);
+        clearInterval(id);
+      }
+    }, 300);
+    return () => clearInterval(id);
+  }, [scale, ready]);
+
+  // Snap autoplay: hold on each top-level section, glide to the next,
+  // back to the top after the footer. Only while on screen.
+  useEffect(() => {
+    const el = box.current;
+    const win = frame.current?.contentWindow;
+    const doc = frame.current?.contentDocument;
+    if (!ready || !el || !win || !doc) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const max = () => doc.documentElement.scrollHeight - h;
+    const stops = () => {
+      const tops = Array.from(
+        doc.querySelectorAll<HTMLElement>("header, section, footer"),
+      )
+        .filter(
+          (n) =>
+            n.offsetHeight > 160 && getComputedStyle(n).position !== "fixed",
+        )
+        .map((n) =>
+          Math.min(
+            Math.round(n.getBoundingClientRect().top + win.scrollY),
+            max(),
+          ),
+        );
+      return [...new Set([0, ...tops])].sort((a, b) => a - b);
+    };
+    let i = 0;
+    let t: ReturnType<typeof setInterval> | undefined;
+    const tick = () => {
+      const s = stops();
+      i = (i + 1) % s.length;
+      win.scrollTo({ top: s[i], behavior: i === 0 ? "instant" : "smooth" });
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        clearInterval(t);
+        if (e.isIntersecting) t = setInterval(tick, 2400);
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearInterval(t);
+    };
+  }, [ready, h]);
 
   return (
     <div
@@ -91,14 +153,18 @@ function Scaled({
           title={title}
           loading="lazy"
           tabIndex={phone ? -1 : 0}
-          onLoad={phone ? asPhone : undefined}
+          ref={frame}
+          onLoad={(e) => {
+            (phone ? asPhone : noScrollbar)(e);
+            setReady(true);
+          }}
           style={{
             width: w,
             height: h,
             transform: `scale(${scale})`,
             transformOrigin: "0 0",
           }}
-          className="absolute top-0 left-0 block border-0 max-md:pointer-events-none"
+          className="absolute top-0 left-0 block border-0"
         />
       )}
     </div>
