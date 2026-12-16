@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
-import { LiveSite } from "@/components/project/LiveSite";
+import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
 
 /**
@@ -216,9 +216,11 @@ function SectionBody({
       return (
         <section aria-label={slide.step}>
           {project.liveSite?.afterStep === slide.step ? (
-            <LiveSite src={project.liveSite.src} title={project.liveSite.title}>
-              {picture}
-            </LiveSite>
+            <SiteShowcase
+              src={project.liveSite.src}
+              title={project.liveSite.title}
+              color={project.liveSite.color ?? project.color}
+            />
           ) : (
             picture
           )}

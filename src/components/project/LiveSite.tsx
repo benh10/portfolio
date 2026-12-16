@@ -19,7 +19,7 @@ const TOUCH_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
  * Makes a same-origin site in a phone frame feel like a phone: no
  * scrollbar (it still scrolls) and a touch-dot cursor over the screen.
  */
-function asPhone(e: React.SyntheticEvent<HTMLIFrameElement>) {
+export function asPhone(e: React.SyntheticEvent<HTMLIFrameElement>) {
   try {
     const doc = e.currentTarget.contentDocument;
     if (!doc || doc.getElementById("phone-preview")) return;
@@ -43,10 +43,14 @@ export function LiveSite({
   src,
   title,
   children,
+  inline = false,
 }: {
   src: string;
   title: string;
   children: React.ReactNode;
+  /** The children are live and clickable themselves (the inline site
+   *  showcase): only a small round button opens the full-screen viewer. */
+  inline?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -73,22 +77,39 @@ export function LiveSite({
 
   return (
     <div className="group relative">
-      <button
-        type="button"
-        onClick={show}
-        data-track="Live site expand"
-        data-track-site={title}
-        aria-label={`View live site: ${title}`}
-        className="block w-full cursor-pointer"
-      >
-        {children}
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-300 group-hover:bg-ink/25">
-          <span className="inline-flex items-center gap-[0.5em] rounded-full bg-page px-[1.2em] py-[0.7em] text-[14px] font-medium tracking-[0.02em] text-ink opacity-0 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-            View live site
+      {inline ? (
+        <>
+          {children}
+          <button
+            type="button"
+            onClick={show}
+            data-track="Live site expand"
+            data-track-site={title}
+            aria-label={`Open full screen: ${title}`}
+            title="Open full screen"
+            className={`absolute top-[max(12px,1.2vw)] right-[max(12px,1.2vw)] z-10 ${ROUND}`}
+          >
             <ExpandIcon />
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={show}
+          data-track="Live site expand"
+          data-track-site={title}
+          aria-label={`View live site: ${title}`}
+          className="block w-full cursor-pointer"
+        >
+          {children}
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-300 group-hover:bg-ink/25">
+            <span className="inline-flex items-center gap-[0.5em] rounded-full bg-page px-[1.2em] py-[0.7em] text-[14px] font-medium tracking-[0.02em] text-ink opacity-0 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+              View live site
+              <ExpandIcon />
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+      )}
 
       <dialog
         ref={dialog}
@@ -166,7 +187,7 @@ function Stage({
   const vp = VIEWPORT[mode];
   const phone = mode === "mobile";
   const bezel = phone ? 20 : 0;
-  const bar = phone ? 0 : 36;
+  const bar = 0; // Ben Dec 16: no fake browser bar.
   const scale = space.w
     ? Math.min(1, space.w / (vp.w + bezel), space.h / (vp.h + bezel + bar))
     : 0;
@@ -194,19 +215,9 @@ function Stage({
             className={
               phone
                 ? "overflow-hidden rounded-[54px] border-[10px] border-ink bg-ink shadow-[0_24px_64px_-24px_rgb(0_0_0/0.45)]"
-                : "overflow-hidden rounded-[12px] border border-hairline bg-white shadow-[0_24px_64px_-24px_rgb(0_0_0/0.35)]"
+                : "overflow-hidden rounded-[12px] bg-white shadow-[0_24px_64px_-24px_rgb(0_0_0/0.35)]"
             }
           >
-            {!phone && (
-              <div
-                className="flex h-[36px] items-center gap-2 border-b border-hairline bg-page px-4"
-                aria-hidden="true"
-              >
-                <span className="size-3 rounded-full bg-ink/15" />
-                <span className="size-3 rounded-full bg-ink/15" />
-                <span className="size-3 rounded-full bg-ink/15" />
-              </div>
-            )}
             <iframe
               key={mode}
               src={src}

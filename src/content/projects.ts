@@ -108,7 +108,13 @@ export type Project = {
   logoBand?: false;
   /** A working coded site, shown live in a phone frame after the slide
    *  with this step, with a button to open it full screen. */
-  liveSite?: { src: string; afterStep: string; title: string };
+  liveSite?: {
+    src: string;
+    afterStep: string;
+    title: string;
+    /** Ground of the inline showcase (default: the project color). */
+    color?: string;
+  };
 };
 
 // Pixel sizes of the cropped exports (from the crop script).
