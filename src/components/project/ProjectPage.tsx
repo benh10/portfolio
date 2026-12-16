@@ -6,9 +6,9 @@ import { LiveSite } from "@/components/project/LiveSite";
 import { Reveal } from "@/components/project/Reveal";
 
 /**
- * A case study in one column (Ben Dec 15): the brand wordmark on its color,
- * then three modules (brand, challenge, concept), then the jolt (the first
- * rollout image after the concept in the deck) peeking in below,
+ * A case study in one column (Ben Dec 15): the jolt (the first rollout
+ * image after the concept in the deck) first, then three modules (brand,
+ * challenge, concept), then the brand wordmark on its color,
  * then the work at the full column width in the deck's order. Everything
  * is static (no reveal, no click-through) and nothing is cropped.
  */
@@ -31,23 +31,11 @@ export function ProjectPage({
       <SiteHeader />
 
       <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
-        <Overview project={project} question={brief?.question} />
+        <Overview project={project} question={brief?.question} jolt={jolt} />
         <Reveal />
 
         {project.slides.map((slide, i) => {
-          if (slide.kind === "concept") {
-            return jolt ? (
-              <section
-                key={i}
-                aria-label="Concept"
-                className="load-in"
-                style={{ "--delay": "0.45s" } as React.CSSProperties}
-              >
-                <Picture image={jolt} sizes={FULL} />
-              </section>
-            ) : null;
-          }
-          // The jolt already follows the concept above.
+          // The jolt already opens the page.
           if (jolt && i === conceptIdx + 1) return null;
           return <SectionBody key={i} project={project} slide={slide} />;
         })}
@@ -59,17 +47,19 @@ export function ProjectPage({
 }
 
 /**
- * The brand first: the wordmark on its brand color, cropped to a wide band
- * so the jolt below peeks in on a laptop screen. Then three modules side by
+ * The opening (Ben Dec 15): the jolt first, then three modules side by
  * side (stacked on phones): the brand (title + summary), the challenge and
- * the concept. Each piece fades up in turn on load.
+ * the concept; then the wordmark on its brand color as a wide band. Each
+ * piece fades up in turn on load.
  */
 function Overview({
   project,
   question,
+  jolt,
 }: {
   project: Project;
   question?: string;
+  jolt?: Img;
 }) {
   const concept = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
@@ -79,16 +69,11 @@ function Overview({
     "load-in flex flex-col gap-[0.5em] rounded-[6px] bg-ink/[0.05] p-[max(16px,1.4vw)]";
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
-      <div className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]">
-        <Image
-          src={`/work/${project.slug}/logo-hero.webp`}
-          alt={`The ${project.title} logo on its brand color`}
-          fill
-          priority
-          sizes={FULL}
-          className="object-cover"
-        />
-      </div>
+      {jolt && (
+        <div className="load-in">
+          <Picture image={jolt} sizes={FULL} priority />
+        </div>
+      )}
       <div className="grid gap-(--bm-gap) md:grid-cols-3">
         <div
           className={card}
@@ -117,6 +102,18 @@ function Overview({
             <p className={`${BODY} text-ink-secondary`}>{concept.text}</p>
           </div>
         )}
+      </div>
+      <div
+        className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
+        style={{ "--delay": "0.45s" } as React.CSSProperties}
+      >
+        <Image
+          src={`/work/${project.slug}/logo-hero.webp`}
+          alt={`The ${project.title} logo on its brand color`}
+          fill
+          sizes={FULL}
+          className="object-cover"
+        />
       </div>
     </section>
   );
@@ -197,17 +194,37 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
   );
 }
 
-/** An image at its own ratio, never cropped. */
-function Picture({ image, sizes }: { image: Img; sizes: string }) {
-  return (
+/**
+ * An image at its own ratio. Wide full-width images (Ben Dec 15) are
+ * cropped to 4:3 on phones so they read bigger; image.phone picks what to
+ * keep, or false shows it whole. Tiles are never cropped.
+ */
+function Picture({
+  image,
+  sizes,
+  priority = false,
+  crop = sizes === FULL,
+}: {
+  image: Img;
+  sizes: string;
+  priority?: boolean;
+  crop?: boolean;
+}) {
+  const img = (
     <Image
       src={image.src}
       alt={image.alt}
       width={image.w}
       height={image.h}
       sizes={sizes}
-      className="block h-auto w-full"
+      priority={priority}
+      className={`block h-auto w-full ${crop ? "max-md:h-full max-md:object-cover" : ""}`}
+      style={crop ? { objectPosition: image.phone || "center" } : undefined}
     />
+  );
+  if (!crop || image.phone === false || image.w / image.h < 1.5) return img;
+  return (
+    <div className="max-md:aspect-[4/3] max-md:overflow-hidden">{img}</div>
   );
 }
 
