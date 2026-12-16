@@ -217,11 +217,15 @@ export const PROJECTS: Project[] = [
           phone: false,
         },
       },
-      shot(
-        "Rollout · House rules + playlist",
-        "soccer-fours/house-rules",
-        "A House Rules card on turf: no keepers, no scores, no slide tackles, subs every 2 min, all levels, just vibe, beside a phone playing the Warm Up playlist, a pill speaker and a pile of bibs",
-      ),
+      {
+        ...shot(
+          "Rollout · House rules + playlist",
+          "soccer-fours/house-rules",
+          "A House Rules card on turf: no keepers, no scores, no slide tackles, subs every 2 min, all levels, just vibe, beside a phone cycling the Warm Up, Game On and Cool Down playlists, a pill speaker and a pile of bibs",
+        ),
+        // The phone cycles the three playlists (Ben Dec 16); the still is the poster.
+        video: assetSrc("soccer-fours/house-rules-loop"),
+      } as ProjectSlide,
       shot(
         "Identity · Color",
         "soccer-fours/color",
@@ -335,7 +339,7 @@ export const PROJECTS: Project[] = [
       ...pic("spil-expo/wayfinding-loop-poster"),
       alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
     },
-    firstVideo: assetSrc("spil-expo/wayfinding-loop-poster"),
+    firstVideo: assetSrc("spil-expo/wayfinding-loop"),
     logoBand: false,
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
@@ -399,10 +403,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "keen",
-    first: img(
-      "keen/first-concept",
-      "The Beg Face: the concept",
-    ),
+    first: img("keen/first-concept", "The Beg Face: the concept"),
     title: "Keen Dog Treats",
     blurb: "Packaging and a website for Melbourne dog treats.",
     summary:
