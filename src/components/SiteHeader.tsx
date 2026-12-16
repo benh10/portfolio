@@ -23,7 +23,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 flex items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] text-ink backdrop-blur-md">
       <Link
         href={home}
-        className="font-headline text-[20px] leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
+        className="font-headline text-[24px] leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
         aria-label="Ben Holland, home"
       >
         Ben Holland
