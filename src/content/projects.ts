@@ -446,11 +446,12 @@ export const PROJECTS: Project[] = [
       afterStep: "Rollout · Website",
       title: "The Keen site, live",
     },
+    // Ben Dec 16: home tile = the jolt (pouches standing in front of the box).
     cover: fixed(
-      "keen/brand-world",
+      "keen/jolt-v3",
       1920,
       1080,
-      "Three Keen biscuit pouches, a kraft box and bowls of bone biscuits, top down",
+      "Three Keen biscuit pouches standing in front of a taped kraft box, with bowls of bone biscuits",
     ),
     slides: [
       { kind: "cover", step: "Cover", color: "#e8702a" },
