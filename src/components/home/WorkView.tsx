@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 type View = "slides" | "grid";
 const KEY = "bh-work-view";
@@ -8,7 +9,7 @@ const KEY = "bh-work-view";
 /**
  * Home work views (Ben Dec 15): "slides" (default) shows each project as a
  * full-width 16:9 slide; the grid icon switches to the two-column grid.
- * The choice is kept for the visit.
+ * The choice is kept for the visit; switching animates (Ben Dec 15).
  */
 export function WorkView({ children }: { children: React.ReactNode }) {
   const [view, setView] = useState<View>("slides");
@@ -19,8 +20,15 @@ export function WorkView({ children }: { children: React.ReactNode }) {
       if (saved === "grid" || saved === "slides") setView(saved);
     } catch {}
   }, []);
+  // Switching views morphs each project from its old place and size to the
+  // new one (View Transitions; a plain switch where unsupported or with
+  // reduced motion).
   const pick = (v: View) => {
-    setView(v);
+    if (v === view) return;
+    const go = () => flushSync(() => setView(v));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm || !document.startViewTransition) go();
+    else document.startViewTransition(go);
     try {
       sessionStorage.setItem(KEY, v);
     } catch {}
