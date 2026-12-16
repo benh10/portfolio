@@ -10,9 +10,8 @@ import { assetSrc } from "@/content/assets";
  * story with live progress bars. Laid out on the deck's 1920 x 1080 grid
  * in percentages. Pauses offscreen; reduced motion shows one still frame.
  */
-const STORIES = Array.from(
-  { length: 7 },
-  (_, i) => assetSrc(`soccer-fours/stories/story${i + 1}`),
+const STORIES = Array.from({ length: 7 }, (_, i) =>
+  assetSrc(`soccer-fours/stories/story${i + 1}`),
 );
 const FILL = 1100; // ms the progress bar takes to fill
 const MOVE = 600; // ms the ribbon takes to move one card
