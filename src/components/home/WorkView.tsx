@@ -20,9 +20,8 @@ export function WorkView({ children }: { children: React.ReactNode }) {
       if (saved === "grid" || saved === "slides") setView(saved);
     } catch {}
   }, []);
-  // Switching views morphs each project from its old place and size to the
-  // new one (View Transitions; a plain switch where unsupported or with
-  // reduced motion).
+  // Switching views is a quick crossfade (View Transitions; a plain switch
+  // where unsupported or with reduced motion).
   const pick = (v: View) => {
     if (v === view) return;
     const go = () => flushSync(() => setView(v));

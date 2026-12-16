@@ -66,7 +66,7 @@ function Overview({
       s.kind === "concept",
   );
   const card =
-    "load-in flex flex-col gap-[0.5em] rounded-[6px] bg-ink/[0.05] p-[max(16px,1.4vw)]";
+    "load-in flex flex-col gap-[0.35em] rounded-[6px] bg-ink/[0.05] p-[max(16px,1.4vw)]";
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
       <div className="load-in">
@@ -77,7 +77,7 @@ function Overview({
           className={card}
           style={{ "--delay": "0.15s" } as React.CSSProperties}
         >
-          <h1 className={`${BODY} text-ink ${NAME}`}>{project.title}</h1>
+          <h1 className={HEAD}>{project.title}</h1>
           <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
         </div>
         {question && (
@@ -85,7 +85,7 @@ function Overview({
             className={card}
             style={{ "--delay": "0.25s" } as React.CSSProperties}
           >
-            <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
+            <h2 className={HEAD}>The Challenge</h2>
             <p className={`${BODY} text-ink-secondary`}>{question}</p>
           </div>
         )}
@@ -94,10 +94,9 @@ function Overview({
             className={card}
             style={{ "--delay": "0.35s" } as React.CSSProperties}
           >
-            <h2 className={`${LABEL} text-ink-secondary`}>The Solution</h2>
+            <h2 className={HEAD}>The Solution</h2>
             <p className={`${BODY} text-ink-secondary`}>
-              <strong className={`text-ink ${NAME}`}>{concept.name}.</strong>{" "}
-              {concept.text}
+              <span className="text-ink">{concept.name}.</span> {concept.text}
             </p>
           </div>
         )}
@@ -127,8 +126,9 @@ function Overview({
 }
 
 const BODY = "text-(length:--bm-body) leading-[1.55]";
-// Brand and concept names run into their text, in ink (Ben Dec 15).
-const NAME = "font-semibold";
+// One pattern for all three overview cards (Ben Dec 15): an ink heading
+// line at body size, then grey body text.
+const HEAD = `${BODY} font-medium text-ink`;
 const CAPTION = "text-(length:--bm-caption) leading-snug text-ink-secondary";
 const LABEL = "text-(length:--bm-caption) font-medium";
 const FULL = "(min-width: 768px) 92vw, 100vw";
