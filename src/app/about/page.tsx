@@ -14,7 +14,7 @@ export default function AboutPage() {
   return (
     <>
       <SiteHeader />
-      <main className="px-(--bm-px) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
+      <main className="px-(--bm-tx) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
         <section
           id="about"
           aria-label="About"

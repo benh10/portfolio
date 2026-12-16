@@ -15,12 +15,9 @@ import { Reveal } from "@/components/project/Reveal";
 export function ProjectPage({
   project,
   next,
-  immersive,
 }: {
   project: Project;
   next: Project;
-  /** Lab only (Ben Dec 15): dark, near full bleed (a) or full bleed (b). */
-  immersive?: "a" | "b";
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -31,7 +28,8 @@ export function ProjectPage({
 
   return (
     <>
-      {immersive && <span hidden data-immersive={immersive} />}
+      {/* The work runs edge to edge here (Ben Dec 15). */}
+      <span hidden data-bleed />
       <SiteHeader />
 
       <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]">

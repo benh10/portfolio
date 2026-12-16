@@ -20,7 +20,7 @@ const NAV = [
 export function SiteHeader() {
   const home = useSyncExternalStore(noop, savedHome, () => "/");
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between gap-x-6 bg-page/85 px-(--bm-px) py-[max(12px,1vw)] text-ink backdrop-blur-md">
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] text-ink backdrop-blur-md">
       <Link
         href={home}
         className="font-headline text-[20px] leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
@@ -29,7 +29,7 @@ export function SiteHeader() {
         Ben Holland
       </Link>
       <nav aria-label="Site">
-        <ul className="flex gap-[max(16px,1.6vw)] text-[14px] font-medium tracking-[0.02em]">
+        <ul className="flex items-center gap-[max(16px,1.6vw)] text-[14px] font-medium tracking-[0.02em]">
           {NAV.map((n) => (
             <li key={n.label}>
               <Link
@@ -40,12 +40,63 @@ export function SiteHeader() {
               </Link>
             </li>
           ))}
+          <li className="flex">
+            <ThemeSwitch />
+          </li>
         </ul>
       </nav>
     </header>
   );
 }
 
+/**
+ * Light / dark switch (Ben Dec 15): dark is the default. The icon shows the
+ * mode you'd switch to; which one shows is pure CSS, so nothing flashes.
+ */
+function ThemeSwitch() {
+  const toggle = () => {
+    const root = document.documentElement;
+    const light = root.dataset.theme !== "light";
+    if (light) root.dataset.theme = "light";
+    else delete root.dataset.theme;
+    try {
+      localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+    } catch {}
+  };
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label="Switch light or dark mode"
+      className="-m-1 p-1 transition-opacity hover:opacity-60"
+    >
+      {/* Sun: switch to light */}
+      <svg
+        className="theme-to-light size-[16px]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4.5" />
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+      </svg>
+      {/* Moon: switch to dark */}
+      <svg
+        className="theme-to-dark size-[16px]"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" />
+      </svg>
+    </button>
+  );
+}
+
+export const THEME_KEY = "bh-theme";
 const noop = () => () => {};
 function savedHome() {
   try {
