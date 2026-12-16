@@ -391,7 +391,7 @@
 }
 [data-bleed] {
   --bm-px: max(0px, calc((100vw - var(--imm-max)) / 2));
-  --bm-gap: 0px;
+  /* Ben Dec 16: keep the gap between images (was 0). */
 }
 :root:not([data-theme="light"]) {
   --color-page: #0e0e0e;
