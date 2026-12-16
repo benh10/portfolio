@@ -35,9 +35,16 @@ const imgSizes = "92vw";
 export function WorkList({
   order = [],
   experienceFirst = false,
+  big = false,
+  only,
 }: {
   order?: string[];
   experienceFirst?: boolean;
+  /** Lab (Ben Dec 15): each group gets a large heading and a line on what
+   *  it is, so brand coursework and engineering work read apart. */
+  big?: boolean;
+  /** Lab: show one group only (tabs). */
+  only?: "projects" | "engineering";
 }) {
   const rank = (slug: string) => {
     const i = order.indexOf(slug);
@@ -60,13 +67,24 @@ export function WorkList({
     <div
       className={`flex gap-(--bm-gy) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
-      <div className="flex flex-col gap-[max(12px,1.1vw)]">
-        <h2
-          {...enter("projects", -1)}
-          className={`${enter("projects", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
-        >
-          Case studies
-        </h2>
+      <div
+        id="brand"
+        hidden={only === "engineering"}
+        className="flex scroll-mt-20 flex-col gap-[max(12px,1.1vw)]"
+      >
+        {only ? null : big ? (
+          <GroupHead
+            title="Brand design"
+            line="Case studies from my Shillington coursework."
+          />
+        ) : (
+          <h2
+            {...enter("projects", -1)}
+            className={`${enter("projects", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
+          >
+            Case studies
+          </h2>
+        )}
         <ul className={gridClass}>
           {projects.map((p, i) => (
             <li
@@ -90,13 +108,24 @@ export function WorkList({
           ))}
         </ul>
       </div>
-      <div className="flex flex-col gap-[max(12px,1.1vw)]">
-        <h2
-          {...enter("engineering", -1)}
-          className={`${enter("engineering", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
-        >
-          Professional experience
-        </h2>
+      <div
+        id="engineering"
+        hidden={only === "projects"}
+        className="flex scroll-mt-20 flex-col gap-[max(12px,1.1vw)]"
+      >
+        {only ? null : big ? (
+          <GroupHead
+            title="Engineering"
+            line="Products I built at Roblox, Meta and Oculus."
+          />
+        ) : (
+          <h2
+            {...enter("engineering", -1)}
+            className={`${enter("engineering", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
+          >
+            Professional experience
+          </h2>
+        )}
         <ul className={gridClass}>
           {ENGINEERING.map((e, i) => (
             <li
@@ -112,6 +141,17 @@ export function WorkList({
           ))}
         </ul>
       </div>
+    </div>
+  );
+}
+
+function GroupHead({ title, line }: { title: string; line: string }) {
+  return (
+    <div className="flex flex-col gap-[0.4em] pb-[max(8px,0.8vw)]">
+      <h2 className="font-headline text-[clamp(32px,3.4vw,64px)] leading-none font-extrabold">
+        {title}
+      </h2>
+      <p className="text-(length:--bm-body) text-ink-secondary">{line}</p>
     </div>
   );
 }
