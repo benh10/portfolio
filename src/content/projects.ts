@@ -113,31 +113,31 @@ export type Project = {
 
 // Pixel sizes of the cropped exports (from the crop script).
 const SIZE: Record<string, [number, number]> = {
-  "soccer-fours/concept-photo": [3200, 1800],
+  "soccer-fours/concept-photo-v2": [3200, 1800],
   "soccer-fours/street-posters": [3200, 1800],
-  "soccer-fours/stories-3": [3200, 1800],
+  "soccer-fours/stories-4": [3200, 1800],
   "soccer-fours/website-v2": [2702, 1732],
-  "soccer-fours/house-rules-v2": [3200, 1800],
-  "soccer-fours/color": [3200, 1800],
-  "soccer-fours/beach-chalet-v2": [3200, 1800],
+  "soccer-fours/house-rules-v3": [3200, 1800],
+  "soccer-fours/color-v2": [3200, 1800],
+  "soccer-fours/beach-chalet-v3": [3200, 1800],
   "soccer-fours/sketches": [3200, 1800],
   "keen/concept-beg-face": [3200, 1800],
-  "keen/jolt-v2": [1920, 1080],
-  "keen/website-v2": [3200, 1800],
-  "keen/packaging": [3200, 1800],
+  "keen/jolt-v3": [1920, 1080],
+  "keen/website-v3": [3200, 1800],
+  "keen/packaging-v2": [3200, 1800],
   "keen/sketches": [3200, 1800],
-  "keen/color-v3": [3200, 1800],
-  "keen/closer": [3200, 1800],
+  "keen/color-v4": [3200, 1800],
+  "keen/closer-v2": [3200, 1800],
   "spil-expo/concept-tape": [3200, 1800],
-  "spil-expo/posters": [3200, 1800],
+  "spil-expo/posters-v2": [3200, 1800],
   "spil-expo/generator": [3200, 1800],
-  "spil-expo/brand-world": [3200, 1800],
-  "spil-expo/main-stage": [3200, 1800],
+  "spil-expo/brand-world-v2": [3200, 1800],
+  "spil-expo/main-stage-v2": [3200, 1800],
   "spil-expo/sketches": [3200, 1800],
-  "spil-expo/merch-v3": [3200, 1800],
+  "spil-expo/merch-v4": [3200, 1800],
   "positive-space/concept-keys": [1920, 1080],
-  "positive-space/billboard": [3200, 1800],
-  "positive-space/poster-wall": [3200, 1800],
+  "positive-space/billboard-v2": [3200, 1800],
+  "positive-space/poster-wall-v2": [3200, 1800],
   "positive-space/app": [3200, 1800],
   "positive-space/welcome-kit": [3200, 1800],
   "positive-space/sketches": [3200, 1800],
@@ -170,7 +170,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "soccer-fours",
     first: fixed(
-      "soccer-fours/concept-photo",
+      "soccer-fours/concept-photo-v2",
       3200,
       1800,
       "Keep It Moving: a flash-lit night shot of one player dribbling, legs and ball trailing light",
@@ -205,7 +205,7 @@ export const PROJECTS: Project[] = [
         name: "Keep It Moving",
         text: "An identity inspired by dance club culture: house rules, blurs of color, movement and emotion, capturing the cathartic feeling of playing soccer.",
         photo: img(
-          "soccer-fours/concept-photo",
+          "soccer-fours/concept-photo-v2",
           "A flash-lit night shot of one player dribbling, legs and ball trailing light",
         ),
       },
@@ -221,8 +221,8 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Stories",
-        "soccer-fours/stories-3",
-        "Three Soccer Fours Instagram stories side by side on blue: 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, and 2X A WEEK on orange",
+        "soccer-fours/stories-4",
+        "A ribbon of Soccer Fours Instagram stories running into a phone on blue: MOVE YOUR BODY, GRAB A BIB, night game photos, 4v4 PICKUP SOCCER, NO KEEPER NO SCORE JUST VIBES, EVERYONE'S WELCOME and 2X A WEEK",
         false,
       ),
       {
@@ -239,17 +239,17 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · House rules + playlist",
-        "soccer-fours/house-rules-v2",
+        "soccer-fours/house-rules-v3",
         "A House Rules card on turf: no keepers, no scores, no slide tackles, subs every 2 min, all levels, just vibe, beside a phone playing the Warm Up playlist, a pill speaker and a pile of bibs",
       ),
       shot(
         "Identity · Color",
-        "soccer-fours/color",
+        "soccer-fours/color-v2",
         "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
       ),
       shot(
         "Rollout · Beach Chalet at dusk",
-        "soccer-fours/beach-chalet-v2",
+        "soccer-fours/beach-chalet-v3",
         "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
       ),
     ],
@@ -268,7 +268,7 @@ export const PROJECTS: Project[] = [
       "Turning Sheffield’s empty buildings into homes for local creatives and entrepreneurs, with a brand and a booking app that brings spaces back to life.",
     color: "#4a0b3f",
     cover: fixed(
-      "positive-space/billboard",
+      "positive-space/billboard-v2",
       3200,
       1800,
       "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
@@ -294,7 +294,7 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · Billboard",
-        "positive-space/billboard",
+        "positive-space/billboard-v2",
         "A hoarding billboard on a Sheffield street: A table for six, this Saturday, with a supper club drawn into an empty room",
         "25% center",
       ),
@@ -305,7 +305,7 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Poster wall",
-        "positive-space/poster-wall",
+        "positive-space/poster-wall-v2",
         "A woman walking past a wall of plum Positive Space posters: Your idea. Its new home. Room to make it happen. Find a place to gather your people.",
       ),
       shot(
@@ -392,7 +392,7 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · Posters",
-        "spil-expo/posters",
+        "spil-expo/posters-v2",
         "A wall of ESCAPE TO PLAY posters in blue, red and green, with a passer-by blurred in front",
       ),
       shot(
@@ -407,17 +407,17 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Brand world",
-        "spil-expo/brand-world",
+        "spil-expo/brand-world-v2",
         "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
       ),
       shot(
         "Rollout · Main stage",
-        "spil-expo/main-stage",
+        "spil-expo/main-stage-v2",
         "A theater stage screen announcing a speaker, Sofie Larsen: The maths of happy accidents",
       ),
       shot(
         "Rollout · Merch",
-        "spil-expo/merch-v3",
+        "spil-expo/merch-v4",
         "Three SPIL merch shots: a white tee printed with tape glyphs on red, a FIND THE FUN tote with a maze map on blue, and a black SPIL 2027 tee on green",
       ),
     ],
@@ -467,7 +467,7 @@ export const PROJECTS: Project[] = [
       },
       shot(
         "Rollout · Packaging",
-        "keen/packaging",
+        "keen/packaging-v2",
         "A Keen Duck Confit & Caviar biscuit pouch, front and back, with bone biscuits on cream",
       ),
       shot(
@@ -477,23 +477,23 @@ export const PROJECTS: Project[] = [
       ),
       shot(
         "Rollout · Website",
-        "keen/website-v2",
+        "keen/website-v3",
         "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
         false,
       ),
       shot(
         "Identity · Color",
-        "keen/color-v3",
+        "keen/color-v4",
         "Three dog owners in persimmon, coral and turmeric with their three dogs, beside the Keen palette: Pink #DA4F6C, Turmeric #D9A520, Persimmon #E8702A, Cream #FAF6EC, Ink #111111",
       ),
       shot(
         "Rollout · Pouches",
-        "keen/jolt-v2",
+        "keen/jolt-v3",
         "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
       ),
       shot(
         "Rollout · Merch",
-        "keen/closer",
+        "keen/closer-v2",
         "Two cream Keen tees on hangers against orange: a small logo on the front, GOOD DOG GONE BAD on the back",
       ),
     ],
