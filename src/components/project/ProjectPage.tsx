@@ -28,11 +28,15 @@ export function ProjectPage({
 
   return (
     <>
-      {/* The work runs edge to edge here (Ben Dec 15). */}
-      <span hidden data-bleed />
       <SiteHeader />
 
-      <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]">
+      {/* The work runs edge to edge here (Ben Dec 15). The marker sits on
+          main, not :root, so a cached case study kept in the DOM after
+          navigating home can't strip the home margins. */}
+      <main
+        data-bleed
+        className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]"
+      >
         <Overview project={project} question={brief?.question} jolt={jolt} />
         <Reveal />
 
