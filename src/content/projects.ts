@@ -240,7 +240,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "keen",
-    first: fixed("keen/first-concept-v2", 3200, 1800, "The Beg Face: the concept"),
+    first: fixed(
+      "keen/first-concept-v2",
+      3200,
+      1800,
+      "The Beg Face: the concept",
+    ),
     title: "Keen Dog Treats",
     blurb: "Packaging and a website for Melbourne dog treats.",
     summary:
