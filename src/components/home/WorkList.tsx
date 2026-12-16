@@ -69,7 +69,14 @@ export function WorkList({
         </h2>
         <ul className={gridClass}>
           {projects.map((p, i) => (
-            <li key={p.slug} {...enter("projects", i)}>
+            <li
+              key={p.slug}
+              className={enter("projects", i).className}
+              style={{
+                ...enter("projects", i).style,
+                viewTransitionName: `work-${p.slug}`,
+              }}
+            >
               <Link
                 href={`/${p.slug}`}
                 className="group flex flex-col gap-[max(8px,0.7vw)]"
@@ -95,7 +102,10 @@ export function WorkList({
           {ENGINEERING.map((e, i) => (
             <li
               key={e.name}
-              style={enter("engineering", i).style}
+              style={{
+                ...enter("engineering", i).style,
+                viewTransitionName: `work-${e.name.toLowerCase()}`,
+              }}
               className={`${enter("engineering", i).className ?? ""} flex flex-col gap-[max(8px,0.7vw)]`}
             >
               <Thumb src={e.src} alt={`${e.name} work`} />

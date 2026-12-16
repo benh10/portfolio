@@ -28,9 +28,9 @@ export function ProjectPage({
 
   return (
     <>
-      <SiteHeader float />
+      <SiteHeader />
 
-      <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-(--bm-px) pb-[max(48px,5vw)] md:pt-[max(32px,2.6vw)]">
+      <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]">
         <Overview project={project} question={brief?.question} jolt={jolt} />
         <Reveal />
 
