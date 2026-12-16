@@ -147,6 +147,16 @@
     "w": 3840,
     "h": 2160
   },
+  "soccer-fours/closer-loop": {
+    "src": "/work/soccer-fours/closer-loop.b2793bfc.mp4",
+    "w": 1920,
+    "h": 1080
+  },
+  "soccer-fours/closer-loop-poster": {
+    "src": "/work/soccer-fours/closer-loop-poster.4d4775f6.webp",
+    "w": 1920,
+    "h": 1080
+  },
   "soccer-fours/color": {
     "src": "/work/soccer-fours/color.a891ba95.webp",
     "w": 3200,
