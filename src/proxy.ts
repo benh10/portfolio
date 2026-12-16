@@ -18,6 +18,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/|api/unlock|unlock|favicon.ico|icon.png|apple-icon.png).*)",
+    // Pages only: files with an extension (images, video, icons) stay public so
+    // the image optimizer, which fetches without the cookie, can load them.
+    "/((?!_next/|api/unlock|unlock|.*\\..*).*)",
   ],
 };
