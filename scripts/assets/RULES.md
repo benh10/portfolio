@@ -16,8 +16,22 @@ The **master** has to meet these, not the site copy.
 | `thumb`  | small home tile (engineering)            | 1100 px wide                             | 500 KB |
 | `part`   | a layer drawn by code (phones, stories)  | entry `min_w` = 2x its on-screen width at a 1920 layout | 800 KB |
 | `poster` | first frame of a video                   | exactly its video's size                 | 800 KB |
-| `video`  | silent loop                              | H.264, at least 1080 on the short edge   | 8 MB |
+| `video`  | silent loop (.mp4, or .webm)             | mp4 = H.264 (webm = VP9/AV1), at least 1080 on the short edge, at most 30 s and 12 Mbit/s | 8 MB |
+| `model`  | 3D model for a web viewer                | one binary glTF 2.0 `.glb` with `"license"` in the entry | 15 MB |
 
+- **Video (checked):** the publish step remuxes every video without
+  re-encoding it: audio and metadata are dropped and the mp4 index goes to
+  the front so playback starts fast. `"poster": "auto"` makes `<id>-poster`
+  from the first frame, so the first frame has to be a good still. The deck
+  gets that frame too, because Figma can't play video. Loops should cut
+  cleanly from the last frame back to the first. AI video also follows
+  ai-video-rules.md: no faces, no text or end cards on grid tiles, and AI
+  labels are never stripped.
+- **3D models (checked):** one self-contained `.glb` (textures embedded,
+  Draco or meshopt compression welcome). `"license"` is required: `CC0 <source>`,
+  or `CC-BY <author> <url>`, which the site has to credit. Use real-world
+  scale in meters, Y up, with the origin at the base. Figma can't show a
+  model, so publish a render still as its own image id for the deck.
 - **Color (checked):** RGB only. CMYK is refused. Display P3 and other
   profiles are converted to sRGB on publish.
 - **Approval (checked):** a new master needs `"approved"` in its manifest

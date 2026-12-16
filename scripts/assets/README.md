@@ -6,7 +6,8 @@ Read RULES.md before you publish.
 ```
 benh10/playground  (private, branch claude/project-thread-cst42d)
   hd-assets/assets.json          manifest: id -> master, slot, Figma nodes, approval
-  hd-assets/<id>.<ext>           masters (png/jpg/webp/mp4), e.g. hd-assets/keen/jolt.png
+  hd-assets/<id>.<ext>           masters: images (png/jpg/webp), videos (mp4/webm),
+                                 3D models (glb), e.g. hd-assets/keen/jolt.png
 
 benh10/portfolio
   scripts/assets/publish.py      checks masters, writes the site files and the Figma plan
@@ -35,6 +36,10 @@ benh10/portfolio
 5. **Commit both repos.** Push the playground manifest. In the portfolio repo,
    open a PR from a fresh branch off main with the new `public/work` files
    and `assets.json`. Ben taps Merge.
+
+Videos: add `"poster": "auto"` to get `<id>-poster` (first frame) for the
+`<video poster>` and for the deck. Models: `"slot": "model"` plus `"license"`.
+The site file is served as-is from `/work/<id>.<hash>.glb`.
 
 A new image id also needs code that shows it: `img("<id>", alt)` in
 `src/content/projects.ts`, or `assetSrc("<id>")` in a component.
