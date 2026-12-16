@@ -7,7 +7,6 @@ import { PsAppLoop } from "@/components/project/PsAppLoop";
 import { StoriesRibbon } from "@/components/project/StoriesRibbon";
 import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
-import { BrandLink } from "@/components/BrandTransition";
 
 /**
  * A case study in one column (Ben Dec 15): a quiet concept image first,
@@ -368,10 +367,8 @@ function NextProject({ project }: { project: Project }) {
         </svg>
         Back
       </Link>
-      <BrandLink
+      <Link
         href={`/${project.slug}`}
-        color={project.color}
-        mode="slide"
         aria-label={`Next project: ${project.title}`}
         data-track="Project click"
         data-track-project={project.slug}
@@ -396,7 +393,7 @@ function NextProject({ project }: { project: Project }) {
         >
           <path d="M9 4l8 8-8 8" />
         </svg>
-      </BrandLink>
+      </Link>
     </nav>
   );
 }

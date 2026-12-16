@@ -412,8 +412,10 @@
   padding: max(28px, 3vw) calc(var(--bm-tx) - var(--bm-px));
   gap: var(--bm-gap);
 }
+/* -9px: each 22px view icon sits 9px inside its 40px button, so the icons
+   end on the same right edge as the header theme switch (Ben Dec 16). */
 [data-view] > .absolute {
-  right: calc(var(--bm-tx) - var(--bm-px));
+  right: calc(var(--bm-tx) - var(--bm-px) - 9px);
 }
 :root:not([data-theme="light"]) .theme-to-dark,
 :root[data-theme="light"] .theme-to-light {
