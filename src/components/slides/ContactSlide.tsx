@@ -9,13 +9,13 @@ const LINKS: ContactLink[] = [
 
 /**
  * Contact, condensed: one small grey line, then email and LinkedIn, each on
- * its own line (Ben Dec 15).
+ * its own line (Ben Dec 15). Set at the bio lead size (Ben Dec 16: bigger).
  */
 export function ContactSlide() {
   return (
-    <div className="flex flex-col gap-[0.8em] text-(length:--bm-caption) leading-snug">
+    <div className="flex flex-col gap-[0.8em] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">
       <h2 className="sr-only">Contact</h2>
-      <p className="max-w-[34rem] text-ink-secondary">
+      <p className="max-w-[24em] text-ink-secondary">
         I’m looking for a role on a product or brand team starting in early
         2027. If that sounds like your team, I’d love to chat.
       </p>
