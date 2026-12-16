@@ -416,3 +416,19 @@
 :root[data-theme="light"] .theme-to-light {
   display: none;
 }
+
+/* Brand color for text (Ben Dec 15): the deck color on paper, lighter on dark. */
+.accent {
+  color: var(--accent-d);
+}
+:root[data-theme="light"] .accent {
+  color: var(--accent-l);
+}
+:root:has([data-decktype]) .cap-title {
+  font-family: var(--font-big-shoulders);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(24px, 2.2vw, 44px);
+  line-height: 0.95;
+  padding-bottom: 0.1em;
+}

@@ -15,9 +15,12 @@ import { Reveal } from "@/components/project/Reveal";
 export function ProjectPage({
   project,
   next,
+  type,
 }: {
   project: Project;
   next: Project;
+  /** Lab only (Ben Dec 15): deck typesetting, a = columns, b = sequence. */
+  type?: "a" | "b";
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -33,7 +36,17 @@ export function ProjectPage({
       <SiteHeader />
 
       <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]">
-        <Overview project={project} question={brief?.question} jolt={jolt} />
+        {type ? (
+          <DeckOverview
+            v={type}
+            project={project}
+            question={brief?.question}
+            highlight={brief?.highlight}
+            jolt={jolt}
+          />
+        ) : (
+          <Overview project={project} question={brief?.question} jolt={jolt} />
+        )}
         <Reveal />
 
         {project.slides.map((slide, i) => {
@@ -124,6 +137,144 @@ function Overview({
         />
       </div>
     </section>
+  );
+}
+
+/**
+ * Lab (Ben Dec 15, "bring the strong typesetting of the slides back"): the
+ * deck's three opening slides set like the deck. Project and concept names
+ * in Big Shoulders ExtraBold caps; the challenge as one large Geist Medium
+ * question with its key phrase in ExtraBold brand color; body text in one
+ * tone, no labels, no cards.
+ *  a: the three side by side, b: one after another like the slides.
+ */
+function DeckOverview({
+  v,
+  project,
+  question,
+  highlight,
+  jolt,
+}: {
+  v: "a" | "b";
+  project: Project;
+  question?: string;
+  highlight?: string;
+  jolt?: Img;
+}) {
+  const concept = project.slides.find(
+    (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
+      s.kind === "concept",
+  );
+  const accent = {
+    "--accent-l": project.accent?.light ?? project.color,
+    "--accent-d": project.accent?.dark ?? project.color,
+  } as React.CSSProperties;
+  const q = question && <Question question={question} highlight={highlight} />;
+  const name = (text: string, big: boolean) => (
+    <span
+      className={`block font-headline leading-[0.9] font-extrabold uppercase ${big ? "text-[clamp(56px,7vw,132px)]" : "text-[clamp(36px,3.4vw,64px)]"}`}
+    >
+      {text}
+    </span>
+  );
+  const body =
+    "text-(length:--bm-body) leading-[1.45] text-ink/80 max-w-[30em]";
+  const logo = (
+    <div className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]">
+      <Image
+        src={`/work/${project.slug}/logo-hero.webp`}
+        alt={`The ${project.title} logo on its brand color`}
+        fill
+        sizes={FULL}
+        className="object-cover"
+      />
+    </div>
+  );
+  if (v === "a") {
+    return (
+      <section
+        aria-label="Overview"
+        className="flex flex-col gap-(--bm-gap)"
+        style={accent}
+      >
+        <div className="load-in">
+          <Picture image={project.first} sizes={FULL} priority />
+        </div>
+        <div className="imm-pad grid gap-y-[max(32px,3vw)] md:grid-cols-[1fr_1.35fr_1fr] md:gap-x-[max(28px,3vw)]">
+          <div className="load-in flex flex-col gap-[max(12px,1vw)]">
+            <h1>{name(project.title, false)}</h1>
+            <p className={body}>{project.summary}</p>
+          </div>
+          <div
+            className="load-in text-[clamp(22px,1.9vw,34px)] leading-[1.2] font-medium tracking-[-0.01em]"
+            style={{ "--delay": "0.1s" } as React.CSSProperties}
+          >
+            {q}
+          </div>
+          {concept && (
+            <div
+              className="load-in flex flex-col gap-[max(12px,1vw)]"
+              style={{ "--delay": "0.2s" } as React.CSSProperties}
+            >
+              <h2>{name(concept.name, false)}</h2>
+              <p className={body}>{concept.text}</p>
+            </div>
+          )}
+        </div>
+        {jolt && <Picture image={jolt} sizes={FULL} />}
+        {logo}
+      </section>
+    );
+  }
+  return (
+    <section
+      aria-label="Overview"
+      className="flex flex-col gap-(--bm-gap)"
+      style={accent}
+    >
+      <div className="imm-pad load-in flex min-h-[min(62svh,40vw)] flex-col justify-between gap-[max(32px,4vw)]">
+        <h1>{name(project.title, true)}</h1>
+        <p className={`${body} text-(length:--bm-lead)`}>{project.summary}</p>
+      </div>
+      {q && (
+        <div
+          className="imm-pad load-in max-w-[24em] py-[max(48px,6vw)] text-[clamp(26px,3vw,56px)] leading-[1.15] font-medium tracking-[-0.015em]"
+          style={{ "--delay": "0.1s" } as React.CSSProperties}
+        >
+          {q}
+        </div>
+      )}
+      {concept && (
+        <div className="flex flex-col gap-(--bm-gap)">
+          <Picture image={project.first} sizes={FULL} />
+          <div className="imm-pad flex flex-col gap-[max(12px,1vw)]">
+            <h2>{name(concept.name, true)}</h2>
+            <p className={`${body} text-(length:--bm-lead)`}>{concept.text}</p>
+          </div>
+        </div>
+      )}
+      {jolt && <Picture image={jolt} sizes={FULL} />}
+      {logo}
+    </section>
+  );
+}
+
+/** The challenge question with its key phrase in ExtraBold brand color. */
+function Question({
+  question,
+  highlight,
+}: {
+  question: string;
+  highlight?: string;
+}) {
+  const i = highlight ? question.indexOf(highlight) : -1;
+  if (!highlight || i < 0) return <p>{question}</p>;
+  return (
+    <p>
+      {question.slice(0, i)}
+      <strong className="accent font-extrabold">{highlight}</strong>
+      {question.slice(i + highlight.length)}
+    </p>
   );
 }
 

@@ -38,6 +38,8 @@ export type ProjectSlide =
       kind: "brief";
       step: string;
       question?: string;
+      /** The phrase the deck sets in ExtraBold brand color (part of question). */
+      highlight?: string;
       audience?: string;
       goal?: string;
     }
@@ -77,6 +79,8 @@ export type Project = {
   blurb: string;
   /** Brand colour of the cover. */
   color: string;
+  /** The brand color for text: deck color on paper, a lighter one on dark. */
+  accent?: { light: string; dark: string };
   slides: ProjectSlide[];
   /** The large preview on the home page's project list. */
   cover: Img;
@@ -159,6 +163,7 @@ export const PROJECTS: Project[] = [
     summary:
       "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of night time pickup options in the city.",
     color: "#2f4bff",
+    accent: { light: "#2f4bff", dark: "#8193ff" },
     liveSite: {
       src: "/sites/soccer-fours",
       afterStep: "Rollout · Website",
@@ -177,6 +182,7 @@ export const PROJECTS: Project[] = [
         step: "Brief",
         question:
           "How could a brand identity capture the energy and community of a Soccer Fours pickup game, and pull new and returning players back onto the pitch?",
+        highlight: "energy and community of a Soccer Fours pickup game",
       },
       {
         kind: "concept",
@@ -246,6 +252,7 @@ export const PROJECTS: Project[] = [
     summary:
       "Human-grade, organic dog treats baked in Melbourne by a lowbrow artist and baker, who first made them for his rescue dog, Billie.",
     color: "#e8702a",
+    accent: { light: "#e8702a", dark: "#f08a4b" },
     liveSite: {
       src: "/sites/keen",
       afterStep: "Rollout · Website",
@@ -264,6 +271,7 @@ export const PROJECTS: Project[] = [
         step: "Brief",
         question:
           "How could a brand identity pay homage to lowbrow art and Melbourne origins, for local, ingredient-reading dog owners who spoil their dogs?",
+        highlight: "pay homage to lowbrow art and Melbourne origins",
       },
       {
         kind: "concept",
@@ -321,6 +329,7 @@ export const PROJECTS: Project[] = [
     blurb: "An identity for a new Copenhagen gaming expo.",
     summary: "A new gaming expo in Copenhagen looking for its identity.",
     color: "#00d75e",
+    accent: { light: "#009e45", dark: "#00d75e" },
     cover: fixed(
       "spil-expo/cover-simple",
       1920,
@@ -334,6 +343,7 @@ export const PROJECTS: Project[] = [
         step: "Brief",
         question:
           "How could a gaming expo have a distinctively gaming identity without feeling cliché for both newcomers and veterans?",
+        highlight: "distinctively gaming identity without feeling cliché",
       },
       {
         kind: "concept",
@@ -391,6 +401,7 @@ export const PROJECTS: Project[] = [
     summary:
       "Turning Sheffield’s empty buildings into homes for local creatives, with a brand and booking app.",
     color: "#4a0b3f",
+    accent: { light: "#4a0b3f", dark: "#d6b3e3" },
     cover: fixed(
       "positive-space/07-welcome-kit",
       3840,
@@ -404,6 +415,7 @@ export const PROJECTS: Project[] = [
         step: "Brief",
         question:
           "How could Positive Space open the door for ambitious creators and entrepreneurs, while helping owners bring their empty spaces back to life?",
+        highlight: "open the door for ambitious creators and entrepreneurs",
       },
       {
         kind: "concept",

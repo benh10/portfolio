@@ -142,7 +142,7 @@ function Thumb({
 function Caption({ title, line }: { title: string; line: string }) {
   return (
     <span className="imm-px flex flex-col gap-[0.2em] text-(length:--bm-caption) leading-snug group-data-[view=slides]/view:text-(length:--bm-body)">
-      <span className="font-medium">{title}</span>
+      <span className="cap-title font-medium">{title}</span>
       <span className="text-ink-secondary">{line}</span>
     </span>
   );
