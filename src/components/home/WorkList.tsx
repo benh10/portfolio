@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { BrandLink } from "@/components/BrandTransition";
 import { PROJECTS } from "@/content/projects";
 
 // Past engineering work: no pages yet, so these don't link.
@@ -96,8 +96,10 @@ export function WorkList({
                 ...enter("projects", i).style,
               }}
             >
-              <Link
+              <BrandLink
                 href={`/${p.slug}`}
+                color={p.color}
+                mode="grow"
                 className="group flex flex-col gap-[max(8px,0.7vw)]"
                 data-track="Project click"
                 data-track-project={p.slug}
@@ -105,7 +107,7 @@ export function WorkList({
               >
                 <Thumb src={p.cover.src} alt={p.cover.alt} priority={i < 2} />
                 <Caption title={p.title} line={p.blurb} />
-              </Link>
+              </BrandLink>
             </li>
           ))}
         </ul>
@@ -148,7 +150,10 @@ function Thumb({
   // 16:9 in both views so the whole cover shows (Ben Dec 16: the grid's
   // 4:3 cut off the billboard and the Keen box).
   return (
-    <span className="relative block aspect-video overflow-hidden bg-placeholder">
+    <span
+      data-brand-tile
+      className="relative block aspect-video overflow-hidden bg-placeholder"
+    >
       <Image
         src={src}
         alt={alt}
