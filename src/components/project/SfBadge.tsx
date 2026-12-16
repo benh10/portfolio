@@ -36,22 +36,25 @@ export function SfBadge() {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const at = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
     const clear = () => timers.splice(0).forEach(clearTimeout);
-    // One cycle: hold, burst, hold, fade out, reset, fade in, repeat.
-    const HOLD = 800;
+    // One cycle: short hold, burst, hold, fade out, reset, fade back in.
+    // SOCCER alone only flashes before FOURS strikes (Ben Dec 16: it sat
+    // on SOCCER too long). On repeats the strike starts as it fades in.
+    const FIRST_HOLD = 450;
+    const LOOP_HOLD = 200;
     const SHOW = 3200;
     const FADE = 400;
-    const cycle = () => {
-      at(HOLD, () => setOn(true));
-      at(HOLD + SHOW, () => setShown(false));
-      at(HOLD + SHOW + FADE, () => {
+    const cycle = (hold: number) => {
+      at(hold, () => setOn(true));
+      at(hold + SHOW, () => setShown(false));
+      at(hold + SHOW + FADE, () => {
         setSnap(true);
         setOn(false);
       });
-      at(HOLD + SHOW + FADE + 60, () => {
+      at(hold + SHOW + FADE + 60, () => {
         setSnap(false);
         setShown(true);
       });
-      at(HOLD + SHOW + FADE * 2 + 60, cycle);
+      at(hold + SHOW + FADE + 60, () => cycle(LOOP_HOLD));
     };
     let playing = false;
     const io = new IntersectionObserver(
@@ -66,7 +69,7 @@ export function SfBadge() {
         }
         if (full && !playing) {
           playing = true;
-          cycle();
+          cycle(FIRST_HOLD);
         } else if (!e.isIntersecting && playing) {
           // Out of view: stop and reset so it starts fresh next time.
           playing = false;
