@@ -390,7 +390,7 @@ export const PROJECTS: Project[] = [
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
     summary:
-      "A new gaming expo in Copenhagen looking for an identity that feels distinctively gaming without the clichés, for newcomers and veterans alike.",
+      "A new gaming expo in Copenhagen, bringing video game veterans, creators and newcomers together under one roof.",
     color: "#00d75e",
     cover: fixed(
       "spil-expo/cover-simple-v2",
