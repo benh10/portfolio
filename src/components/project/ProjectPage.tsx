@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SfBadge } from "@/components/project/SfBadge";
+import { PsAppLoop } from "@/components/project/PsAppLoop";
 import { StoriesRibbon } from "@/components/project/StoriesRibbon";
 import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
@@ -214,6 +215,8 @@ function SectionBody({
           {slide.badge === "soccer-fours" && <SfBadge />}
           {slide.motion === "sf-stories" ? (
             <StoriesRibbon alt={slide.image.alt} />
+          ) : slide.motion === "ps-app" ? (
+            <PsAppLoop alt={slide.image.alt} />
           ) : slide.video ? (
             <Loop src={slide.video} image={slide.image} />
           ) : (
