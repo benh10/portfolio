@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { assetSrc } from "@/content/assets";
 
 /**
  * The Soccer Fours stories slide, animated like the deck (Figma set
@@ -11,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
  */
 const STORIES = Array.from(
   { length: 7 },
-  (_, i) => `/work/soccer-fours/stories/story${i + 1}-v1.webp`,
+  (_, i) => assetSrc(`soccer-fours/stories/story${i + 1}`),
 );
 const FILL = 1100; // ms the progress bar takes to fill
 const MOVE = 600; // ms the ribbon takes to move one card
@@ -151,7 +152,7 @@ export function StoriesRibbon({ alt }: { alt: string }) {
         </div>
         <div className="absolute top-[4.85%] left-[7.7%] flex items-center gap-[1.6cqw]">
           <img
-            src="/work/soccer-fours/stories/avatar-v1.webp"
+            src={assetSrc("soccer-fours/stories/avatar")}
             alt=""
             className="size-[7.9cqw] rounded-full"
           />

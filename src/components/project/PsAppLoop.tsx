@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { assetSrc } from "@/content/assets";
 
 /**
  * The Positive Space app slide, animated like the deck (Figma set
@@ -15,7 +16,7 @@ const H = 1080;
 const PHONES = [
   {
     x: 136,
-    src: "/work/positive-space/app-phone-1-v2.webp",
+    src: assetSrc("positive-space/app-phone-1"),
     w: 460,
     h: 861.5,
     ox: 50.5,
@@ -23,7 +24,7 @@ const PHONES = [
   },
   {
     x: 566,
-    src: "/work/positive-space/app-phone-2-v2.webp",
+    src: assetSrc("positive-space/app-phone-2"),
     w: 514.5,
     h: 916,
     ox: 78,
@@ -31,7 +32,7 @@ const PHONES = [
   },
   {
     x: 996,
-    src: "/work/positive-space/app-phone-3-v2.webp",
+    src: assetSrc("positive-space/app-phone-3"),
     w: 514.5,
     h: 916,
     ox: 78,
@@ -39,7 +40,7 @@ const PHONES = [
   },
   {
     x: 1426,
-    src: "/work/positive-space/app-phone-4-v2.webp",
+    src: assetSrc("positive-space/app-phone-4"),
     w: 514.5,
     h: 916,
     ox: 78,
