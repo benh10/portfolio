@@ -168,7 +168,11 @@ function SectionBody({
     case "image": {
       const picture = (
         <div style={{ backgroundColor: slide.background }}>
-          <Picture image={slide.image} sizes={FULL} />
+          {slide.video ? (
+            <Loop src={slide.video} image={slide.image} />
+          ) : (
+            <Picture image={slide.image} sizes={FULL} />
+          )}
         </div>
       );
       return (
@@ -237,6 +241,31 @@ function Picture({
   if (!crop || image.phone === false || image.w / image.h < 1.5) return img;
   return (
     <div className="max-md:aspect-[4/3] max-md:overflow-hidden">{img}</div>
+  );
+}
+
+/**
+ * A silent loop that plays as soon as the page opens (Ben Dec 16), with the
+ * image as its poster. Phones crop it to 4:3 like the other wide images.
+ */
+function Loop({ src, image }: { src: string; image: Img }) {
+  return (
+    <div className="max-md:aspect-[4/3] max-md:overflow-hidden">
+      <video
+        src={src}
+        poster={image.src}
+        width={image.w}
+        height={image.h}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-label={image.alt}
+        className="block h-auto w-full max-md:h-full max-md:object-cover"
+        style={{ objectPosition: image.phone || "center" }}
+      />
+    </div>
   );
 }
 

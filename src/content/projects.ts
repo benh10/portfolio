@@ -66,7 +66,15 @@ export type ProjectSlide =
       tiles: Tile[];
     }
   /** One wide image (a mockup, or a full-bleed slide) in the column. */
-  | { kind: "image"; step: string; image: Img; background?: string };
+  | {
+      kind: "image";
+      step: string;
+      image: Img;
+      background?: string;
+      /** A silent looping video that plays in place of the image, which
+       *  becomes its poster (Ben Dec 16: SPIL hall loop). */
+      video?: string;
+    };
 
 export type Project = {
   slug: string;
@@ -373,11 +381,19 @@ export const PROJECTS: Project[] = [
         "spil-expo/brand-world",
         "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
       ),
-      shot(
-        "Rollout · Wayfinding",
-        "spil-expo/wayfinding",
-        "A dark expo hall with an ESCAPE TO PLAY lightbox, colored floor lines and a Find your way sign",
-      ),
+      {
+        // The hall loop (Ben Dec 16): the tape tree grows on the LED wall,
+        // then ESCAPE, TO, PLAY cut on, beside the FIND THE FUN totem.
+        kind: "image",
+        step: "Rollout · Wayfinding",
+        image: {
+          src: "/work/spil-expo/wayfinding-loop.webp",
+          w: 1920,
+          h: 1080,
+          alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
+        },
+        video: "/work/spil-expo/wayfinding-loop.mp4",
+      },
       shot(
         "Rollout · Main stage",
         "spil-expo/main-stage",
