@@ -63,7 +63,7 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("projects", -1)}
-          className={`${enter("projects", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
+          className={`${enter("projects", -1).className ?? ""} imm-px text-(length:--bm-caption) text-ink-secondary`}
         >
           Case studies
         </h2>
@@ -93,7 +93,7 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("engineering", -1)}
-          className={`${enter("engineering", -1).className ?? ""} text-(length:--bm-caption) text-ink-secondary`}
+          className={`${enter("engineering", -1).className ?? ""} imm-px text-(length:--bm-caption) text-ink-secondary`}
         >
           Professional experience
         </h2>
@@ -141,7 +141,7 @@ function Thumb({
 
 function Caption({ title, line }: { title: string; line: string }) {
   return (
-    <span className="flex flex-col gap-[0.2em] text-(length:--bm-caption) leading-snug group-data-[view=slides]/view:text-(length:--bm-body)">
+    <span className="imm-px flex flex-col gap-[0.2em] text-(length:--bm-caption) leading-snug group-data-[view=slides]/view:text-(length:--bm-body)">
       <span className="font-medium">{title}</span>
       <span className="text-ink-secondary">{line}</span>
     </span>

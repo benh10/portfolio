@@ -37,6 +37,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: introOnceScript }} />
+        {/* Light mode if chosen before (dark is the default), before paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("bh-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`,
+          }}
+        />
       </head>
       <body>
         {children}

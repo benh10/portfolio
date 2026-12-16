@@ -370,3 +370,49 @@
   animation-duration: 0.15s;
   animation-timing-function: ease-out;
 }
+
+/*
+ * Dark and immersive (Ben Dec 15, 10 PM): the work close to full bleed, as
+ * on the deck slides. Dark is the default; the nav switch sets
+ * data-theme="light" on <html> (kept in localStorage, applied before paint).
+ * Home and About keep slim 8px edges between pieces; case studies
+ * (data-bleed marker) run the work edge to edge with text inset. On wide
+ * screens a 16:9 slide never gets taller than the screen under the header,
+ * and never wider than 2400px; the page fills either side.
+ */
+:root {
+  --imm-max: min(2400px, calc((100svh - 50px) * 16 / 9));
+  --bm-px: max(max(8px, 0.6vw), calc((100vw - var(--imm-max)) / 2));
+  --bm-gap: max(8px, 0.6vw);
+  /* Text inset: lines text up with the header on every page. */
+  --bm-tx: max(16px, 1.4vw, calc((100vw - var(--imm-max)) / 2 + 16px));
+}
+:root:has([data-bleed]) {
+  --bm-px: max(0px, calc((100vw - var(--imm-max)) / 2));
+  --bm-gap: 0px;
+}
+:root:not([data-theme="light"]) {
+  --color-page: #0e0e0e;
+  --color-placeholder: #f4f1ea12;
+  --color-ink: #f4f1ea;
+  --color-ink-secondary: #f4f1ea8c;
+  --color-ink-tertiary: #f4f1ea59;
+  --color-ink-label: #f4f1eaa6;
+  --color-hairline: #f4f1ea26;
+  --color-strong: #f4f1ea;
+  color-scheme: dark;
+}
+.imm-px {
+  padding-inline: calc(var(--bm-tx) - var(--bm-px));
+}
+:root:has([data-bleed]) .imm-pad {
+  padding: max(28px, 3vw) calc(var(--bm-tx) - var(--bm-px));
+  gap: max(8px, 0.6vw);
+}
+[data-view] > .absolute {
+  right: calc(var(--bm-tx) - var(--bm-px));
+}
+:root:not([data-theme="light"]) .theme-to-dark,
+:root[data-theme="light"] .theme-to-light {
+  display: none;
+}

@@ -20,7 +20,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
       <main className="px-(--bm-px) pt-[max(12px,1.6vw)] pb-[max(48px,5vw)]">
         <section
           aria-label="Intro"
-          className="pt-[max(16px,2vw)] pb-[max(48px,5vw)]"
+          className="imm-px pt-[max(16px,2vw)] pb-[max(48px,5vw)]"
         >
           <Intro lead={audience?.lead} />
         </section>

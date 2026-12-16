@@ -28,6 +28,8 @@ export function ProjectPage({
 
   return (
     <>
+      {/* The work runs edge to edge here (Ben Dec 15). */}
+      <span hidden data-bleed />
       <SiteHeader />
 
       <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]">
@@ -72,7 +74,7 @@ function Overview({
       <div className="load-in">
         <Picture image={project.first} sizes={FULL} priority />
       </div>
-      <div className="grid gap-(--bm-gap) md:grid-cols-3">
+      <div className="imm-pad grid gap-(--bm-gap) md:grid-cols-3">
         <div
           className={card}
           style={{ "--delay": "0.15s" } as React.CSSProperties}
@@ -153,7 +155,9 @@ function SectionBody({
           className="flex flex-col gap-[max(14px,1.4vw)]"
         >
           {slide.intro && (
-            <div className={`bm-text flex flex-col gap-[0.8em] ${BODY}`}>
+            <div
+              className={`imm-pad bm-text flex flex-col gap-[0.8em] ${BODY}`}
+            >
               {slide.intro.split("\n\n").map((para) => (
                 <p key={para}>{para}</p>
               ))}
@@ -196,7 +200,7 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
           className={`flex h-full flex-col justify-end gap-[max(8px,0.8vw)] ${t.span === 2 && tiles.length > 2 ? "md:col-span-2" : ""}`}
         >
           <Picture image={t.image} sizes="(min-width: 768px) 46vw, 100vw" />
-          {t.caption && <p className={CAPTION}>{t.caption}</p>}
+          {t.caption && <p className={`imm-px ${CAPTION}`}>{t.caption}</p>}
         </li>
       ))}
     </ul>
@@ -245,7 +249,7 @@ function NextProject({ project }: { project: Project }) {
   return (
     <nav
       aria-label="Next project"
-      className="mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] border-t border-ink/15 pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
+      className="imm-pad mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] border-t border-ink/15 pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
     >
       <span className={LABEL + " text-ink-secondary"}>Next project</span>
       <Link
