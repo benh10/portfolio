@@ -79,7 +79,6 @@ function Overview({
           className={card}
           style={{ "--delay": "0.15s" } as React.CSSProperties}
         >
-          <span className={`${LABEL} text-ink-secondary`}>The Brand</span>
           <h1 className={`${BODY} font-medium`}>{project.title}</h1>
           <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
         </div>
