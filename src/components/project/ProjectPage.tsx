@@ -15,9 +15,15 @@ import { Reveal } from "@/components/project/Reveal";
 export function ProjectPage({
   project,
   next,
+  opening,
 }: {
   project: Project;
   next: Project;
+  /**
+   * Lab (Ben Dec 15, first image options): a quieter first image. The jolt
+   * then follows the cards; "logo" puts the wordmark band first instead.
+   */
+  opening?: Img | "logo";
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -31,7 +37,12 @@ export function ProjectPage({
       <SiteHeader float />
 
       <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-(--bm-px) pb-[max(48px,5vw)] md:pt-[max(32px,2.6vw)]">
-        <Overview project={project} question={brief?.question} jolt={jolt} />
+        <Overview
+          project={project}
+          question={brief?.question}
+          jolt={jolt}
+          opening={opening}
+        />
         <Reveal />
 
         {project.slides.map((slide, i) => {
@@ -56,23 +67,48 @@ function Overview({
   project,
   question,
   jolt,
+  opening,
 }: {
   project: Project;
   question?: string;
   jolt?: Img;
+  opening?: Img | "logo";
 }) {
   const concept = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
       s.kind === "concept",
   );
+  const band = (first: boolean) => (
+    <div
+      className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
+      style={{ "--delay": first ? "0s" : "0.45s" } as React.CSSProperties}
+    >
+      <Image
+        src={`/work/${project.slug}/logo-hero.webp`}
+        alt={`The ${project.title} logo on its brand color`}
+        fill
+        sizes={FULL}
+        priority={first}
+        className="object-cover"
+      />
+    </div>
+  );
   const card =
     "load-in flex flex-col gap-[0.5em] rounded-[6px] bg-ink/[0.05] p-[max(16px,1.4vw)]";
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
-      {jolt && (
+      {opening === "logo" ? (
+        band(true)
+      ) : opening ? (
         <div className="load-in">
-          <Picture image={jolt} sizes={FULL} priority />
+          <Picture image={opening} sizes={FULL} priority />
         </div>
+      ) : (
+        jolt && (
+          <div className="load-in">
+            <Picture image={jolt} sizes={FULL} priority />
+          </div>
+        )
       )}
       <div className="grid gap-(--bm-gap) md:grid-cols-3">
         <div
@@ -106,18 +142,15 @@ function Overview({
           </div>
         )}
       </div>
-      <div
-        className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
-        style={{ "--delay": "0.45s" } as React.CSSProperties}
-      >
-        <Image
-          src={`/work/${project.slug}/logo-hero.webp`}
-          alt={`The ${project.title} logo on its brand color`}
-          fill
-          sizes={FULL}
-          className="object-cover"
-        />
-      </div>
+      {opening && jolt && (
+        <div
+          className="load-in"
+          style={{ "--delay": "0.45s" } as React.CSSProperties}
+        >
+          <Picture image={jolt} sizes={FULL} />
+        </div>
+      )}
+      {opening !== "logo" && band(false)}
     </section>
   );
 }
