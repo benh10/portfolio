@@ -21,10 +21,10 @@ export const ENGINEERING = [
   },
 ];
 
-// Tighter gutter between the two columns (Ben Dec 15). In the slides view
+// Grid view (Ben Dec 15): 2 across on phones and tablets, 3 on desktop. In the slides view
 // (WorkView, the default) each project gets the whole row at 16:9.
 const gridClass =
-  "grid gap-x-[max(12px,1.1vw)] gap-y-(--bm-gy) md:grid-cols-2 md:group-data-[view=slides]/view:grid-cols-1";
+  "grid grid-cols-2 gap-x-[max(10px,1.1vw)] gap-y-[max(20px,2.4vw)] lg:grid-cols-3 group-data-[view=slides]/view:grid-cols-1 group-data-[view=slides]/view:gap-y-(--bm-gy) lg:group-data-[view=slides]/view:grid-cols-1";
 const imgSizes = "92vw";
 
 /**
