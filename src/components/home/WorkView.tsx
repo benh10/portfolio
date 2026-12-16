@@ -3,28 +3,21 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
-type View = "slides" | "grid" | "index";
+type View = "slides" | "grid";
 const KEY = "bh-work-view";
 
 /**
  * Home work views (Ben Dec 15): "slides" (default) shows each project as a
  * full-width 16:9 slide; the grid icon switches to the two-column grid, the
- * list icon to the index (names, like the deck's Index slide).
+ * (Ben Dec 15: the index view was removed.)
  * The choice is kept for the visit; switching animates (Ben Dec 15).
  */
-export function WorkView({
-  children,
-  index,
-}: {
-  children: React.ReactNode;
-  /** The index view (Ben Dec 15): names in a list, like the deck's Index. */
-  index: React.ReactNode;
-}) {
+export function WorkView({ children }: { children: React.ReactNode }) {
   const [view, setView] = useState<View>("slides");
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(KEY);
-      const ok = saved === "grid" || saved === "slides" || saved === "index";
+      const ok = saved === "grid" || saved === "slides";
       // eslint-disable-next-line react-hooks/set-state-in-effect -- restore the saved view after hydration
       if (ok) setView(saved);
     } catch {}
@@ -61,18 +54,8 @@ export function WorkView({
           <rect x="3" y="13" width="8" height="8" rx="1" />
           <rect x="13" y="13" width="8" height="8" rx="1" />
         </ViewButton>
-        <ViewButton
-          label="Index"
-          on={view === "index"}
-          pick={() => pick("index")}
-        >
-          <rect x="3" y="4" width="4" height="4" rx="1" />
-          <rect x="3" y="10" width="4" height="4" rx="1" />
-          <rect x="3" y="16" width="4" height="4" rx="1" />
-          <path d="M10 6h11M10 12h11M10 18h11" />
-        </ViewButton>
       </div>
-      {view === "index" ? index : children}
+      {children}
     </div>
   );
 }
