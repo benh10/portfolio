@@ -3,16 +3,17 @@ import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 
 const ROW =
-  "grid grid-cols-[3em_1fr_auto] items-center gap-x-[max(12px,1.1vw)] py-[max(12px,1.2vw)] md:grid-cols-[1fr_3fr_auto]";
-const NUM = "font-mono text-(length:--bm-body) font-medium text-ink/30";
+  "grid grid-cols-[3em_1fr_auto] items-center gap-x-[max(12px,1.1vw)] py-[max(6px,0.55vw)] md:grid-cols-[1fr_3fr_auto]";
+const NUM = "font-mono text-(length:--bm-caption) font-medium text-ink/30";
 const NAME =
-  "font-headline text-[clamp(36px,5.4vw,104px)] leading-[0.95] font-extrabold uppercase";
+  "font-headline text-[clamp(26px,2.9vw,56px)] leading-none font-extrabold uppercase";
 const SQUARE =
-  "relative size-[clamp(28px,3.4vw,64px)] overflow-hidden rounded-[3px]";
+  "relative size-[clamp(20px,1.9vw,36px)] overflow-hidden rounded-[3px]";
 
 /**
  * Index view of the home work (Ben Dec 15), set like the deck's Index
- * slide: a number, the name large in Big Shoulders, and a square on the
+ * slide, compact so the whole list fits on one screen (Ben Dec 15): a
+ * number, the name in Big Shoulders, and a square on the
  * right (the brand color for case studies, the preview image for the
  * companies), with thin rules between rows.
  */
@@ -34,9 +35,9 @@ export function WorkIndex({
   const label = "text-(length:--bm-caption) text-ink-secondary";
   return (
     <div
-      className={`flex gap-(--bm-gy) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
+      className={`flex gap-[max(24px,2.4vw)] ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
-      <div className="flex flex-col gap-[max(24px,2.4vw)]">
+      <div className="flex flex-col gap-[max(10px,0.9vw)]">
         <h2 className={label}>Case studies</h2>
         <ol>
           {projects.map((p, i) => (
@@ -66,7 +67,7 @@ export function WorkIndex({
           ))}
         </ol>
       </div>
-      <div className="flex flex-col gap-[max(24px,2.4vw)]">
+      <div className="flex flex-col gap-[max(10px,0.9vw)]">
         <h2 className={label}>Professional experience</h2>
         <ol>
           {engineering.map((e, i) => (
