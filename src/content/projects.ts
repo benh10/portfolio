@@ -80,6 +80,10 @@ export type Project = {
   slides: ProjectSlide[];
   /** The large preview on the home page's project list. */
   cover: Img;
+  /** First image of the case study: a quiet concept image that shows a
+   *  little of the brand without giving the work away (Ben, Dec 15). The
+   *  jolt follows the overview cards. */
+  first: Img;
   /** A working coded site, shown live in a phone frame after the slide
    *  with this step, with a button to open it full screen. */
   liveSite?: { src: string; afterStep: string; title: string };
@@ -144,6 +148,12 @@ const shot = (
 export const PROJECTS: Project[] = [
   {
     slug: "soccer-fours",
+    first: fixed(
+      "soccer-fours/concept-photo",
+      3200,
+      1800,
+      "Keep It Moving: the concept",
+    ),
     title: "Soccer Fours",
     blurb: "A new brand for a San Francisco 4v4 pickup soccer club.",
     summary:
@@ -230,6 +240,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "keen",
+    first: fixed("keen/first-concept", 3200, 1800, "The Beg Face: the concept"),
     title: "Keen Dog Treats",
     blurb: "Packaging and a website for Melbourne dog treats.",
     summary:
@@ -300,6 +311,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "spil-expo",
+    first: fixed(
+      "spil-expo/concept-tape",
+      3200,
+      1800,
+      "Escape to Play: the concept",
+    ),
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
     summary: "A new gaming expo in Copenhagen looking for its identity.",
@@ -363,6 +380,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "positive-space",
+    first: fixed(
+      "positive-space/first-concept",
+      3200,
+      1800,
+      "Fill in the Blank: the concept",
+    ),
     title: "Positive Space",
     blurb: "A brand and booking app for Sheffield creatives.",
     summary:
