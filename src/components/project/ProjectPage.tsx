@@ -72,7 +72,11 @@ function Overview({
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
       <div className="load-in">
-        <Picture image={project.first} sizes={FULL} priority />
+        {project.firstVideo ? (
+          <Loop src={project.firstVideo} image={project.first} />
+        ) : (
+          <Picture image={project.first} sizes={FULL} priority />
+        )}
       </div>
       <div className="imm-pad grid gap-(--bm-gap) md:grid-cols-3">
         <div
@@ -111,18 +115,20 @@ function Overview({
           <Picture image={jolt} sizes={FULL} />
         </div>
       )}
-      <div
-        className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
-        style={{ "--delay": "0.55s" } as React.CSSProperties}
-      >
-        <Image
-          src={`/work/${project.slug}/logo-hero.webp`}
-          alt={`The ${project.title} logo on its brand color`}
-          fill
-          sizes={FULL}
-          className="object-cover"
-        />
-      </div>
+      {project.logoBand !== false && (
+        <div
+          className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
+          style={{ "--delay": "0.55s" } as React.CSSProperties}
+        >
+          <Image
+            src={`/work/${project.slug}/logo-hero.webp`}
+            alt={`The ${project.title} logo on its brand color`}
+            fill
+            sizes={FULL}
+            className="object-cover"
+          />
+        </div>
+      )}
     </section>
   );
 }

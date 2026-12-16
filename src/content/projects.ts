@@ -92,6 +92,11 @@ export type Project = {
    *  little of the brand without giving the work away (Ben, Dec 15). The
    *  jolt follows the overview cards. */
   first: Img;
+  /** A silent loop that plays in place of `first`, which becomes its
+   *  poster (Ben Dec 16: SPIL hall loop as the page's splash). */
+  firstVideo?: string;
+  /** false hides the wordmark band after the jolt (Ben Dec 16: SPIL). */
+  logoBand?: false;
   /** A working coded site, shown live in a phone frame after the slide
    *  with this step, with a button to open it full screen. */
   liveSite?: { src: string; afterStep: string; title: string };
@@ -325,12 +330,16 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "spil-expo",
-    first: fixed(
-      "spil-expo/concept-tape",
-      3200,
-      1800,
-      "Escape to Play: the concept",
-    ),
+    // The hall loop is the splash (Ben Dec 16): the tape tree grows on the
+    // LED wall, then ESCAPE, TO, PLAY cut on, beside the FIND THE FUN totem.
+    first: {
+      src: "/work/spil-expo/wayfinding-loop.webp",
+      w: 1920,
+      h: 1080,
+      alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
+    },
+    firstVideo: "/work/spil-expo/wayfinding-loop.mp4",
+    logoBand: false,
     title: "SPIL Gaming Expo",
     blurb: "An identity for a new Copenhagen gaming expo.",
     summary:
@@ -381,19 +390,11 @@ export const PROJECTS: Project[] = [
         "spil-expo/brand-world",
         "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
       ),
-      {
-        // The hall loop (Ben Dec 16): the tape tree grows on the LED wall,
-        // then ESCAPE, TO, PLAY cut on, beside the FIND THE FUN totem.
-        kind: "image",
-        step: "Rollout · Wayfinding",
-        image: {
-          src: "/work/spil-expo/wayfinding-loop.webp",
-          w: 1920,
-          h: 1080,
-          alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
-        },
-        video: "/work/spil-expo/wayfinding-loop.mp4",
-      },
+      shot(
+        "Rollout · Wayfinding",
+        "spil-expo/wayfinding",
+        "A dark expo hall with an ESCAPE TO PLAY lightbox, colored floor lines and a Find your way sign",
+      ),
       shot(
         "Rollout · Main stage",
         "spil-expo/main-stage",
