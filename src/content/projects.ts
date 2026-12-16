@@ -267,156 +267,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: "keen",
-    first: fixed(
-      "keen/first-concept-v2",
-      3200,
-      1800,
-      "The Beg Face: the concept",
-    ),
-    title: "Keen Dog Treats",
-    blurb: "Packaging and a website for Melbourne dog treats.",
-    summary:
-      "Human-grade, organic dog treats baked in Melbourne by a lowbrow artist and baker, who first made them for his rescue dog, Billie.",
-    color: "#e8702a",
-    liveSite: {
-      src: "/sites/keen",
-      afterStep: "Rollout · Website",
-      title: "The Keen site, live",
-    },
-    cover: fixed(
-      "keen/brand-world",
-      1920,
-      1080,
-      "Three Keen biscuit pouches, a kraft box and bowls of bone biscuits, top down",
-    ),
-    slides: [
-      { kind: "cover", step: "Cover", color: "#e8702a" },
-      {
-        kind: "brief",
-        step: "Brief",
-        question:
-          "How could a brand identity pay homage to lowbrow art and Melbourne origins, for local, ingredient-reading dog owners who spoil their dogs?",
-      },
-      {
-        kind: "concept",
-        step: "Concept",
-        name: "The Beg Face",
-        text: "The look every dog pulls the second it hears the bag. Treats this good make even a well-behaved dog lose its manners.",
-        photo: img(
-          "keen/concept-beg-face",
-          "Billie, an illustrated brown dog, peeking up over the bottom edge with big begging eyes, on orange",
-        ),
-        tone: "light",
-      },
-      shot(
-        "Rollout · Packaging",
-        "keen/packaging",
-        "A Keen Duck Confit & Caviar biscuit pouch, front and back, with bone biscuits on cream",
-      ),
-      shot(
-        "Concept · Sketches",
-        "keen/sketches",
-        "Process sketches: Keen and Gimme Treats name lettering, pouch thumbnails with peeking dogs, and website wireframes",
-      ),
-      shot(
-        "Rollout · Website",
-        "keen/website-v2",
-        "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
-        false,
-      ),
-      shot(
-        "Identity · Color",
-        "keen/color-v3",
-        "Three dog owners in persimmon, coral and turmeric with their three dogs, beside the Keen palette: Pink #DA4F6C, Turmeric #D9A520, Persimmon #E8702A, Cream #FAF6EC, Ink #111111",
-      ),
-      shot(
-        "Rollout · Pouches",
-        "keen/jolt-v2",
-        "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
-      ),
-      shot(
-        "Rollout · Merch",
-        "keen/closer",
-        "Two cream Keen tees on hangers against orange: a small logo on the front, GOOD DOG GONE BAD on the back",
-      ),
-    ],
-  },
-  {
-    slug: "spil-expo",
-    // The hall loop is the splash (Ben Dec 16): the tape tree grows on the
-    // LED wall, then ESCAPE, TO, PLAY cut on, beside the FIND THE FUN totem.
-    first: {
-      src: "/work/spil-expo/wayfinding-loop.webp",
-      w: 1920,
-      h: 1080,
-      alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
-    },
-    firstVideo: "/work/spil-expo/wayfinding-loop.mp4",
-    logoBand: false,
-    title: "SPIL Gaming Expo",
-    blurb: "An identity for a new Copenhagen gaming expo.",
-    summary:
-      "A new gaming expo in Copenhagen looking for an identity that feels distinctively gaming without the clichés, for newcomers and veterans alike.",
-    color: "#00d75e",
-    cover: fixed(
-      "spil-expo/cover-simple",
-      1920,
-      1080,
-      "A Player lanyard badge, a loose pin and a Collect all six pin card on SPIL blue",
-    ),
-    slides: [
-      { kind: "cover", step: "Cover", color: "#00d75e" },
-      {
-        kind: "brief",
-        step: "Brief",
-        question:
-          "How could a gaming expo have a distinctively gaming identity without feeling cliché for both newcomers and veterans?",
-      },
-      {
-        kind: "concept",
-        step: "Concept",
-        name: "Escape to Play",
-        text: "Bringing the visual language of video games, like skill trees, maps and patterns, to the real world with shapes built with neon tape.",
-        photo: img(
-          "spil-expo/concept-tape",
-          "A skill tree of black and neon tape branching in from the top right corner",
-        ),
-        tone: "dark",
-      },
-      shot(
-        "Rollout · Posters",
-        "spil-expo/posters",
-        "A wall of ESCAPE TO PLAY posters in blue, red and green, with a passer-by blurred in front",
-      ),
-      shot(
-        "Concept · Sketches",
-        "spil-expo/sketches",
-        "Pencil sketches of ESCAPE TO PLAY posters: type layouts, tape triangles, a skill tree, READY SET PLAY and HIGH SCORE",
-      ),
-      shot(
-        "Concept · Generator",
-        "spil-expo/generator",
-        "Eight different radial skill trees of neon tape, each made by the pattern generator",
-      ),
-      shot(
-        "Rollout · Brand world",
-        "spil-expo/brand-world",
-        "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
-      ),
-      shot(
-        "Rollout · Main stage",
-        "spil-expo/main-stage",
-        "A theater stage screen announcing a speaker, Sofie Larsen: The maths of happy accidents",
-      ),
-      shot(
-        "Rollout · Merch",
-        "spil-expo/merch-v2",
-        "Three SPIL merch shots: a white tee printed with tape glyphs on red, a FIND THE FUN tote with a maze map on blue, and a black SPIL 2027 tee on green",
-      ),
-    ],
-  },
-  {
     slug: "positive-space",
     first: fixed(
       "positive-space/first-concept",
@@ -508,6 +358,156 @@ export const PROJECTS: Project[] = [
           },
         ],
       },
+    ],
+  },
+  {
+    slug: "spil-expo",
+    // The hall loop is the splash (Ben Dec 16): the tape tree grows on the
+    // LED wall, then ESCAPE, TO, PLAY cut on, beside the FIND THE FUN totem.
+    first: {
+      src: "/work/spil-expo/wayfinding-loop.webp",
+      w: 1920,
+      h: 1080,
+      alt: "A dark expo hall where a skill tree of tape grows across a giant LED wall and ESCAPE TO PLAY appears word by word, beside a FIND THE FUN wayfinding totem",
+    },
+    firstVideo: "/work/spil-expo/wayfinding-loop.mp4",
+    logoBand: false,
+    title: "SPIL Gaming Expo",
+    blurb: "An identity for a new Copenhagen gaming expo.",
+    summary:
+      "A new gaming expo in Copenhagen looking for an identity that feels distinctively gaming without the clichés, for newcomers and veterans alike.",
+    color: "#00d75e",
+    cover: fixed(
+      "spil-expo/cover-simple",
+      1920,
+      1080,
+      "A Player lanyard badge, a loose pin and a Collect all six pin card on SPIL blue",
+    ),
+    slides: [
+      { kind: "cover", step: "Cover", color: "#00d75e" },
+      {
+        kind: "brief",
+        step: "Brief",
+        question:
+          "How could a gaming expo have a distinctively gaming identity without feeling cliché for both newcomers and veterans?",
+      },
+      {
+        kind: "concept",
+        step: "Concept",
+        name: "Escape to Play",
+        text: "Bringing the visual language of video games, like skill trees, maps and patterns, to the real world with shapes built with neon tape.",
+        photo: img(
+          "spil-expo/concept-tape",
+          "A skill tree of black and neon tape branching in from the top right corner",
+        ),
+        tone: "dark",
+      },
+      shot(
+        "Rollout · Posters",
+        "spil-expo/posters",
+        "A wall of ESCAPE TO PLAY posters in blue, red and green, with a passer-by blurred in front",
+      ),
+      shot(
+        "Concept · Sketches",
+        "spil-expo/sketches",
+        "Pencil sketches of ESCAPE TO PLAY posters: type layouts, tape triangles, a skill tree, READY SET PLAY and HIGH SCORE",
+      ),
+      shot(
+        "Concept · Generator",
+        "spil-expo/generator",
+        "Eight different radial skill trees of neon tape, each made by the pattern generator",
+      ),
+      shot(
+        "Rollout · Brand world",
+        "spil-expo/brand-world",
+        "A red Press lanyard badge, a wallet pass on a phone and a Collect all six pin card on blue",
+      ),
+      shot(
+        "Rollout · Main stage",
+        "spil-expo/main-stage",
+        "A theater stage screen announcing a speaker, Sofie Larsen: The maths of happy accidents",
+      ),
+      shot(
+        "Rollout · Merch",
+        "spil-expo/merch-v2",
+        "Three SPIL merch shots: a white tee printed with tape glyphs on red, a FIND THE FUN tote with a maze map on blue, and a black SPIL 2027 tee on green",
+      ),
+    ],
+  },
+  {
+    slug: "keen",
+    first: fixed(
+      "keen/first-concept-v2",
+      3200,
+      1800,
+      "The Beg Face: the concept",
+    ),
+    title: "Keen Dog Treats",
+    blurb: "Packaging and a website for Melbourne dog treats.",
+    summary:
+      "Human-grade, organic dog treats baked in Melbourne by a lowbrow artist and baker, who first made them for his rescue dog, Billie.",
+    color: "#e8702a",
+    liveSite: {
+      src: "/sites/keen",
+      afterStep: "Rollout · Website",
+      title: "The Keen site, live",
+    },
+    cover: fixed(
+      "keen/brand-world",
+      1920,
+      1080,
+      "Three Keen biscuit pouches, a kraft box and bowls of bone biscuits, top down",
+    ),
+    slides: [
+      { kind: "cover", step: "Cover", color: "#e8702a" },
+      {
+        kind: "brief",
+        step: "Brief",
+        question:
+          "How could a brand identity pay homage to lowbrow art and Melbourne origins, for local, ingredient-reading dog owners who spoil their dogs?",
+      },
+      {
+        kind: "concept",
+        step: "Concept",
+        name: "The Beg Face",
+        text: "The look every dog pulls the second it hears the bag. Treats this good make even a well-behaved dog lose its manners.",
+        photo: img(
+          "keen/concept-beg-face",
+          "Billie, an illustrated brown dog, peeking up over the bottom edge with big begging eyes, on orange",
+        ),
+        tone: "light",
+      },
+      shot(
+        "Rollout · Packaging",
+        "keen/packaging",
+        "A Keen Duck Confit & Caviar biscuit pouch, front and back, with bone biscuits on cream",
+      ),
+      shot(
+        "Concept · Sketches",
+        "keen/sketches",
+        "Process sketches: Keen and Gimme Treats name lettering, pouch thumbnails with peeking dogs, and website wireframes",
+      ),
+      shot(
+        "Rollout · Website",
+        "keen/website-v2",
+        "The Keen website on a laptop and a phone: The good stuff, no table manners required, with three dogs peeking up",
+        false,
+      ),
+      shot(
+        "Identity · Color",
+        "keen/color-v3",
+        "Three dog owners in persimmon, coral and turmeric with their three dogs, beside the Keen palette: Pink #DA4F6C, Turmeric #D9A520, Persimmon #E8702A, Cream #FAF6EC, Ink #111111",
+      ),
+      shot(
+        "Rollout · Pouches",
+        "keen/jolt-v2",
+        "Three Keen biscuit pouches in orange, pink and yellow in front of a kraft box, with bowls of bone biscuits",
+      ),
+      shot(
+        "Rollout · Merch",
+        "keen/closer",
+        "Two cream Keen tees on hangers against orange: a small logo on the front, GOOD DOG GONE BAD on the back",
+      ),
     ],
   },
 ];
