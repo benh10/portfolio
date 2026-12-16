@@ -30,7 +30,7 @@ export function ProjectPage({
     <>
       <SiteHeader float />
 
-      <main className="flex flex-col gap-[max(28px,3vw)] px-(--bm-px) pt-(--bm-px) pb-[max(48px,5vw)] md:pt-[max(32px,2.6vw)]">
+      <main className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-(--bm-px) pb-[max(48px,5vw)] md:pt-[max(32px,2.6vw)]">
         <Overview project={project} question={brief?.question} jolt={jolt} />
         <Reveal />
 
@@ -79,8 +79,10 @@ function Overview({
           className={card}
           style={{ "--delay": "0.15s" } as React.CSSProperties}
         >
-          <h1 className={`${BODY} font-medium`}>{project.title}</h1>
-          <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
+          <div className={`${BODY} text-ink-secondary`}>
+            <h1 className={`inline text-ink ${NAME}`}>{project.title}.</h1>{" "}
+            {project.summary}
+          </div>
         </div>
         {question && (
           <div
@@ -88,7 +90,7 @@ function Overview({
             style={{ "--delay": "0.25s" } as React.CSSProperties}
           >
             <h2 className={`${LABEL} text-ink-secondary`}>The Challenge</h2>
-            <p className={`${BODY} font-medium`}>{question}</p>
+            <p className={`${BODY} text-ink-secondary`}>{question}</p>
           </div>
         )}
         {concept && (
@@ -97,8 +99,10 @@ function Overview({
             style={{ "--delay": "0.35s" } as React.CSSProperties}
           >
             <h2 className={`${LABEL} text-ink-secondary`}>The Solution</h2>
-            <p className={`${BODY} font-medium`}>{concept.name}</p>
-            <p className={`${BODY} text-ink-secondary`}>{concept.text}</p>
+            <p className={`${BODY} text-ink-secondary`}>
+              <strong className={`text-ink ${NAME}`}>{concept.name}.</strong>{" "}
+              {concept.text}
+            </p>
           </div>
         )}
       </div>
@@ -119,6 +123,8 @@ function Overview({
 }
 
 const BODY = "text-(length:--bm-body) leading-[1.55]";
+// Brand and concept names run into their text, in ink (Ben Dec 15).
+const NAME = "font-semibold";
 const CAPTION = "text-(length:--bm-caption) leading-snug text-ink-secondary";
 const LABEL = "text-(length:--bm-caption) font-medium";
 const FULL = "(min-width: 768px) 92vw, 100vw";

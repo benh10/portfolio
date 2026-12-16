@@ -293,7 +293,10 @@
   --bm-m: max(20px, 4vw); /* page margin */
   --bm-gx: max(16px, 2.4vw); /* gutter between the two columns */
   --bm-gy: max(32px, 3.6vw); /* space between rows of the grid */
-  --bm-gap: max(12px, 1.4vw); /* image grid gap on project pages */
+  --bm-gap: max(
+    10px,
+    1vw
+  ); /* gaps between pieces on project pages (Ben Dec 15: tighter) */
   --bm-caption: clamp(14px, 1.05vw, 17px);
   --bm-body: clamp(16px, 1.3vw, 21px);
   --bm-bio: clamp(22px, 2.3vw, 38px);
