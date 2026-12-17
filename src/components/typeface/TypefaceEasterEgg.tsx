@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { PeekTrigger } from "../PeekTrigger";
 import { layout } from "./glyphs";
-import { TF_ACCENT as ACCENT, TypeWord } from "./TypeWord";
+import { TF_ACCENT as ACCENT, TF_YELLOW, TypeWord } from "./TypeWord";
 
 const WORDS = ["CASE", "STUDY"];
 const SPAN = Math.max(...WORDS.map((w) => layout(w).width));
@@ -28,7 +28,10 @@ export function TypefaceEasterEgg({
       onExpand={() => router.push("/typeface")}
       preview={(round) => (
         // Ben Dec 17: CASE / STUDY, built line by line
-        <span className="flex size-full flex-col justify-center gap-[6%] px-[16%]">
+        <span
+          className="flex size-full flex-col justify-center gap-[6%] px-[16%] text-[#111]"
+          style={{ background: TF_YELLOW }}
+        >
           {WORDS.map((w, i) => (
             <TypeWord
               key={`${w}-${round}`}

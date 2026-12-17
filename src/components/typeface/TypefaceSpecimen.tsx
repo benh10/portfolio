@@ -85,8 +85,11 @@ export function TypefaceSpecimen() {
       <Explainer />
       <Inspiration />
       <Sketches />
-      <Final />
-      <TypeBento />
+      {/* Ben Dec 17: Final and the specimen rows read as one block */}
+      <div className="flex flex-col gap-(--bm-gap)">
+        <Final />
+        <TypeBento />
+      </div>
       <Alphabet />
     </div>
   );
