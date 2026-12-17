@@ -1429,48 +1429,59 @@ export function createHoops(
     reticle.visible = false;
     scene.add(reticle);
   }
-  // Aim spot (Ben, Dec 17: "really hard to know where we are aiming"): a
-  // soft round shadow on the backboard, just above the rim, sliding with
-  // your aim. It reads like the ball's shadow, not a game reticle.
-  const aimSpot = (() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const g = c.getContext("2d")!;
-    const r = g.createRadialGradient(64, 64, 0, 64, 64, 62);
-    // a soft ball-sized shadow, as if the sun behind you threw the ball's
-    // shadow onto the board where it's headed
-    r.addColorStop(0, "rgba(52,34,24,0.95)");
-    r.addColorStop(0.55, "rgba(52,34,24,0.8)");
-    r.addColorStop(1, "rgba(58,40,30,0)");
-    g.fillStyle = r;
-    g.fillRect(0, 0, 128, 128);
+  // Rim light (Ben, Dec 17: something more interesting than the board
+  // shadow): the rim catches a warm glint on the side your shot is headed.
+  // Dead center, the whole rim glows softly; aim off and the light gathers
+  // on that side. It brightens as the release rings close.
+  const rimLight = (() => {
     const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.3, 0.3),
-      new THREE.MeshBasicMaterial({
-        map: new THREE.CanvasTexture(c),
+      new THREE.TorusGeometry(RIM_R, RIM_TUBE * 2.4, 8, 96),
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uDir: { value: new THREE.Vector2(0, 1) },
+          uK: { value: 0 },
+          uGlow: { value: 0.6 },
+          uColor: { value: new THREE.Color("#ffd58a") },
+        },
+        vertexShader: `varying vec2 vP;
+          void main() {
+            vP = position.xy;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: `varying vec2 vP;
+          uniform vec2 uDir; uniform float uK; uniform float uGlow;
+          uniform vec3 uColor;
+          void main() {
+            float side = max(0.0, dot(normalize(vP), uDir));
+            float i = mix(0.45, pow(side, 4.0) * 1.15, uK) * uGlow;
+            // painted, not neon: two flat steps
+            float a = i > 0.5 ? 0.95 : i > 0.18 ? 0.5 : 0.0;
+            gl_FragColor = vec4(uColor, a);
+          }`,
         transparent: true,
         depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -4,
+        blending: THREE.AdditiveBlending,
       }),
     );
-    m.renderOrder = 5;
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(0, RIM_Y, 0);
+    m.renderOrder = 7;
     m.visible = false;
     scene.add(m);
     return m;
   })();
   const updateReticle = () => {
     reticle.visible = false;
-    aimSpot.visible = hovering && !flying && !touchMode && !dribbling;
-    if (!aimSpot.visible) return;
-    const x = Math.max(
-      -BOARD_W / 2 + 0.12,
-      Math.min(BOARD_W / 2 - 0.12, aimRight().x * aimOffset() * 1.15),
-    );
-    aimSpot.position.set(x, RIM_Y + 0.32, BOARD_Z + 0.012);
-    const mat = aimSpot.material as THREE.MeshBasicMaterial;
-    // it brightens as you rise toward the top of the jump
-    mat.opacity = 0.85 + 0.15 * (charge ? charge.p : 0);
+    rimLight.visible = hovering && !flying && !touchMode && !dribbling;
+    if (!rimLight.visible) return;
+    const u = (rimLight.material as THREE.ShaderMaterial).uniforms;
+    // where the shot would come down, relative to the rim's center
+    const a = aimRight().multiplyScalar(aimOffset());
+    const off = Math.hypot(a.x, a.z);
+    // the torus lies flat: its local y is world -z
+    if (off > 1e-4) u.uDir.value.set(a.x / off, -a.z / off);
+    u.uK.value = Math.min(1, off / (RIM_R * 0.6));
+    u.uGlow.value = 0.6 + 0.6 * (charge ? charge.p : 0);
   };
 
   const arcPts = 9;
@@ -1519,64 +1530,72 @@ export function createHoops(
       .addScaledVector(right, -BALL_R * 0.45);
   };
 
-  // the trail (Ben, Dec 17): the ball leaves a soft fading line of dots, so
-  // you see your real arc and adjust the next shot
-  const TRAIL_N = 180;
-  const TRAIL_OFF = true;
-  const trailGeo = new THREE.BufferGeometry();
-  const trailPos = new Float32Array(TRAIL_N * 3);
-  const trailCol = new Float32Array(TRAIL_N * 4);
-  trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
-  trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 4));
-  trailGeo.setDrawRange(0, 0);
-  const trail = new THREE.Points(
-    trailGeo,
-    new THREE.PointsMaterial({
-      size: 5 * Math.min(window.devicePixelRatio || 1, 2),
-      sizeAttenuation: false,
-      map: new THREE.CanvasTexture(dot),
-      vertexColors: true,
-      transparent: true,
-      alphaTest: 0.01,
-      depthWrite: false,
-    }),
-  );
-  trail.frustumCulled = false;
-  scene.add(trail);
-  const trailPts: { x: number; y: number; z: number; t: number }[] = [];
+  // the painted arc (Ben, Dec 17: rim light + painted arc): after release
+  // the ball leaves a cream brushstroke along its real path, like the
+  // court's painted lines, so you can read the shot and adjust the next one.
+  // It holds while the ball flies, then fades.
+  const TRAIL_N = 160;
+  const strokeMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uFade: { value: 1 },
+      uColor: { value: new THREE.Color(PALETTE.cream) },
+    },
+    vertexShader: `varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `varying vec2 vUv;
+      uniform float uFade; uniform vec3 uColor;
+      void main() {
+        // dry-brush streaks along the stroke, a soft start at the hands,
+        // fuller toward the ball
+        float streak = 0.72 + 0.28 * sin(vUv.y * 37.0 + sin(vUv.x * 9.0) * 3.0);
+        float a = smoothstep(0.0, 0.12, vUv.x) * (0.35 + 0.5 * vUv.x) * streak;
+        gl_FragColor = vec4(uColor, a * uFade);
+      }`,
+    transparent: true,
+    depthWrite: false,
+  });
+  const stroke = new THREE.Mesh(new THREE.BufferGeometry(), strokeMat);
+  stroke.frustumCulled = false;
+  stroke.renderOrder = 4;
+  stroke.visible = false;
+  scene.add(stroke);
+  const trailPts: THREE.Vector3[] = [];
   let trailLast = 0;
   let trailEnd = 0;
+  let trailBuilt = 0;
   const clearTrail = () => {
     trailPts.length = 0;
     trailEnd = 0;
+    trailBuilt = 0;
   };
-  // true while the trail still needs frames
+  // true while the stroke still needs frames
   const updateTrail = (now: number) => {
-    // Ben, Dec 17: no trail after all
-    trail.visible = false;
-    trailBusy = false;
-    if (TRAIL_OFF) return;
-    if (flying && now - trailLast > 14 && trailPts.length < TRAIL_N) {
+    if (!opts.sideView || touchMode) {
+      stroke.visible = false;
+      trailBusy = false;
+      return;
+    }
+    if (flying && now - trailLast > 16 && trailPts.length < TRAIL_N) {
       trailLast = now;
-      trailPts.push({ x: ball.p.x, y: ball.p.y, z: ball.p.z, t: now });
+      trailPts.push(ball.p.clone());
       trailEnd = now;
     }
     const n = trailPts.length;
-    // hold while it flies, then fade out over 1.4 s
-    const fade = flying ? 1 : Math.max(0, 1 - (now - trailEnd) / 1400);
-    for (let i = 0; i < n; i++) {
-      const q = trailPts[i];
-      trailPos.set([q.x, q.y, q.z], i * 3);
-      // the tail is fainter than the head
-      const a = 0.9 * fade * (0.3 + 0.7 * ((i + 1) / n));
-      trailCol.set([1, 1, 1, a], i * 4);
+    // rebuild the tube every few points (cheap: a few hundred triangles)
+    if (n >= 4 && n - trailBuilt >= 3) {
+      trailBuilt = n;
+      const curve = new THREE.CatmullRomCurve3(trailPts);
+      stroke.geometry.dispose();
+      stroke.geometry = new THREE.TubeGeometry(curve, n * 2, 0.02, 6);
     }
-    trailGeo.setDrawRange(0, n);
-    trailGeo.attributes.position.needsUpdate = true;
-    trailGeo.attributes.color.needsUpdate = true;
-    trail.visible = n > 0 && fade > 0;
-    if (!trail.visible && !flying) trailPts.length = 0;
-    trailBusy = trail.visible;
+    const fade = flying ? 1 : Math.max(0, 1 - (now - trailEnd) / 1600);
+    strokeMat.uniforms.uFade.value = fade;
+    stroke.visible = n >= 4 && fade > 0;
+    if (!stroke.visible && !flying && n) clearTrail();
+    trailBusy = stroke.visible;
   };
   let trailBusy = false;
 
