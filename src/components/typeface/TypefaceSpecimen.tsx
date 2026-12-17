@@ -5,9 +5,9 @@ import { GLYPHS, layout } from "./glyphs";
 import { TF_ACCENT, TypeWord } from "./TypeWord";
 
 const ALPHABET = Object.keys(GLYPHS).sort();
-const DEMO = ["A", "M", "S", "R", "Y", "E"];
-const ROW1 = ALPHABET.slice(0, 6).join("");
-const ROW2 = ALPHABET.slice(6).join("");
+const DEMO = ["A", "M", "S", "R", "Y", "T"];
+const ROW1 = ALPHABET.slice(0, 8).join("");
+const ROW2 = ALPHABET.slice(8).join("");
 const ROW_SPAN = Math.max(layout(ROW1).width, layout(ROW2).width);
 
 /** Replays its child's build each time it scrolls into view. */
@@ -123,13 +123,9 @@ function Alphabet() {
       <h2 className="font-headline text-(length:--bm-title) leading-none font-extrabold">
         Alphabet
       </h2>
-      <ul className="grid grid-cols-3 gap-px overflow-hidden rounded-md bg-hairline sm:grid-cols-5 lg:grid-cols-7">
+      <ul className="grid grid-cols-3 gap-px overflow-hidden rounded-md bg-hairline sm:grid-cols-5">
         {ALPHABET.map((ch) => (
           <Cell key={ch} ch={ch} />
-        ))}
-        {/* fill out the last row so no grey shows through */}
-        {Array.from({ length: 21 - ALPHABET.length }, (_, i) => (
-          <li key={`e${i}`} aria-hidden="true" className="bg-page" />
         ))}
       </ul>
     </section>
@@ -150,7 +146,7 @@ function Cell({ ch }: { ch: string }) {
 }
 
 function Tester() {
-  const [text, setText] = useState("HOUSE");
+  const [text, setText] = useState("CASE STUDY");
   return (
     <section aria-label="Try it" className="flex flex-col gap-[max(20px,2vw)]">
       <h2 className="font-headline text-(length:--bm-title) leading-none font-extrabold">

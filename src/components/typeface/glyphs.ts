@@ -2,8 +2,9 @@
  * Ben's Shillington display typeface (DF15, Oct 2026): letters built like a
  * Case Study House from one kit of parts on one grid. Thick walls on the
  * left, thin 10-unit roofs, floors, crossbars and posts everywhere else,
- * struts as walls sheared at 1:3. Traced from his Illustrator artboard
- * (CASEYOHIFURLMO, with the final hanging-post M).
+ * struts as walls sheared at 1:3. Shapes taken straight from his final
+ * Illustrator file (Untitled-5.ai, Oct 12: CASEYDHIFURLMOT), snapped to
+ * the 5-unit grid. 15 letters so far: A C D E F H I L M O R S T U Y.
  *
  * Units: cap height 240, y grows down from the cap line. Each part is either
  * a "wall" (rises from its base) or a "plane" (slides in from the right),
@@ -16,7 +17,7 @@ export type Part =
 export type Glyph = { width: number; parts: Part[] };
 
 export const CAP = 240;
-export const TRACK = 100; // space between letters
+export const TRACK = 80; // space between letters (Ben's HELLO setting)
 
 const wall = (x: number, y: number, w: number, h: number): Part => ({
   kind: "wall",
@@ -40,88 +41,120 @@ export const GLYPHS: Record<string, Glyph> = {
       {
         kind: "strut",
         points: [
-          [80, 0],
-          [145, 0],
           [65, 240],
           [0, 240],
+          [80, 0],
+          [145, 0],
         ],
       },
-      wall(330, 0, 10, 240),
-      plane(80, 0, 260),
-      plane(30, 150, 310),
+      plane(125, 0, 215, 10),
+      plane(60, 150, 280, 10),
+      wall(330, 5, 10, 235),
     ],
   },
   C: {
     width: 340,
-    parts: [wall(0, 0, 65, 240), plane(0, 0, 340), plane(0, 230, 340)],
+    parts: [
+      wall(0, 0, 65, 240),
+      plane(65, 0, 275, 10),
+      plane(65, 230, 275, 10),
+    ],
+  },
+  D: {
+    width: 340,
+    parts: [
+      wall(0, 10, 65, 220),
+      plane(0, 0, 340, 10),
+      plane(0, 230, 340, 10),
+      wall(330, 10, 10, 220),
+    ],
   },
   E: {
     width: 340,
     parts: [
       wall(0, 0, 65, 240),
-      plane(0, 0, 340),
-      plane(0, 150, 265),
-      plane(0, 230, 340),
+      plane(65, 150, 200, 10),
+      plane(65, 0, 275, 10),
+      plane(65, 230, 275, 10),
     ],
   },
   F: {
     width: 340,
-    parts: [wall(0, 0, 65, 240), plane(0, 0, 340), plane(0, 160, 265)],
+    parts: [
+      wall(0, 0, 65, 240),
+      plane(65, 0, 275, 10),
+      plane(65, 160, 200, 10),
+    ],
   },
   H: {
     width: 340,
-    parts: [wall(0, 0, 65, 240), wall(330, 0, 10, 240), plane(0, 160, 340)],
+    parts: [
+      wall(0, 0, 65, 240),
+      plane(65, 160, 275, 10),
+      wall(330, 0, 10, 240),
+    ],
   },
   I: {
     width: 340,
-    parts: [wall(130, 0, 80, 240), plane(0, 0, 340), plane(0, 230, 340)],
+    parts: [
+      wall(130, 10, 80, 220),
+      plane(0, 230, 340, 10),
+      plane(0, 0, 340, 10),
+    ],
   },
   L: {
-    width: 340,
-    parts: [wall(0, 0, 65, 240), plane(0, 230, 265)],
+    width: 265,
+    parts: [plane(65, 230, 200, 10), wall(0, 0, 65, 240)],
   },
   M: {
     width: 340,
     parts: [
+      plane(65, 0, 275, 10),
+      wall(185, 10, 10, 150),
+      wall(330, 10, 10, 230),
       wall(0, 0, 65, 240),
-      wall(330, 0, 10, 240),
-      plane(0, 0, 340),
-      // the post hangs from the roof and stops on the lower divider
-      wall(185, 0, 10, 160),
     ],
   },
   O: {
     width: 285,
     parts: [
-      wall(0, 0, 65, 240),
-      wall(275, 0, 10, 240),
-      plane(0, 0, 285),
-      plane(0, 230, 285),
+      plane(10, 0, 210, 10),
+      plane(0, 230, 220, 10),
+      wall(0, 0, 10, 230),
+      wall(220, 0, 65, 240),
     ],
   },
   R: {
     width: 340,
     parts: [
       wall(0, 0, 65, 240),
-      wall(275, 0, 10, 160),
-      wall(275, 160, 65, 80),
-      plane(0, 0, 285),
-      plane(0, 160, 340),
+      plane(65, 160, 275, 10),
+      plane(65, 0, 220, 10),
+      wall(275, 10, 10, 150),
+      wall(275, 170, 65, 70),
     ],
   },
   S: {
     width: 340,
     parts: [
       wall(0, 0, 65, 160),
-      wall(275, 150, 65, 90),
-      plane(0, 0, 340),
-      plane(0, 150, 340),
-      plane(0, 230, 340),
+      wall(275, 160, 65, 80),
+      plane(65, 150, 275, 10),
+      plane(0, 230, 275, 10),
+      plane(65, 0, 275, 10),
     ],
+  },
+  T: {
+    width: 340,
+    parts: [wall(130, 10, 80, 230), plane(0, 0, 340, 10)],
   },
   U: {
     width: 340,
-    parts: [wall(0, 0, 65, 240), wall(330, 0, 10, 240), plane(0, 230, 340)],
+    parts: [
+      wall(0, 0, 65, 240),
+      plane(65, 230, 275, 10),
+      wall(330, 0, 10, 240),
+    ],
   },
   Y: {
     width: 340,
@@ -129,15 +162,15 @@ export const GLYPHS: Record<string, Glyph> = {
       {
         kind: "strut",
         points: [
+          [118.5, 160],
+          [53.5, 160],
           [0, 0],
           [65, 0],
-          [115, 155],
-          [50, 155],
         ],
       },
       wall(275, 0, 65, 240),
-      plane(50, 150, 290),
-      plane(0, 230, 340),
+      plane(65, 150, 210, 10),
+      plane(0, 230, 275, 10),
     ],
   },
 };
