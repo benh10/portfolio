@@ -147,6 +147,16 @@
     "w": 3840,
     "h": 2160
   },
+  "soccer-fours/closer-loop": {
+    "src": "/work/soccer-fours/closer-loop.01bf3e21.mp4",
+    "w": 1920,
+    "h": 1080
+  },
+  "soccer-fours/closer-loop-poster": {
+    "src": "/work/soccer-fours/closer-loop-poster.23cb3049.webp",
+    "w": 1920,
+    "h": 1080
+  },
   "soccer-fours/color": {
     "src": "/work/soccer-fours/color.a891ba95.webp",
     "w": 3200,
@@ -258,9 +268,9 @@
     "h": 1350
   },
   "spil-expo/main-stage": {
-    "src": "/work/spil-expo/main-stage.712263f0.webp",
-    "w": 3840,
-    "h": 2160
+    "src": "/work/spil-expo/main-stage.0ee9b517.webp",
+    "w": 3200,
+    "h": 1800
   },
   "spil-expo/merch": {
     "src": "/work/spil-expo/merch.383e474a.webp",

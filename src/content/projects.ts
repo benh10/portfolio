@@ -12,6 +12,7 @@
  */
 
 import { asset, assetSrc } from "./assets";
+import type { SceneLinkSpec } from "@/components/project/SceneLink";
 
 export type Img = {
   src: string;
@@ -76,6 +77,9 @@ export type ProjectSlide =
       /** A silent looping video that plays in place of the image, which
        *  becomes its poster (Ben Dec 16: SPIL hall loop). */
       video?: string;
+      /** A real object in the photo that is also a link (Ben Dec 17: the
+       *  House Rules phone opens the playlist). */
+      link?: SceneLinkSpec;
       /** An animated overlay drawn in code over the image (Ben Dec 16:
        *  the SF closer badge plays like the deck). */
       badge?: "soccer-fours";
@@ -114,7 +118,8 @@ export type Project = {
    *  poster (Ben Dec 16: SPIL hall loop as the page's splash). */
   firstVideo?: string;
   /** false hides the wordmark band after the jolt (Ben Dec 16: SPIL). */
-  logoBand?: false;
+  /** false hides the logo band; "sf-loop" = the animated SF logo in code. */
+  logoBand?: false | "sf-loop";
   /** A working coded site, shown live in a phone frame after the slide
    *  with this step, with a button to open it full screen. */
   liveSite?: {
@@ -157,6 +162,7 @@ export const PROJECTS: Project[] = [
     summary:
       "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of night time pickup options in the city.",
     color: "#2f4bff",
+    logoBand: "sf-loop",
     liveSite: {
       src: "/sites/soccer-fours",
       afterStep: "Rollout · Website",
@@ -225,23 +231,60 @@ export const PROJECTS: Project[] = [
         ),
         // The phone cycles the three playlists (Ben Dec 16); the still is the poster.
         video: assetSrc("soccer-fours/house-rules-loop"),
+        // The phone is the link to the playlist, done as a real object
+        // rather than a button (Ben Dec 17). Box measured on the loop's
+        // 2560 x 1440 frame. It opens the playlist on screen when clicked
+        // (Ben Dec 17): Warm Up, Game On, Cool Down, then Warm Up again,
+        // switching at the middle of each slide in the 6.3 s loop.
+        link: {
+          href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
+          label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
+          color: "#FF5A1F",
+          parts: [
+            {
+              until: 1.8,
+              href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
+              label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
+              color: "#FF5A1F",
+            },
+            {
+              until: 3.95,
+              href: "https://open.spotify.com/playlist/4aTzYSok87VkG5v83RQeZT",
+              label: "Listen to the Soccer Fours Game On playlist on Spotify",
+              // Stage blue, lifted a little so it reads on the dark turf.
+              color: "#5C74FF",
+            },
+            {
+              until: 6,
+              href: "https://open.spotify.com/playlist/0HrvLGIq5Mw24V0YBUCPce",
+              label: "Listen to the Soccer Fours Cool Down playlist on Spotify",
+              color: "#B98CFF",
+            },
+            {
+              until: Infinity,
+              href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
+              label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
+              color: "#FF5A1F",
+            },
+          ],
+          box: [64.1, 39.1, 8.2, 24.8],
+          rotate: 4,
+          radius: 16,
+        },
       } as ProjectSlide,
       shot(
         "Identity · Color",
         "soccer-fours/color",
         "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
       ),
-      {
-        // Clean photo; the badge is drawn and animated in code (SfBadge).
-        // Shown whole on phones so the badge keeps its place.
-        ...shot(
-          "Rollout · Beach Chalet at dusk",
-          "soccer-fours/beach-chalet-clean",
-          "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
-          false,
-        ),
-        badge: "soccer-fours",
-      } as ProjectSlide,
+      // The closer is a still again (Ben Dec 16, 10:45 PM): the logo
+      // animation moved to the logo band. Full lockup over the photo.
+      shot(
+        "Rollout · Beach Chalet at dusk",
+        "soccer-fours/closer-loop-poster",
+        "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
+        false,
+      ),
     ],
   },
   {

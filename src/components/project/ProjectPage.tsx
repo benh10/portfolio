@@ -6,8 +6,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SfBadge } from "@/components/project/SfBadge";
 import { PsAppLoop } from "@/components/project/PsAppLoop";
 import { StoriesRibbon } from "@/components/project/StoriesRibbon";
+import { SfLogoBand } from "@/components/project/SfLogoBand";
 import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
+import { LoopVideo } from "@/components/project/LoopVideo";
+import { SceneLink, type SceneLinkSpec } from "@/components/project/SceneLink";
 
 /**
  * A case study in one column (Ben Dec 15): a quiet concept image first,
@@ -128,13 +131,17 @@ function Overview({
           className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
           style={{ "--delay": "0.55s" } as React.CSSProperties}
         >
-          <Image
-            src={assetSrc(`${project.slug}/logo-hero`)}
-            alt={`The ${project.title} logo on its brand color`}
-            fill
-            sizes={FULL}
-            className="object-cover"
-          />
+          {project.logoBand === "sf-loop" ? (
+            <SfLogoBand color={project.color} />
+          ) : (
+            <Image
+              src={assetSrc(`${project.slug}/logo-hero`)}
+              alt={`The ${project.title} logo on its brand color`}
+              fill
+              sizes={FULL}
+              className="object-cover"
+            />
+          )}
         </div>
       )}
     </section>
@@ -219,7 +226,7 @@ function SectionBody({
           ) : slide.motion === "ps-app" ? (
             <PsAppLoop alt={slide.image.alt} />
           ) : slide.video ? (
-            <Loop src={slide.video} image={slide.image} />
+            <Loop src={slide.video} image={slide.image} link={slide.link} />
           ) : (
             <Picture image={slide.image} sizes={FULL} />
           )}
@@ -300,23 +307,41 @@ function Picture({
  * A silent loop that plays as soon as the page opens (Ben Dec 16), with the
  * image as its poster. Phones crop it to 4:3 like the other wide images.
  */
-function Loop({ src, image }: { src: string; image: Img }) {
+function Loop({
+  src,
+  image,
+  link,
+}: {
+  src: string;
+  image: Img;
+  link?: SceneLinkSpec;
+}) {
+  // phone: false keeps the whole frame on phones (e.g. the SF closer logo).
+  const whole = image.phone === false;
   return (
-    <div className="max-md:aspect-[4/3] max-md:overflow-hidden">
-      <video
+    <div
+      data-scene={link ? "" : undefined}
+      className={`${link ? "relative" : ""} ${
+        whole ? "" : "max-md:aspect-[4/3] max-md:overflow-hidden"
+      }`}
+    >
+      <LoopVideo
         src={src}
         poster={image.src}
         width={image.w}
         height={image.h}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
         aria-label={image.alt}
-        className="block h-auto w-full max-md:h-full max-md:object-cover"
+        className={`block h-auto w-full ${whole ? "" : "max-md:h-full max-md:object-cover"}`}
         style={{ objectPosition: image.phone || "center" }}
       />
+      {link && (
+        <SceneLink
+          link={link}
+          video={src}
+          poster={image.src}
+          cropped={!whole}
+        />
+      )}
     </div>
   );
 }
@@ -324,16 +349,11 @@ function Loop({ src, image }: { src: string; image: Img }) {
 /** A square silent loop with its poster frame (Ben Dec 16: PS motion). */
 function SquareLoop({ src, image }: { src: string; image: Img }) {
   return (
-    <video
+    <LoopVideo
       src={src}
       poster={image.src}
       width={image.w}
       height={image.h}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="auto"
       aria-label={image.alt}
       className="block aspect-square h-auto w-full rounded-[4%] object-cover"
     />
