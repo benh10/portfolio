@@ -2,10 +2,10 @@ import { groundHit, boardHit, rimHit, leafRustle } from "./impacts";
 /**
  * Hoops sound effects, synthesized with Web Audio (no sound files, so
  * nothing to license): the throw whoosh, net swish, net rattle, rim clank,
- * backboard thud and court bounce, plus a quiet outdoor bed (leaves rustling now and then over the
- * hill and a far-off foghorn now and then). Each is built the way the real sound is
- * made: a swish is many tiny brushes of cord on cord, a rim is a ringing
- * steel hoop with a few inharmonic modes. The audio context starts on the
+ * backboard thud and court bounce, plus a calm outdoor bed (a soft breeze
+ * and leaves stirring now and then). Each is built the way the real sound
+ * is made: a swish is many tiny brushes of cord on cord; the ball's impacts
+ * are in impacts.ts. The audio context starts on the
  * player's first gesture, as browsers require.
  */
 export type HoopsSound = {
@@ -29,7 +29,6 @@ export function createSound(muted: boolean): HoopsSound {
   let lastRim = 0;
   let lastRattle = 0;
   let amb: GainNode | null = null;
-  let hornTimer = 0;
 
   const unlock = () => {
     if (!ctx) {
@@ -68,56 +67,75 @@ export function createSound(muted: boolean): HoopsSound {
   };
 
   /**
-   * Now and then a breath of air through the trees (leaves rustling), and a
-   * foghorn somewhere out past the ridge. No constant wind bed (Ben, Dec 16:
-   * the wind was annoying).
+   * A calm, unhurried outdoor bed (Ben, Dec 16: meditative, never on a
+   * loop you can hear): a soft breeze whose level and warmth drift by a
+   * random walk, so it never repeats, and leaves that stir now and then at
+   * random moments, strengths and sides. No foghorn.
    */
   let leafTimer = 0;
+  let breezeTimer = 0;
   const startAmbience = (c: AudioContext, dest: AudioNode) => {
     amb = c.createGain();
     amb.gain.value = isMuted ? 0 : 1;
     amb.connect(dest);
+    // the breeze: pink-ish noise through a gentle low-pass
+    const src = c.createBufferSource();
+    src.buffer = noise;
+    src.loop = true;
+    src.loopEnd = noise!.duration * (0.71 + Math.random() * 0.2);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 420;
+    lp.Q.value = 0.3;
+    const lp2 = c.createBiquadFilter();
+    lp2.type = "lowpass";
+    lp2.frequency.value = 900;
+    const level = c.createGain();
+    level.gain.value = 0;
+    src.connect(lp).connect(lp2).connect(level).connect(amb);
+    src.start();
+    // a random walk: every few seconds glide toward a new level and warmth,
+    // with now and then a slow, soft swell
+    let l = 0.012;
+    const drift = () => {
+      if (!ctx) return;
+      const now = c.currentTime;
+      const swell = Math.random() < 0.18;
+      l = Math.min(0.022, Math.max(0.005, l + (Math.random() - 0.5) * 0.008));
+      const target = swell ? Math.min(0.03, l * 2) : l;
+      const glide = 2.5 + Math.random() * 4;
+      level.gain.setTargetAtTime(target, now, glide / 3);
+      lp.frequency.setTargetAtTime(
+        swell ? 520 + Math.random() * 200 : 280 + Math.random() * 220,
+        now,
+        glide / 3,
+      );
+      breezeTimer = window.setTimeout(
+        drift,
+        glide * 1000 * (0.8 + Math.random() * 0.6),
+      );
+    };
+    drift();
+    // leaves: at random moments (mean ~14 s), random strength and side
     const leaves = () => {
       if (!ctx || !amb) return;
       const { data } = leafRustle(c.sampleRate);
       const b = c.createBuffer(2, data[0].length, c.sampleRate);
       b.copyToChannel(data[0] as Float32Array<ArrayBuffer>, 0);
       b.copyToChannel(data[1] as Float32Array<ArrayBuffer>, 1);
-      const src = c.createBufferSource();
-      src.buffer = b;
+      const s = c.createBufferSource();
+      s.buffer = b;
+      s.playbackRate.value = 0.85 + Math.random() * 0.3;
       const g = c.createGain();
-      g.gain.value = 0.5;
-      src.connect(g).connect(amb);
-      src.start();
-      leafTimer = window.setTimeout(leaves, 10000 + Math.random() * 15000);
+      g.gain.value = 0.15 + Math.random() * 0.35;
+      const pan = c.createStereoPanner();
+      pan.pan.value = (Math.random() * 2 - 1) * 0.7;
+      s.connect(g).connect(pan).connect(amb);
+      s.start();
+      const wait = 4000 - Math.log(1 - Math.random()) * 10000;
+      leafTimer = window.setTimeout(leaves, Math.min(wait, 40000));
     };
-    leafTimer = window.setTimeout(leaves, 3000 + Math.random() * 4000);
-    // foghorn: a low two-tone call, very far away, every half minute or so
-    const horn = () => {
-      if (!ctx || !amb) return;
-      const t = c.currentTime + 0.05;
-      const call = (f: number, at: number, dur: number) => {
-        const o = c.createOscillator();
-        o.type = "sawtooth";
-        o.frequency.value = f;
-        const f1 = c.createBiquadFilter();
-        f1.type = "lowpass";
-        f1.frequency.value = 520;
-        const g = c.createGain();
-        g.gain.setValueAtTime(0, at);
-        g.gain.linearRampToValueAtTime(0.022, at + 0.5);
-        g.gain.setValueAtTime(0.022, at + dur - 0.6);
-        g.gain.linearRampToValueAtTime(0, at + dur + 0.9);
-        o.connect(f1).connect(g).connect(amb!);
-        if (verb) g.connect(verb);
-        o.start(at);
-        o.stop(at + dur + 1);
-      };
-      call(186, t, 1.6);
-      call(148, t + 1.7, 2.2);
-      hornTimer = window.setTimeout(horn, 28000 + Math.random() * 24000);
-    };
-    hornTimer = window.setTimeout(horn, 6000);
+    leafTimer = window.setTimeout(leaves, 2000 + Math.random() * 6000);
   };
 
   const ready = () => (!isMuted && ctx && out && noise ? ctx : null);
@@ -242,7 +260,7 @@ export function createSound(muted: boolean): HoopsSound {
     board: (hit) => impact(boardHit, clamp(hit)),
     bounce: (hit) => impact(groundHit, clamp(hit)),
     close: () => {
-      clearTimeout(hornTimer);
+      clearTimeout(breezeTimer);
       clearTimeout(leafTimer);
       void ctx?.close();
       ctx = null;
