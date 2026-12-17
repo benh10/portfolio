@@ -354,11 +354,28 @@
   opacity: 0;
   transform: translateY(8px);
 }
+/* PS welcome kit trio (Ben Dec 17): the three cards come in one after
+   another as the row scrolls in: handover photo, then booklet, then the
+   keychain loop. Plain short rise; without script or under reduced motion
+   they simply show (only .reveal hides them). */
+.reveal.trio > * {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.reveal.trio.is-in > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 0.22s + 0.05s);
+}
 @media (prefers-reduced-motion: reduce) {
   .load-in {
     animation: none;
   }
-  .reveal:not(.is-in) {
+  .reveal:not(.is-in),
+  .reveal.trio > * {
     opacity: 1;
     transform: none;
   }
