@@ -248,7 +248,7 @@ function SectionBody({
       return (
         <section
           aria-label={slide.step}
-          className="trio grid gap-[4.125%] px-[6.25%] py-[6.25%] md:grid-cols-3"
+          className="trio grid gap-x-[4.125%] gap-y-[4.125vw] px-[6.25%] py-[6.25%] md:grid-cols-3"
           style={{ backgroundColor: slide.background }}
         >
           {slide.items.map((item, i) =>

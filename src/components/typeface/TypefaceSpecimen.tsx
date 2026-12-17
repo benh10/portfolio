@@ -224,7 +224,10 @@ const SLOW = 180;
 const PANEL = "flex items-center px-[max(24px,3.4vw)] py-[max(36px,4.4vw)]";
 function Final() {
   return (
-    <section aria-label="Final design" className="grid gap-(--bm-gap) md:grid-cols-2">
+    <section
+      aria-label="Final design"
+      className="grid gap-(--bm-gap) md:grid-cols-2"
+    >
       <Panel lines={["CALI", "HOUSE"]} bg={TF_ORANGE} fg="text-white" wide />
       <Panel lines={["HELLO"]} bg={TF_YELLOW} fg="text-[#111]" />
       <Panel lines={["MID", "MOD"]} bg={TF_BLUE} fg="text-white" />
