@@ -29,7 +29,11 @@ const nextConfig: NextConfig = {
   // About + Contact became one Connect page (Ben Dec 16); old links still work
   // (a #contact fragment carries over the redirect).
   async redirects() {
-    return [{ source: "/about", destination: "/connect", permanent: true }];
+    return [
+      { source: "/about", destination: "/contact", permanent: true },
+      // Connect was renamed Contact (Ben Dec 17).
+      { source: "/connect", destination: "/contact", permanent: true },
+    ];
   },
   async rewrites() {
     return [

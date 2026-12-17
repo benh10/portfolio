@@ -12,11 +12,11 @@ import { HoopsEasterEgg } from "@/components/hoops/HoopsEasterEgg";
 import { TypefaceEasterEgg } from "@/components/typeface/TypefaceEasterEgg";
 
 export const metadata: Metadata = {
-  title: "Connect · Ben Holland",
+  title: "Contact · Ben Holland",
   description: "Ben Holland, a design engineer in San Francisco.",
 };
 
-// Connect (Ben Dec 16: About and Contact as one page). Hierarchy (Ben Dec
+// Contact (Ben Dec 17: renamed from Connect; Ben Dec 16: About and Contact as one page). Hierarchy (Ben Dec
 // 16, option M): Hello!, then what I'm looking for in white, the personal
 // line in grey under it, then the links in a row. /about redirects here.
 // A role version (brand.benholland.io, or a /for/<slug> visit earlier in
@@ -29,7 +29,7 @@ async function RoleLooking() {
   return audience?.looking ?? LOOKING;
 }
 
-export default function ConnectPage() {
+export default function ContactPage() {
   return (
     <>
       <SiteHeader />
