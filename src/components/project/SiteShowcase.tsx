@@ -6,9 +6,9 @@ import { LiveSite, asPhone, noScrollbar } from "@/components/project/LiveSite";
 /**
  * The coded site itself in the case study, not a picture of it (Ben
  * Dec 16): the desktop layout large on the brand color, with the phone
- * layout overlapping its lower right corner. Both are the real site, and
- * they step through its sections on their own like the deck's snap scroll
- * (Ben Dec 16); they don't take the scroll themselves, the full-screen
+ * layout overlapping its lower right corner. Both are the real site; the
+ * desktop one steps through its sections on its own like the deck's snap
+ * scroll (Ben Dec 16), the phone stays still. They don't take the scroll themselves, the full-screen
  * viewer is for exploring. No fake browser chrome. On phones only the
  * phone layout shows.
  */
@@ -96,8 +96,11 @@ function Scaled({
   }, [scale, ready]);
 
   // Snap autoplay: hold on each top-level section, glide to the next,
-  // back to the top after the footer. Only while on screen.
+  // back to the top after the footer. Only while on screen. Only the
+  // desktop layout plays; the phone stays still on its first screen (Ben
+  // Dec 16).
   useEffect(() => {
+    if (phone) return;
     const el = box.current;
     const win = frame.current?.contentWindow;
     const doc = frame.current?.contentDocument;
@@ -139,7 +142,7 @@ function Scaled({
       io.disconnect();
       clearInterval(t);
     };
-  }, [ready, h]);
+  }, [ready, h, phone]);
 
   return (
     <div
