@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"].map(
+  return ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"].map(
     (v) => ({ v }),
   );
 }
@@ -83,6 +83,7 @@ export default async function Page({
         {v === "j" && <J />}
         {v === "k" && <K />}
         {v === "l" && <L />}
+        {v === "m" && <M />}
       </main>
     </>
   );
@@ -390,6 +391,20 @@ function L() {
           {LIFE}
         </p>
       </div>
+    </section>
+  );
+}
+
+/** M: F with the role and life lines as separate paragraphs (Ben 11:02 PM). */
+function M() {
+  return (
+    <section className="flex flex-col gap-[max(40px,4vw)]">
+      <Hello />
+      <div className={`flex max-w-[26em] flex-col gap-[0.9em] ${LEAD}`}>
+        <p>{ROLE}</p>
+        <p className="text-ink-secondary">{LIFE}</p>
+      </div>
+      <Links className={`${LEAD} font-semibold`} />
     </section>
   );
 }
