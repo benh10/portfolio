@@ -70,13 +70,23 @@ export function LiveSite({
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("desktop");
+  /** Opened on a phone: the site takes the whole screen, mobile only. */
+  const [small, setSmall] = useState(false);
 
   const show = () => {
+    const isPhone = matchMedia("(max-width: 767px)").matches;
+    setSmall(isPhone);
     setMode(window.innerWidth < 900 ? "mobile" : "desktop");
     setOpen(true);
     dialog.current?.showModal();
+    // Phones: also hide the browser's own bars where the browser allows
+    // it (Android Chrome; iPhone Safari ignores it and keeps h-dvh).
+    if (isPhone) dialog.current?.requestFullscreen?.().catch(() => {});
   };
-  const close = () => dialog.current?.close();
+  const close = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    dialog.current?.close();
+  };
   const other: Mode = mode === "mobile" ? "desktop" : "mobile";
 
   // Keep the page behind the viewer from scrolling while it's open.
@@ -121,7 +131,29 @@ export function LiveSite({
         onClose={() => setOpen(false)}
         className="m-0 h-dvh max-h-none w-dvw max-w-none bg-page p-0 text-ink backdrop:bg-ink/60"
       >
-        {open && (
+        {open && small && (
+          /* On a phone (Ben Dec 16): the real mobile site fills the
+             screen, no frame and no desktop switch; close sits at the
+             bottom, in thumb reach. */
+          <div className="relative h-full">
+            <iframe
+              src={src}
+              title={`${title} (mobile)`}
+              onLoad={noScrollbar}
+              className="absolute inset-0 block size-full border-0 bg-white"
+            />
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close"
+              title="Close"
+              className={`absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 z-10 -translate-x-1/2 ${ROUND}`}
+            >
+              <CloseIcon />
+            </button>
+          </div>
+        )}
+        {open && !small && (
           <div className="flex h-full flex-col">
             {/* Two round buttons centered above the site: switch between
                 the mobile and desktop layouts, and close (Ben Dec 15). */}
@@ -144,17 +176,7 @@ export function LiveSite({
                 title="Close"
                 className={ROUND}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
+                <CloseIcon />
               </button>
             </div>
             <Stage src={src} title={title} mode={mode} />
@@ -239,6 +261,22 @@ function Stage({
 
 const ROUND =
   "flex size-14 cursor-pointer items-center justify-center rounded-full bg-ink text-page shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-opacity hover:opacity-80";
+
+function CloseIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
 
 function PhoneIcon() {
   return (
