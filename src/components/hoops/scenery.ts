@@ -343,130 +343,29 @@ const HOOP_PAINT: Record<string, string> = {
   pole: PALETTE.ink,
   board: PALETTE.cream,
   trim: PALETTE.orange,
-  rim: "#d9452b",
+  rim: PALETTE.orange,
   bolt: PALETTE.umber,
   footing: PALETTE.stone,
 };
 
-/** Board and pole in game meters (see scripts/hoops/hoop-blender.py). */
-const BOARD = { w: 1.83, h: 1.07, bottom: 2.92, face: -0.42 };
-const STEEL = "#2f4a3e"; // park green steel, as at the States St court
-
-/**
- * A see-through perforated steel board: a light film with a grid of holes
- * punched in it, like the park boards in SF (Ben's photo, Dec 17).
- */
-function perforatedTexture() {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 600;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "rgba(205, 212, 208, 0.30)";
-  g.fillRect(0, 0, c.width, c.height);
-  // holes punched clean through, in a staggered grid
-  g.globalCompositeOperation = "destination-out";
-  const step = 15;
-  for (let y = step / 2, row = 0; y < c.height; y += step * 0.866, row++) {
-    for (let x = (row % 2) * (step / 2); x < c.width; x += step) {
-      g.beginPath();
-      g.arc(x, y, 4.2, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-  g.globalCompositeOperation = "source-over";
-  // a few darker dots where the sheet catches shadow, so the pattern reads
-  g.fillStyle = "rgba(40, 52, 48, 0.55)";
-  for (let y = step / 2, row = 0; y < c.height; y += step * 0.866 * 4, row += 4) {
-    for (let x = (row % 2) * (step / 2) + step * 2; x < c.width; x += step * 4) {
-      g.beginPath();
-      g.arc(x, y, 2.4, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-function clearBoardAndGooseneck() {
-  const grp = new THREE.Group();
-  const steel = paint(STEEL);
-  const { w, h, bottom, face } = BOARD;
-  const cy = bottom + h / 2;
-  const z = face - 0.012;
-  const board = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({
-      map: perforatedTexture(),
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    }),
-  );
-  board.position.set(0, cy, z);
-  board.name = "board-sheet";
-  grp.add(board);
-  // frame: square tube around the edge, a cross through the middle and a
-  // box above the rim, all behind the sheet
-  const bar = (bw: number, bh: number, x: number, y: number) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.035), steel);
-    m.position.set(x, y, z - 0.02);
-    m.castShadow = true;
-    grp.add(m);
-  };
-  const t = 0.045;
-  bar(w, t, 0, bottom + t / 2);
-  bar(w, t, 0, bottom + h - t / 2);
-  bar(t, h, -w / 2 + t / 2, cy);
-  bar(t, h, w / 2 - t / 2, cy);
-  // the inner box over the rim
-  const bx = 0.62, byB = 3.07, byT = 3.55;
-  bar(bx, t * 0.7, 0, byB);
-  bar(bx, t * 0.7, 0, byT);
-  bar(t * 0.7, byT - byB, -bx / 2, (byB + byT) / 2);
-  bar(t * 0.7, byT - byB, bx / 2, (byB + byT) / 2);
-  // gooseneck: a round post that stands behind and curves over to the board
-  const PZ = face - 1.3;
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0, PZ),
-    new THREE.Vector3(0, 2.2, PZ),
-    new THREE.Vector3(0, 3.05, PZ + 0.12),
-    new THREE.Vector3(0, 3.42, PZ + 0.55),
-    new THREE.Vector3(0, 3.4, face - 0.32),
-    new THREE.Vector3(0, cy + 0.05, z - 0.05),
-  ]);
-  const post = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.055, 16), steel);
-  post.castShadow = true;
-  grp.add(post);
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.34), steel);
-  plate.position.set(0, 0.01, PZ);
-  grp.add(plate);
-  return grp;
-}
-
-/** The hoop model (built in Blender, see public/hoops/hoop.glb), with the
- * board and post swapped for the clear perforated board and round gooseneck
- * from the court in Ben's photo. */
+/** The hoop model (built in Blender, see public/hoops/hoop.glb). */
 export function loadHoop(): Promise<THREE.Group> {
   return new GLTFLoader().loadAsync("/hoops/hoop.glb").then((g) => {
-    const drop: THREE.Object3D[] = [];
     g.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
+      // repaint in the hillside's colors, flat-lit like the painting
       const name = (m.material as THREE.Material).name;
-      // the old painted board, its trim and the square post go
-      if (name === "board" || name === "trim" || name === "pole" || name === "bolt" || name === "footing") {
-        drop.push(m);
-        return;
-      }
       const color = HOOP_PAINT[name] ?? PALETTE.stone;
-      m.material = paint(color);
+      // the board faces you with the sun behind it, so it sat in shadow and
+      // read dark (Ben, Dec 17): give it a soft glow of its own color
+      m.material =
+        name === "board"
+          ? paint(color, { emissive: color, emissiveIntensity: 0.42 })
+          : paint(color);
       m.castShadow = true;
       m.receiveShadow = true;
     });
-    drop.forEach((o) => o.removeFromParent());
-    g.scene.add(clearBoardAndGooseneck());
     return g.scene;
   });
 }

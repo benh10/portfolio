@@ -448,7 +448,7 @@ export function createHoops(
 
   // --- hoop: a model built in Blender (gooseneck pole, steel board, rim) ----
   // Physics below uses the same numbers the model was built to.
-  const POLE_Z = BOARD_Z - 1.3;
+  const POLE_Z = BOARD_Z - 1.15;
   const hoopReady = loadHoop().then((h) => {
     scene.add(h);
   });
