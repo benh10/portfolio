@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
+import { createSpeaker } from "./speaker";
 import {
   createScenery,
   loadHoop,
@@ -22,6 +23,8 @@ export type HoopsEvents = {
   onResult: (r: { made: boolean; kind: string; streak: number }) => void;
   /** Desktop timing rings around the hoop, in canvas pixels; null hides them. */
   onRing: (r: Ring | null) => void;
+  /** The speaker on the court was clicked or tapped. */
+  onSpeaker: () => void;
 };
 
 /**
@@ -43,6 +46,8 @@ export type Hoops = {
   ready: Promise<void>;
   shoot: () => void;
   setMuted: (m: boolean) => void;
+  /** Music is playing on the speaker (animates it, ducks the ambience). */
+  setMusic: (playing: boolean) => void;
   /** Change the light: day, sunset or twilight. */
   setScene: (name: SceneName) => void;
   redraw: () => void;
@@ -452,6 +457,26 @@ export function createHoops(
   const hoopReady = loadHoop().then((h) => {
     scene.add(h);
   });
+
+  // --- the speaker: sits on the court left of the post, plays Ben's playlist
+  const speaker = createSpeaker();
+  speaker.group.position.set(-1.25, speaker.group.position.y, -0.55);
+  speaker.group.rotation.y = 0.35;
+  scene.add(speaker.group);
+  let music = false;
+  let speakerBusy = false;
+  const speakerRay = new THREE.Raycaster();
+  const onSpeakerAt = (e: PointerEvent) => {
+    const b = canvas.getBoundingClientRect();
+    speakerRay.setFromCamera(
+      new THREE.Vector2(
+        ((e.clientX - b.left) / b.width) * 2 - 1,
+        -((e.clientY - b.top) / b.height) * 2 + 1,
+      ),
+      camera,
+    );
+    return speakerRay.intersectObjects(speaker.hit, false).length > 0;
+  };
 
   // --- net: verlet cloth -----------------------------------------------------
   const netN = NET_STRANDS * NET_ROWS;
@@ -940,10 +965,19 @@ export function createHoops(
       grassSway.value = now / 1000;
     }
     updateReticle();
+    speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
     updateArc();
     // the fog keeps drifting while the court is open (not with reduced motion)
-    if (flying || netEnergy > 1e-7 || drag || charge || ambient || hovering)
+    if (
+      flying ||
+      netEnergy > 1e-7 ||
+      drag ||
+      charge ||
+      ambient ||
+      hovering ||
+      speakerBusy
+    )
       kick();
     else last = 0;
   };
@@ -986,6 +1020,12 @@ export function createHoops(
     };
   };
   const onDown = (e: PointerEvent) => {
+    if (!flying && !charge && !drag && onSpeakerAt(e)) {
+      sound.unlock();
+      e.preventDefault();
+      ev.onSpeaker();
+      return;
+    }
     if (e.pointerType === "mouse") return onMouseDown(e);
     touchMode = true;
     sound.unlock();
@@ -1221,7 +1261,9 @@ export function createHoops(
     lookY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
     sway();
     aimFromPointer(e);
-    canvas.style.cursor = "none";
+    const overSpeaker = !charge && onSpeakerAt(e);
+    speaker.setHover(overSpeaker);
+    canvas.style.cursor = overSpeaker ? "pointer" : "none";
     kick();
   };
   // a slight head turn toward the pointer (about a degree and a half)
@@ -1313,6 +1355,11 @@ export function createHoops(
     ready: Promise.all([hoopReady, scenery.ready]).then(() => kick()),
     shoot: shootForMe,
     setMuted: (m) => sound.setMuted(m),
+    setMusic: (p) => {
+      music = p;
+      sound.setDuck(p);
+      kick();
+    },
     setScene: (name) => {
       scenery.setScene(name);
       light(name);

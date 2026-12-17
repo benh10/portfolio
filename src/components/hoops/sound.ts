@@ -23,6 +23,8 @@ export type HoopsSound = {
   setScene: (s: SceneName) => void;
   /** The make tone, climbing with the streak. */
   make: (streak: number) => void;
+  /** Music on the speaker: the birds and the city drop back under it. */
+  setDuck: (d: boolean) => void;
   close: () => void;
 };
 
@@ -38,6 +40,8 @@ export function createSound(muted: boolean, scene: SceneName): HoopsSound {
   let ambWet: GainNode | null = null;
   let nature: Nature | null = null;
   let sceneNow = scene;
+  let ducked = false;
+  const bedLevel = () => (isMuted ? 0 : ducked ? 0.3 : 1);
 
   const unlock = () => {
     if (!ctx) {
@@ -85,7 +89,7 @@ export function createSound(muted: boolean, scene: SceneName): HoopsSound {
   let breezeTimer = 0;
   const startAmbience = (c: AudioContext, dest: AudioNode) => {
     amb = c.createGain();
-    amb.gain.value = isMuted ? 0 : 1;
+    amb.gain.value = bedLevel();
     amb.connect(dest);
     // the soundscape's own reverb send, muted along with it
     ambWet = c.createGain();
@@ -221,9 +225,15 @@ export function createSound(muted: boolean, scene: SceneName): HoopsSound {
     unlock,
     setMuted: (m) => {
       isMuted = m;
-      if (amb && ctx) amb.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.2);
+      if (amb && ctx) amb.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.2);
       if (ambWet && ctx)
-        ambWet.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.2);
+        ambWet.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.2);
+    },
+    setDuck: (d) => {
+      ducked = d;
+      if (amb && ctx) amb.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.6);
+      if (ambWet && ctx)
+        ambWet.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.6);
     },
     whoosh: (power) =>
       grain(0, "bandpass", 380, 0.9, 0.1 * clamp(power), 0.07, 0.24, 1400),
