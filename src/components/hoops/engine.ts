@@ -1320,7 +1320,33 @@ export function createHoops(
   const releaseWindow = () =>
     (0.026 + 0.004 * Math.min(streak, 5)) *
     Math.min(1, Math.max(0.75, 4.2 / Math.hypot(spot.x, spot.z)));
+  // the release rings (Ben Dec 17: back by request): a fixed ring on the
+  // hoop, and one closing in on it as you jump; let go as they meet
+  const rimScreen = () => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const c = new THREE.Vector3(0, RIM_Y, 0).project(camera);
+    // a point on the rim straight to the camera's right, so the size holds
+    // from any angle
+    const right = new THREE.Vector3().setFromMatrixColumn(
+      camera.matrixWorld,
+      0,
+    );
+    const e = new THREE.Vector3(0, RIM_Y, 0)
+      .addScaledVector(right, RIM_R)
+      .project(camera);
+    const x = ((c.x + 1) / 2) * w;
+    const y = ((1 - c.y) / 2) * h;
+    const r = Math.abs(((e.x + 1) / 2) * w - x);
+    return { x, y, inner: Math.max(18, r * 1.35) };
+  };
   let ringTimer = 0;
+  const showRing = (tau: number, state: Ring["state"]) => {
+    const s0 = rimScreen();
+    // 3x the hoop ring at the start, meeting it at the top, then inside it
+    const outer = s0.inner * Math.max(0.2, 1 + 2 * ((0.5 - tau) / 0.5));
+    ev.onRing({ ...s0, outer, state });
+  };
   // --- aiming (Ben, Dec 17: "a little bit of aiming") ----------------------
   // A small reticle sits on the rim's plane under the pointer. It drifts a
   // little on its own (more the farther out you stand, a touch more while
@@ -1587,7 +1613,7 @@ export function createHoops(
       return kick();
     }
     const good = Math.abs(tau - 0.5) <= releaseWindow();
-    // no rings on screen: the top of the jump is the cue (see chargeTick)
+    showRing(tau, good ? "good" : tau < 0.5 ? "early" : "late");
     clearTimeout(ringTimer);
     ringTimer = window.setTimeout(() => ev.onRing(null), 650);
     // a mistimed release also pulls the ball off line a little
@@ -1602,6 +1628,7 @@ export function createHoops(
     if (!charge) return;
     charge.tau = Math.min(1, (now - charge.t0) / JUMP);
     charge.p = Math.sin(Math.PI * charge.tau);
+    showRing(charge.tau, "charging");
     // rise and fall with the jump
     const lift = JUMP_H * charge.p;
     ball.p.copy(holdPos()).setY(holdPos().y + lift);
