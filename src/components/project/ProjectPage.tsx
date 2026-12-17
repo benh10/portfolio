@@ -124,7 +124,7 @@ function Overview({
         // intro grid, the concept name left, its line right.
         <section
           aria-label="The Solution"
-          className={`${cols} gap-[0.5em] pt-[20px] pb-[12px] md:gap-[0.6em] md:py-[max(24px,2.6vw)]`}
+          className={`${cols} gap-[0.5em] pt-[20px] pb-[12px] md:items-center md:gap-[0.6em] md:py-[max(24px,2.6vw)]`}
         >
           <div>
             <h2 className="mb-[0.4em] text-[14px] font-medium text-ink-label md:mb-[0.8em]">
@@ -132,11 +132,7 @@ function Overview({
             </h2>
             <p className={`${LEAD} text-ink`}>{concept.name}</p>
           </div>
-          <p
-            className={`${LEAD} text-ink-secondary md:pt-[calc(14px*1.5+0.8em)]`}
-          >
-            {concept.text}
-          </p>
+          <p className={`${LEAD} text-ink-secondary`}>{concept.text}</p>
         </section>
       )}
       {jolt && (
