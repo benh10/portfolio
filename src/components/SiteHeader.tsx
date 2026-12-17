@@ -6,7 +6,7 @@ import { useHome } from "@/components/home/HomeMemory";
 // Work is the home grid; Contact is the bio + contact page (Ben Dec 16).
 const NAV = [
   { label: "Work", href: (home: string) => home },
-  { label: "Contact", href: () => "/contact" },
+  { label: "About", href: () => "/contact" },
 ];
 
 /**
