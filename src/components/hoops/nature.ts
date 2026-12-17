@@ -190,23 +190,23 @@ export function createNature(
     s.stop(t + d + 0.1);
   };
   const farDog = () => {
-    const into = voice(rnd(-0.9, 0.9), rnd(0.02, 0.035), 900, 1);
+    const into = voice(rnd(-0.9, 0.9), rnd(0.015, 0.028), 800, 1);
     let t = c.currentTime + 0.05;
     const barks = 1 + Math.floor(Math.random() * 3);
     for (let i = 0; i < barks; i++) {
       const o = c.createOscillator();
       o.type = "sawtooth";
-      const f = rnd(380, 520);
+      const f = rnd(340, 440);
       o.frequency.setValueAtTime(f, t);
-      o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 0.14);
+      o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.24);
       const env = c.createGain();
       env.gain.setValueAtTime(0, t);
-      env.gain.linearRampToValueAtTime(1, t + 0.015);
-      env.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      env.gain.linearRampToValueAtTime(1, t + 0.03);
+      env.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
       o.connect(env).connect(into);
       o.start(t);
-      o.stop(t + 0.2);
-      t += rnd(0.3, 0.55);
+      o.stop(t + 0.3);
+      t += rnd(0.8, 1.4);
     }
   };
 
