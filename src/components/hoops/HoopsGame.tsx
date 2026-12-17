@@ -397,49 +397,6 @@ function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
 
 const PLAYLIST = "4X5uKJV6dNENYaZKtEBdT6"; // Ben's playlist
 
-type SpotifyController = {
-  addListener: (
-    ev: string,
-    cb: (e: { data: { isPaused: boolean } }) => void,
-  ) => void;
-  play: () => void;
-  destroy: () => void;
-};
-type SpotifyIFrameAPI = {
-  createController: (
-    el: HTMLElement,
-    o: { uri: string; width: string; height: number },
-    cb: (c: SpotifyController) => void,
-  ) => void;
-};
-declare global {
-  interface Window {
-    onSpotifyIframeApiReady?: (api: SpotifyIFrameAPI) => void;
-    __spotifyApi?: SpotifyIFrameAPI;
-  }
-}
-
-/** Spotify's iFrame API, loaded once, the first time the speaker is tapped. */
-function spotifyApi(): Promise<SpotifyIFrameAPI> {
-  if (window.__spotifyApi) return Promise.resolve(window.__spotifyApi);
-  return new Promise((resolve, reject) => {
-    const prev = window.onSpotifyIframeApiReady;
-    window.onSpotifyIframeApiReady = (api) => {
-      window.__spotifyApi = api;
-      prev?.(api);
-      resolve(api);
-    };
-    if (!document.getElementById("spotify-iframe-api")) {
-      const s = document.createElement("script");
-      s.id = "spotify-iframe-api";
-      s.src = "https://open.spotify.com/embed/iframe-api/v1";
-      s.async = true;
-      s.onerror = reject;
-      document.body.appendChild(s);
-    }
-  });
-}
-
 /**
  * Ben's playlist in Spotify's own player (Spotify plays full songs to
  * visitors signed in to Spotify, 30-second previews to everyone else, and
@@ -455,48 +412,22 @@ function SpeakerPlayer({
   onClose: () => void;
   onPlaying: (p: boolean) => void;
 }) {
-  const slot = useRef<HTMLDivElement>(null);
-  const [fallback, setFallback] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
   const playingRef = useRef(onPlaying);
   useEffect(() => {
     playingRef.current = onPlaying;
   });
-
+  // Spotify's player is a sealed iframe, so we can't read its play state
+  // reliably. Clicking into it (the play button) is the signal: the speaker
+  // starts thumping and the birds drop back.
   useEffect(() => {
-    let ctrl: SpotifyController | null = null;
-    let alive = true;
-    // if Spotify's API doesn't load, fall back to the plain embed
-    let gaveUp = false;
-    const slow = window.setTimeout(() => {
-      if (!alive || ctrl) return;
-      gaveUp = true;
-      setFallback(true);
-    }, 6000);
-    spotifyApi()
-      .then((api) => {
-        if (!alive || gaveUp || !slot.current) return;
-        const el = document.createElement("div");
-        slot.current.appendChild(el);
-        api.createController(
-          el,
-          { uri: `spotify:playlist:${PLAYLIST}`, width: "100%", height: 152 },
-          (c) => {
-            ctrl = c;
-            c.addListener("playback_update", (e) =>
-              playingRef.current(!e.data.isPaused),
-            );
-            c.addListener("ready", () => c.play());
-          },
-        );
-      })
-      .catch(() => {
-        if (alive) setFallback(true);
-      });
+    const onBlur = () => {
+      if (document.activeElement === frame.current) playingRef.current(true);
+    };
+    window.addEventListener("blur", onBlur);
     return () => {
-      alive = false;
-      clearTimeout(slow);
+      window.removeEventListener("blur", onBlur);
       playingRef.current(false);
-      ctrl?.destroy();
     };
   }, []);
 
@@ -506,7 +437,7 @@ function SpeakerPlayer({
       className={`absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] w-[min(92vw,380px)] rounded-2xl bg-black/55 p-2 shadow-2xl backdrop-blur-md transition-[opacity,translate] duration-300 motion-reduce:transition-none max-sm:bottom-[96px] ${open ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
     >
       <div className="flex items-center justify-between px-1 pb-2 text-[13px] text-white/80">
-        <span>Ben&rsquo;s court playlist</span>
+        <span>Ben&rsquo;s court playlist · press play</span>
         <button
           type="button"
           onClick={onClose}
@@ -516,17 +447,16 @@ function SpeakerPlayer({
           <CloseIcon />
         </button>
       </div>
-      <div ref={slot} className="overflow-hidden rounded-xl [&_iframe]:block">
-        {fallback && (
-          <iframe
-            title="Ben's playlist on Spotify"
-            src={`https://open.spotify.com/embed/playlist/${PLAYLIST}?utm_source=generator`}
-            width="100%"
-            height="152"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-          />
-        )}
+      <div className="overflow-hidden rounded-xl">
+        <iframe
+          ref={frame}
+          title="Ben's playlist on Spotify"
+          src={`https://open.spotify.com/embed/playlist/${PLAYLIST}?utm_source=generator&theme=0`}
+          width="100%"
+          height="152"
+          className="block"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        />
       </div>
     </div>
   );

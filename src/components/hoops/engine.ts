@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createSound } from "./sound";
 import { createSpeaker } from "./speaker";
 import { createHands } from "./hands";
+import { plantVerge } from "./flora";
 import {
   createScenery,
   loadHoop,
@@ -472,6 +473,8 @@ export function createHoops(
   fenceRun(-FENCE.side, FENCE.front, -FENCE.side, FENCE.back);
   fenceRun(-FENCE.side, FENCE.back, FENCE.side, FENCE.back);
   fenceRun(FENCE.side, FENCE.back, FENCE.side, FENCE.front);
+  // trees and shrubs past the path (real models; you can walk up to them)
+  const swayTrees = plantVerge(scene, FENCE);
 
   // --- hoop: a model built in Blender (gooseneck pole, steel board, rim) ----
   // Physics below uses the same numbers the model was built to.
@@ -1006,6 +1009,7 @@ export function createHoops(
     if (ambient) {
       scenery.update(now / 1000);
       grassSway.value = now / 1000;
+      swayTrees(now / 1000);
     }
     if (hovering && !touchMode && !dribbling) sway();
     updateHands();
@@ -1285,13 +1289,48 @@ export function createHoops(
     reticle.visible = false;
     scene.add(reticle);
   }
+  // Aim spot (Ben, Dec 17: "really hard to know where we are aiming"): a
+  // soft round shadow on the backboard, just above the rim, sliding with
+  // your aim. It reads like the ball's shadow, not a game reticle.
+  const aimSpot = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 62);
+    // a soft ball-sized shadow, as if the sun behind you threw the ball's
+    // shadow onto the board where it's headed
+    r.addColorStop(0, "rgba(52,34,24,0.95)");
+    r.addColorStop(0.55, "rgba(52,34,24,0.8)");
+    r.addColorStop(1, "rgba(58,40,30,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.3, 0.3),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(c),
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+      }),
+    );
+    m.renderOrder = 5;
+    m.visible = false;
+    scene.add(m);
+    return m;
+  })();
   const updateReticle = () => {
-    // Ben Dec 17: no reticle; you aim by where you look
     reticle.visible = false;
-    if (!reticle.visible) return;
-    const r = aimRight();
-    reticle.position.set(0, RIM_Y + 0.02, 0).addScaledVector(r, aimOffset());
-    reticle.lookAt(camera.position);
+    aimSpot.visible = hovering && !flying && !touchMode && !dribbling;
+    if (!aimSpot.visible) return;
+    const x = Math.max(
+      -BOARD_W / 2 + 0.12,
+      Math.min(BOARD_W / 2 - 0.12, aimRight().x * aimOffset() * 1.15),
+    );
+    aimSpot.position.set(x, RIM_Y + 0.32, BOARD_Z + 0.012);
+    const mat = aimSpot.material as THREE.MeshBasicMaterial;
+    // it brightens as you rise toward the top of the jump
+    mat.opacity = 0.85 + 0.15 * (charge ? charge.p : 0);
   };
 
   const arcPts = 9;
@@ -1430,7 +1469,7 @@ export function createHoops(
     const y = camera.position.y;
     placeCamera();
     if (charge) camera.position.y = y;
-    camera.rotateOnWorldAxis(UP, aimYaw() * 0.45);
+    camera.rotateOnWorldAxis(UP, aimYaw() * 0.6);
     camera.rotateX(-lookY * 0.018);
   };
   const onMouseLeave = () => {
