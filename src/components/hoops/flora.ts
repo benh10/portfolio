@@ -2,9 +2,9 @@ import * as THREE from "three";
 import type { SceneName } from "./scenery";
 
 /**
- * Trees and shrubs past the fence, painted by Midjourney in the hills'
- * style (Ben, Dec 17: "AI to stylize the basic objects"; picks shrubs-1,
- * oak-3, and a smaller fig-1 in front). Each is a cut-out card standing on the ground that
+ * Shrubs past the fence, painted by Midjourney in the hills'
+ * style (Ben, Dec 17: "AI to stylize the basic objects"; pick shrubs-1;
+ * the trees were tried and removed). Each is a cut-out card standing on the ground that
  * turns about its trunk to face you, so it always reads as the painting,
  * and sways from the top in the breeze. Sources and keying script:
  * project files hoops/30-ai-flora/.
@@ -12,8 +12,6 @@ import type { SceneName } from "./scenery";
 
 type Card = { file: string; h: number; aspect: number };
 const CARDS = {
-  oak: { file: "oak", h: 6.4, aspect: 858 / 1024 },
-  fig: { file: "fig", h: 3.4, aspect: 1191 / 914 },
   shrub1: { file: "shrub-1", h: 1.3, aspect: 537 / 512 },
   shrub2: { file: "shrub-2", h: 1.5, aspect: 592 / 512 },
   shrub3: { file: "shrub-3", h: 1.3, aspect: 572 / 512 },
@@ -84,16 +82,10 @@ export function plantVerge(
     cards.push(mesh);
   };
 
-  // the big leafy tree behind the left half, as in the photo
-  place("oak", -6.2, fence.back - 3.0);
-  place("oak", -fence.side - 2.9, fence.back + 3.5, 0.8);
-  // a smaller fig in front, outside the left fence, nearer to you
-  place("fig", -fence.side - 2.3, fence.back + 6.5);
   // shrubs on the outer side of the path
   const pick = () => SHRUBS[Math.floor(Math.random() * SHRUBS.length)];
   const back = fence.back - 2.9;
   for (let x = -fence.side - 1; x < fence.side + 1; x += rnd(1.5, 2.4)) {
-    if (Math.abs(x + 6.2) < 1.2) continue;
     place(pick(), x, back + rnd(-0.3, 0.3), rnd(0.8, 1.15));
   }
   for (const sx of [-1, 1])
