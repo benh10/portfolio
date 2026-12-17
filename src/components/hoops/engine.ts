@@ -843,7 +843,7 @@ export function createHoops(
       .setY(Math.sin(theta) * sp);
   };
 
-  const arcPts = 26;
+  const arcPts = 9;
   const arcGeo = new THREE.BufferGeometry();
   arcGeo.setAttribute(
     "position",
@@ -875,10 +875,10 @@ export function createHoops(
     if (!aimArc.visible) return;
     const p = charge ? charge.p : 0;
     const v = mouseVelocity(p);
-    // most of the flight, but not quite where it lands
+    // the first part of the flight only; judging the rest is the game
     const flat = Math.hypot(v.x, v.z);
     const tRim = Math.hypot(ball.p.x, ball.p.z) / Math.max(0.1, flat);
-    const span = tRim * 0.72;
+    const span = tRim * 0.15;
     const pos = arcGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < arcPts; i++) {
       const t = (span * (i + 1)) / arcPts;
