@@ -435,25 +435,26 @@ export function createHoops(
   let last = 0;
 
   const holdPos = () =>
-    new THREE.Vector3(spot.x, 1.15, spot.z).add(
+    new THREE.Vector3(spot.x, opts.sideView ? 1.32 : 1.15, spot.z).add(
       new THREE.Vector3(-spot.x, 0, -spot.z).normalize().multiplyScalar(0.5),
     );
 
   const placeCamera = () => {
     const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
     if (opts.sideView) {
-      // desktop: from the side, so the arc of the shot reads
-      const side = new THREE.Vector3(-toward.z, 0, toward.x);
-      if (spot.x > 0.3) side.negate(); // stand on the open side
-      const hold = holdPos();
-      const mid = hold.clone().lerp(new THREE.Vector3(0, RIM_Y, 0), 0.5);
-      const d = hold.distanceTo(new THREE.Vector3(0, RIM_Y, 0));
-      camera.position
-        .copy(mid)
-        .addScaledVector(side, 2.6 + d * 0.55)
-        .addScaledVector(toward, -0.6)
-        .setY(1.9);
-      camera.lookAt(mid.setY(mid.y + 0.25));
+      // desktop: first person, eyes just behind the ball, looking up at the
+      // hoop over the dotted arc
+      // a touch left of the ball, so the shot curves in from the right
+      const left = new THREE.Vector3(toward.z, 0, -toward.x);
+      const eye = new THREE.Vector3(spot.x, 1.6, spot.z)
+        .addScaledVector(toward, -0.3)
+        .addScaledVector(left, 0.2);
+      camera.position.copy(eye);
+      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(
+        holdPos(),
+        0.56,
+      );
+      camera.lookAt(look);
       return;
     }
     const eye = new THREE.Vector3(spot.x, 1.45, spot.z).addScaledVector(
@@ -743,7 +744,7 @@ export function createHoops(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // keep the hoop and ball in frame on tall phones
-    camera.fov = w / h < 0.8 ? 64 : 44;
+    camera.fov = w / h < 0.8 ? 64 : opts.sideView ? 54 : 44;
     camera.updateProjectionMatrix();
     kick();
   };
@@ -818,11 +819,13 @@ export function createHoops(
   };
 
   // --- input: desktop arc + power ------------------------------------------
-  // Seen from the side. Moving the mouse up and down shapes the arc (a
-  // higher or flatter launch); the dotted path shows most of the flight.
+  // First person. Moving the mouse up and down shapes the arc (a higher or
+  // flatter launch), left and right aims; the dotted path shows most of the
+  // flight.
   // Hold the button and the power meter swings up and down, the path
   // stretching and shrinking with it; let go when it threads the hoop.
   let lift = 0.5; // 0..1 from the mouse's height
+  let aimX = 0; // -1..1 from the mouse's left/right
   let hovering = false;
   let charge: { t0: number; p: number } | null = null;
   const meter = (now: number) => {
@@ -835,6 +838,7 @@ export function createHoops(
     const sp = s.speed * (0.78 + 0.4 * p);
     return s.dir
       .clone()
+      .applyAxisAngle(new THREE.Vector3(0, 1, 0), -aimX * 0.22)
       .multiplyScalar(Math.cos(theta) * sp)
       .setY(Math.sin(theta) * sp);
   };
@@ -845,8 +849,19 @@ export function createHoops(
     "position",
     new THREE.BufferAttribute(new Float32Array(arcPts * 3), 3),
   );
+  const dot = document.createElement("canvas");
+  dot.width = dot.height = 64;
+  {
+    const g = dot.getContext("2d")!;
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.arc(32, 32, 28, 0, Math.PI * 2);
+    g.fill();
+  }
   const arcMat = new THREE.PointsMaterial({
-    size: 0.045,
+    size: 0.04,
+    map: new THREE.CanvasTexture(dot),
+    alphaTest: 0.5,
     transparent: true,
     opacity: 0.7,
     depthWrite: false,
@@ -884,6 +899,7 @@ export function createHoops(
     hovering = true;
     const r = canvas.getBoundingClientRect();
     lift = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+    aimX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     kick();
   };
   const onMouseLeave = () => {
