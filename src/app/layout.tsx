@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Metrics } from "@/components/Metrics";
@@ -28,6 +28,11 @@ export const metadata: Metadata = {
     "Ben Holland is a design engineer in San Francisco who designs and builds digital products, from the brand to the code.",
 };
 
+// iPhone status bar / browser chrome follows the page (Ben Dec 17: the
+// strip above the header showed light paper on the dark site). Light mode
+// swaps the meta from the head script and the theme switch.
+export const viewport: Viewport = { themeColor: "#0e0e0e" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -40,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Light mode if chosen before (dark is the default), before paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("bh-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`,
+            __html: `try{if(localStorage.getItem("bh-theme")==="light"){document.documentElement.dataset.theme="light";addEventListener("DOMContentLoaded",function(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#f4f1ea"})}}catch(e){}`,
           }}
         />
       </head>

@@ -135,6 +135,15 @@
 }
 
 @layer base {
+  /* The canvas (overscroll, iPhone status bar tint) uses the page color,
+     and form controls / Safari chrome follow the theme. */
+  html {
+    background-color: var(--color-page);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
   body {
     @apply bg-page font-sans font-medium text-ink antialiased;
   }
