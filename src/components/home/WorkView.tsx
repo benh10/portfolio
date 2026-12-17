@@ -39,7 +39,7 @@ export function WorkView({ children }: { children: React.ReactNode }) {
       <div
         role="group"
         aria-label="Layout"
-        className="absolute top-[-10px] right-0 z-10 flex gap-[4px]"
+        className="absolute top-[6px] right-0 z-10 flex gap-[4px] md:top-[clamp(8px,0.7vw,12px)]"
       >
         <ViewButton
           label="Slides"
