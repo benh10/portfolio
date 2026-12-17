@@ -85,9 +85,12 @@ function Overview({
   opening?: Opening;
 }) {
   const simple = opening === "d" || opening === "e";
+  // Centered with wide gutters, 2 or 3 columns (Ben Dec 17, 12:00 AM).
+  const centered = opening === "f" || opening === "g";
+  const concept3 = opening === "g";
   // With a challenge-slide opening the question leaves the cards.
   const question = opening ? undefined : brief?.question;
-  const challenge = opening && !simple && brief?.question && (
+  const challenge = opening && !simple && !centered && brief?.question && (
     <Challenge
       project={project}
       question={brief.question}
@@ -98,7 +101,9 @@ function Overview({
   const image = (
     // Simple intro (Ben Dec 16, 11:16 PM): the first image shrinks to two
     // thirds, on the text's left edge; full width on phones.
-    <div className={`load-in ${simple ? "imm-pad md:w-2/3" : ""}`}>
+    <div
+      className={`load-in ${simple ? "imm-pad md:w-2/3" : centered ? `imm-px ${GUTTER}` : ""}`}
+    >
       {project.firstVideo ? (
         <Loop src={project.firstVideo} image={project.first} />
       ) : (
@@ -122,6 +127,14 @@ function Overview({
           </p>
         </div>
       ) : null}
+      {centered && (
+        <Centered
+          project={project}
+          question={brief?.question}
+          highlight={brief?.highlight}
+          concept={concept3 ? concept : undefined}
+        />
+      )}
       {simple && (
         <Intro
           project={project}
@@ -133,9 +146,9 @@ function Overview({
       {challenge}
       {image}
       <div
-        className={`imm-pad grid gap-(--bm-gap) ${opening === "c" || simple ? "" : question ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+        className={`imm-pad grid gap-(--bm-gap) ${centered ? GUTTER : ""} ${opening === "c" || simple || centered ? "" : question ? "md:grid-cols-3" : "md:grid-cols-2"}`}
       >
-        {opening !== "c" && !simple && (
+        {opening !== "c" && !simple && !centered && (
           <div
             className={card}
             style={{ "--delay": "0.15s" } as React.CSSProperties}
@@ -153,7 +166,7 @@ function Overview({
             <p className={`${BODY} text-ink-secondary`}>{question}</p>
           </div>
         )}
-        {concept && (
+        {concept && !concept3 && (
           <div
             className={card}
             style={{ "--delay": "0.35s" } as React.CSSProperties}
@@ -195,7 +208,7 @@ function Overview({
   );
 }
 
-type Opening = "a" | "b" | "c" | "d" | "e";
+type Opening = "a" | "b" | "c" | "d" | "e" | "f" | "g";
 
 /**
  * The deck's challenge slide on the site: the question set large, its key
@@ -295,6 +308,81 @@ function Intro({
             </>
           )}
         </p>
+      )}
+    </section>
+  );
+}
+
+/** Wide side gutters for the centered openings (desktop only). */
+const GUTTER = "md:mx-[12%]";
+
+function Highlighted({
+  text,
+  highlight,
+  color,
+}: {
+  text: string;
+  highlight?: string;
+  color: string;
+}) {
+  const at = highlight ? text.indexOf(highlight) : -1;
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="font-bold" style={{ color }}>
+        {highlight}
+      </span>
+      {text.slice(at + highlight!.length)}
+    </>
+  );
+}
+
+/**
+ * Centered opening (Ben Dec 17): wide gutters, then the company and the
+ * question (and in 3 columns the solution) side by side; stacked on phones.
+ */
+function Centered({
+  project,
+  question,
+  highlight,
+  concept,
+}: {
+  project: Project;
+  question?: string;
+  highlight?: string;
+  concept?: Extract<ProjectSlide, { kind: "concept" }>;
+}) {
+  const acc = (project.accent ?? { dark: project.color }).dark;
+  const three = !!concept;
+  const T = three
+    ? "text-[clamp(17px,1.35vw,26px)] leading-[1.3] font-medium tracking-[-0.015em]"
+    : "text-[clamp(20px,1.7vw,32px)] leading-[1.25] font-medium tracking-[-0.02em]";
+  const label = "mb-[0.6em] text-[14px] font-medium text-ink-label";
+  return (
+    <section
+      aria-label="Introduction"
+      className={`imm-px load-in ${GUTTER} grid gap-[max(36px,4vw)] pt-[max(56px,7vw)] pb-[max(56px,6vw)] ${three ? "md:grid-cols-3" : "md:grid-cols-2"} md:gap-x-[max(32px,4vw)]`}
+    >
+      <div>
+        <h1 className={label}>{project.title}</h1>
+        <p className={`${T} text-ink-secondary`}>{project.summary}</p>
+      </div>
+      {question && (
+        <div>
+          <h2 className={label}>The Challenge</h2>
+          <p className={`${T} text-ink`}>
+            <Highlighted text={question} highlight={highlight} color={acc} />
+          </p>
+        </div>
+      )}
+      {concept && (
+        <div>
+          <h2 className={label}>The Solution</h2>
+          <p className={`${T} text-ink-secondary`}>
+            <span className="text-ink">{concept.name}.</span> {concept.text}
+          </p>
+        </div>
       )}
     </section>
   );

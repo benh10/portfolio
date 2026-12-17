@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return ["a", "b", "c", "d", "e"].flatMap((v) =>
+  return ["a", "b", "c", "d", "e", "f", "g"].flatMap((v) =>
     PROJECTS.map((p) => ({ v, slug: p.slug })),
   );
 }
@@ -22,12 +22,12 @@ export default async function Page({
 }) {
   const { v, slug } = await params;
   const i = PROJECTS.findIndex((p) => p.slug === slug);
-  if (i < 0 || !["a", "b", "c", "d", "e"].includes(v)) notFound();
+  if (i < 0 || !["a", "b", "c", "d", "e", "f", "g"].includes(v)) notFound();
   return (
     <ProjectPage
       project={PROJECTS[i]}
       next={PROJECTS[(i + 1) % PROJECTS.length]}
-      opening={v as "a" | "b" | "c" | "d" | "e"}
+      opening={v as "a" | "b" | "c" | "d" | "e" | "f" | "g"}
     />
   );
 }
