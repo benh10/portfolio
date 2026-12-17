@@ -93,7 +93,7 @@ export function HoopsEasterEgg({
                 </button>
               </div>
               <div className="min-h-0 flex-1">
-                <HoopsGame autoFocus />
+                <HoopsGame />
               </div>
             </div>
           </dialog>,
