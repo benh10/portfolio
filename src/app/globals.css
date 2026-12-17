@@ -614,6 +614,47 @@
   }
 }
 
+/* hoops: little equalizer bars beside the now-playing title */
+.hoops-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.hoops-eq > span {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: #7ee0a0;
+  transform-origin: bottom;
+  animation: hoops-eq 0.9s ease-in-out infinite alternate;
+}
+.hoops-eq > span:nth-child(2) {
+  animation-delay: -0.35s;
+}
+.hoops-eq > span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+.hoops-eq-off > span {
+  animation-play-state: paused;
+  opacity: 0.5;
+}
+@keyframes hoops-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoops-eq > span {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}
+
 /* Connect page typeface easter egg (Ben Dec 17): the card rises, then each
    letter of the word builds from its parts, walls up first, roofs and
    floors sliding on from the right. */
