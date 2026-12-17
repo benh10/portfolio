@@ -1,7 +1,7 @@
 /**
  * The meditative soundscape under the game (Ben, Dec 17): nature that
  * follows the light (sparrows and finches by day, far-off gulls at sunset,
- * crickets at twilight), a faint hum from the city below with the odd
+ * a quiet twilight; Ben removed the crickets Dec 17), a faint hum from the city below with the odd
  * far-off car or dog, and a soft pentatonic tone on each make that climbs
  * with the streak. All synthesized, all quiet, nothing on an audible loop.
  */
@@ -143,55 +143,6 @@ export function createNature(
     }
   };
 
-  // --- twilight: crickets ----------------------------------------------------
-  // each cricket is a looping buffer of chirps at its own pace; the loop
-  // lengths differ, so together they never line up the same way twice
-  let crickets: { src: AudioBufferSourceNode; g: GainNode }[] = [];
-  const cricketBuffer = (pace: number, freq: number) => {
-    const len = Math.floor(c.sampleRate * rnd(5.3, 8.7));
-    const b = c.createBuffer(1, len, c.sampleRate);
-    const d = b.getChannelData(0);
-    const sr = c.sampleRate;
-    let t = rnd(0, pace);
-    while (t < len / sr - 0.2) {
-      const pulses = 2 + Math.floor(Math.random() * 3);
-      for (let p = 0; p < pulses; p++) {
-        const start = Math.floor((t + p * 0.033) * sr);
-        const n = Math.floor(0.018 * sr);
-        for (let i = 0; i < n && start + i < len; i++) {
-          const e = Math.sin((Math.PI * i) / n);
-          d[start + i] += Math.sin((2 * Math.PI * freq * i) / sr) * e * e;
-        }
-      }
-      t += pace * rnd(0.85, 1.2);
-    }
-    return b;
-  };
-  const startCrickets = () => {
-    if (crickets.length) return;
-    for (let i = 0; i < 3; i++) {
-      const src = c.createBufferSource();
-      src.buffer = cricketBuffer(rnd(0.45, 0.9), rnd(4200, 4900));
-      src.loop = true;
-      const g = voice(rnd(-0.8, 0.8), 0, 7000, 0.5);
-      src.connect(g);
-      src.start(c.currentTime + rnd(0, 2));
-      g.gain.setTargetAtTime(
-        rnd(0.006, 0.014) * (i === 0 ? 1 : 0.6),
-        c.currentTime,
-        2,
-      );
-      crickets.push({ src, g });
-    }
-  };
-  const stopCrickets = () => {
-    for (const { src, g } of crickets) {
-      g.gain.setTargetAtTime(0, c.currentTime, 1.2);
-      src.stop(c.currentTime + 6);
-    }
-    crickets = [];
-  };
-
   // --- the city below ------------------------------------------------------
   const hum = c.createBufferSource();
   hum.buffer = noise;
@@ -275,7 +226,6 @@ export function createNature(
     later(city, waitMs(18, 30));
   };
   later(city, rnd(8000, 20000));
-  if (current === "twilight") startCrickets();
 
   // --- the make tone ---------------------------------------------------------
   // D major pentatonic, climbing one step per make in the streak
@@ -321,8 +271,6 @@ export function createNature(
     setScene: (s) => {
       if (s === current) return;
       current = s;
-      if (s === "twilight") startCrickets();
-      else stopCrickets();
     },
     make: (streak) => {
       const t = c.currentTime + 0.12; // just after the swish
@@ -333,7 +281,6 @@ export function createNature(
     },
     close: () => {
       for (const id of timers) clearTimeout(id);
-      stopCrickets();
     },
   };
 }
