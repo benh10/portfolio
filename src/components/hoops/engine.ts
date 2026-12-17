@@ -1,0 +1,1475 @@
+import * as THREE from "three";
+import { createSound } from "./sound";
+import {
+  createScenery,
+  loadHoop,
+  LOOKS,
+  SUN_DIR,
+  type SceneName,
+} from "./scenery";
+import { paint, outline, PALETTE } from "./paint";
+
+/**
+ * Hoops 3D: a basketball shootaround in three.js, loaded only when the court
+ * opens. One hoop seen from behind the ball. Phones flick the ball up at the
+ * rim; desktop aims with the mouse and times a swinging power meter. The net
+ * is a small cloth simulation, so it whips on a make and rattles off the
+ * rim. Units are meters.
+ */
+
+export type HoopsEvents = {
+  onShot: () => void;
+  onResult: (r: { made: boolean; kind: string; streak: number }) => void;
+  /** Desktop timing rings around the hoop, in canvas pixels; null hides them. */
+  onRing: (r: Ring | null) => void;
+};
+
+/**
+ * The release cue (Ben Dec 17, after GTA 6's hoops): a fixed ring sits on
+ * the hoop and a second ring closes in on it while you hold. Let go as they
+ * meet. "good" = inside the window (a dead-center release), "early"/"late"
+ * otherwise. Makes in a row (focus) widen the window a little.
+ */
+export type Ring = {
+  x: number;
+  y: number;
+  inner: number;
+  outer: number;
+  state: "charging" | "good" | "early" | "late";
+};
+
+export type Hoops = {
+  /** Resolves once the hoop model and scenery have loaded. */
+  ready: Promise<void>;
+  shoot: () => void;
+  setMuted: (m: boolean) => void;
+  /** Change the light: day, sunset or twilight. */
+  setScene: (name: SceneName) => void;
+  redraw: () => void;
+  destroy: () => void;
+};
+
+const BALL_R = 0.12;
+const RIM_R = 0.25; // a touch wider than a real rim
+const RIM_Y = 3.05;
+const RIM_TUBE = 0.011;
+const BOARD_Z = -0.42; // backboard face, rim center at z = 0
+const BOARD_W = 1.83;
+const BOARD_H = 1.07;
+const BOARD_BOTTOM = 2.92;
+const G = 9.8;
+
+const NET_STRANDS = 16;
+const NET_ROWS = 8;
+const NET_LEN = 0.44;
+const NET_BOTTOM_R = 0.6;
+
+type V3 = THREE.Vector3;
+
+export function createHoops(
+  canvas: HTMLCanvasElement,
+  ev: HoopsEvents,
+  opts: {
+    muted: boolean;
+    reduceMotion: boolean;
+    sideView: boolean;
+    scene: SceneName;
+  },
+): Hoops {
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    logarithmicDepthBuffer: true,
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 8000);
+  const sound = createSound(opts.muted, opts.scene);
+
+  // --- lights: low golden-hour sun from ahead-right, cool sky fill ----------
+  const hemi = new THREE.HemisphereLight(0xc9d2de, 0x6c5a4c, 1.5);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffd2a0, 2.4);
+  sun.position.copy(SUN_DIR).multiplyScalar(30);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -14;
+  sun.shadow.camera.right = 14;
+  sun.shadow.camera.top = 14;
+  sun.shadow.camera.bottom = -14;
+  sun.shadow.camera.far = 70;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 3;
+  scene.add(sun);
+  scene.add(sun.target);
+  const haze = new THREE.Fog(0xd3d3cb, 120, 1900);
+  scene.fog = haze;
+  const scenery = createScenery(
+    renderer,
+    scene,
+    opts.scene,
+    !opts.reduceMotion,
+  );
+  // day, sunset or twilight: the loop, the sky and the light on the court
+  const light = (name: SceneName) => {
+    const l = LOOKS[name];
+    hemi.color.set(l.hemi[0]);
+    hemi.groundColor.set(l.hemi[1]);
+    hemi.intensity = l.hemi[2];
+    sun.color.set(l.sun[0]);
+    sun.intensity = l.sun[1];
+    haze.color.set(l.haze);
+  };
+  light(opts.scene);
+
+  const grassSway = { value: 0 };
+
+  // --- court: green park asphalt, white lines, a chain-link fence -----------
+  const BASE = BOARD_Z - 1.2; // baseline
+  const COURT_HALF_W = 7.6;
+  const FENCE = { back: BASE - 2.6, side: COURT_HALF_W + 2.2, front: 26 };
+  const surface = new THREE.Mesh(
+    new THREE.PlaneGeometry(FENCE.side * 2 + 1, FENCE.front - FENCE.back + 1),
+    paint("#ffffff", { map: courtTexture() }),
+  );
+  surface.rotation.x = -Math.PI / 2;
+  surface.position.set(0, 0, (FENCE.front + FENCE.back) / 2);
+  surface.receiveShadow = true;
+  scene.add(surface);
+
+  // painted lines as thin flat ribbons (5 cm), so they hold up close
+  const linePaint = paint(PALETTE.cream, {
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const ribbon = (pts: [number, number][], w = 0.1) => {
+    const pos: number[] = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, z0] = pts[i];
+      const [x1, z1] = pts[i + 1];
+      const l = Math.hypot(x1 - x0, z1 - z0) || 1;
+      const nx = (-(z1 - z0) / l) * (w / 2);
+      const nz = ((x1 - x0) / l) * (w / 2);
+      pos.push(
+        x0 - nx,
+        0.003,
+        z0 - nz,
+        x1 - nx,
+        0.003,
+        z1 - nz,
+        x1 + nx,
+        0.003,
+        z1 + nz,
+        x0 - nx,
+        0.003,
+        z0 - nz,
+        x1 + nx,
+        0.003,
+        z1 + nz,
+        x0 + nx,
+        0.003,
+        z0 + nz,
+      );
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, linePaint);
+    m.receiveShadow = true;
+    scene.add(m);
+  };
+  const arcAt = (r: number, cz: number, a0: number, a1: number) => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 48; i++) {
+      const a = a0 + ((a1 - a0) * i) / 48;
+      pts.push([Math.sin(a) * r, cz + Math.cos(a) * r]);
+    }
+    return pts;
+  };
+  // the key, painted in a warm clay color with the free-throw circle
+  {
+    const key = new THREE.Shape();
+    key.moveTo(-2.45, BASE);
+    key.lineTo(2.45, BASE);
+    key.lineTo(2.45, 4.6);
+    key.absarc(0, 4.6, 1.8, 0, Math.PI, false);
+    key.lineTo(-2.45, 4.6);
+    key.lineTo(-2.45, BASE);
+    const geo = new THREE.ShapeGeometry(key, 24);
+    geo.rotateX(Math.PI / 2);
+    const m = new THREE.Mesh(
+      geo,
+      paint(PALETTE.tan, {
+        side: THREE.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      }),
+    );
+    m.position.y = 0.002;
+    m.receiveShadow = true;
+    scene.add(m);
+  }
+  // lane, free-throw circle, three-point arc, baseline + sidelines
+  ribbon([
+    [-2.45, BASE],
+    [-2.45, 4.6],
+    [2.45, 4.6],
+    [2.45, BASE],
+  ]);
+  ribbon(arcAt(1.8, 4.6, -Math.PI / 2, Math.PI / 2));
+  ribbon([[-6.6, BASE], ...arcAt(6.75, 0, -1.33, 1.33), [6.6, BASE]]);
+  ribbon([
+    [-COURT_HALF_W, 24],
+    [-COURT_HALF_W, BASE],
+    [COURT_HALF_W, BASE],
+    [COURT_HALF_W, 24],
+  ]);
+
+  // chain-link fence: posts, a top rail, and see-through mesh
+  const fenceH = 3.6;
+  const steel = paint(PALETTE.slate);
+  const linkTex = chainLinkTexture();
+  const fenceRun = (x0: number, z0: number, x1: number, z1: number) => {
+    const l = Math.hypot(x1 - x0, z1 - z0);
+    const t = linkTex.clone();
+    t.repeat.set(l / 0.12, fenceH / 0.12);
+    t.needsUpdate = true;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(l, fenceH),
+      new THREE.MeshBasicMaterial({
+        map: t,
+        color: PALETTE.slate,
+        opacity: 0.75,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    mesh.position.set((x0 + x1) / 2, fenceH / 2, (z0 + z1) / 2);
+    mesh.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+    scene.add(mesh);
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.03, l, 8),
+      steel,
+    );
+    rail.rotation.z = Math.PI / 2;
+    rail.rotation.y = mesh.rotation.y;
+    rail.position.set(mesh.position.x, fenceH, mesh.position.z);
+    scene.add(rail);
+    const posts = Math.ceil(l / 3);
+    for (let i = 0; i <= posts; i++) {
+      const f = i / posts;
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, fenceH + 0.05, 10),
+        steel,
+      );
+      post.position.set(x0 + (x1 - x0) * f, fenceH / 2, z0 + (z1 - z0) * f);
+      post.castShadow = true;
+      scene.add(post);
+    }
+  };
+  // Outside the fence: a flat strip of grass with a footpath along it, then
+  // the grass rolls down off the hill, so the court doesn't end in a drop.
+  // Nothing stands up out of the ground, so the view stays open.
+  {
+    const VERGE = 3.4; // grass beyond the fence
+    const grass = paint("#ffffff", { map: grassTexture() });
+    const flat = new THREE.Mesh(
+      new THREE.PlaneGeometry(
+        (FENCE.side + VERGE) * 2,
+        FENCE.front - FENCE.back + VERGE,
+      ),
+      grass,
+    );
+    flat.rotation.x = -Math.PI / 2;
+    flat.position.set(0, -0.012, (FENCE.front + FENCE.back - VERGE) / 2);
+    flat.receiveShadow = true;
+    scene.add(flat);
+    // the path: packed sand, 1.1 m wide, a meter and a half past the fence
+    const pathMat = paint(PALETTE.sand, {
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    // The verge runs round the fence as a U: up the left side, across the
+    // back, down the right. s = meters along it, d = meters out from the
+    // fence. The path wanders across the verge rather than running straight.
+    const legL = FENCE.front - FENCE.back;
+    const legB = FENCE.side * 2;
+    const totalS = legL * 2 + legB;
+    const vergeAt = (sv: number, d: number, out: THREE.Vector3) => {
+      if (sv < legL) return out.set(-FENCE.side - d, 0, FENCE.front - sv);
+      if (sv < legL + legB)
+        return out.set(-FENCE.side + (sv - legL), 0, FENCE.back - d);
+      return out.set(FENCE.side + d, 0, FENCE.back + (sv - legL - legB));
+    };
+    const pathD = (sv: number) =>
+      1.75 + Math.sin(sv * 0.21) * 0.45 + Math.sin(sv * 0.53 + 1.3) * 0.2;
+    const pathW = (sv: number) =>
+      0.5 + Math.sin(sv * 0.8 + 0.4) * 0.08 + Math.sin(sv * 2.3) * 0.04;
+    {
+      const pts: number[] = [];
+      const a = new THREE.Vector3();
+      const b = new THREE.Vector3();
+      const c = new THREE.Vector3();
+      const d = new THREE.Vector3();
+      const STEP = 0.4;
+      for (let sv = 0; sv < totalS - STEP; sv += STEP) {
+        const s1 = sv + STEP;
+        vergeAt(sv, pathD(sv) - pathW(sv), a);
+        vergeAt(sv, pathD(sv) + pathW(sv), b);
+        vergeAt(s1, pathD(s1) - pathW(s1), c);
+        vergeAt(s1, pathD(s1) + pathW(s1), d);
+        pts.push(...a.toArray(), ...c.toArray(), ...b.toArray());
+        pts.push(...b.toArray(), ...c.toArray(), ...d.toArray());
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      g.computeVertexNormals();
+      pathMat.side = THREE.DoubleSide;
+      const m = new THREE.Mesh(g, pathMat);
+      m.position.y = -0.006;
+      m.receiveShadow = true;
+      scene.add(m);
+    }
+    // tall grass in tufts, painted like the hill's foliage (gold where the
+    // sun catches it, deep green in shadow), swaying a little in the wind.
+    // Kept off the path and away from the fence line.
+    {
+      const tuftGeo = new THREE.PlaneGeometry(1, 1, 1, 3);
+      tuftGeo.translate(0, 0.5, 0);
+      const crossed = mergeCross(tuftGeo);
+      const tuftMat = new THREE.MeshBasicMaterial({
+        map: tuftTexture(),
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+      });
+      tuftMat.onBeforeCompile = (sh) => {
+        sh.uniforms.uSway = grassSway;
+        sh.vertexShader = sh.vertexShader
+          .replace(
+            "#include <common>",
+            "#include <common>\nuniform float uSway;",
+          )
+          .replace(
+            "#include <begin_vertex>",
+            `#include <begin_vertex>
+            #ifdef USE_INSTANCING
+            vec4 wp = instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
+            #else
+            vec4 wp = vec4( 0.0 );
+            #endif
+            float bend = position.y * position.y;
+            transformed.x += sin( uSway * 1.3 + wp.x * 0.7 + wp.z * 0.4 ) * 0.09 * bend;
+            transformed.z += cos( uSway * 0.9 + wp.x * 0.5 ) * 0.04 * bend;`,
+          );
+      };
+      // Organic placement: density and height follow slow, overlapping
+      // waves (drifts and clumps), the grass thins where it meets the path
+      // and the fence, and each tuft gets its own tone, size and lean.
+      const spots: THREE.Matrix4[] = [];
+      const tints: THREE.Color[] = [];
+      const q = new THREE.Quaternion();
+      const e = new THREE.Euler();
+      const v = new THREE.Vector3();
+      const sc = new THREE.Vector3();
+      const wave = (sv: number, d: number, k: number) =>
+        0.5 +
+        0.25 * Math.sin(sv * 0.37 * k + d * 1.3 + k) +
+        0.15 * Math.sin(sv * 0.91 * k - d * 2.1 + 2 * k) +
+        0.1 * Math.sin(sv * 2.3 * k + d * 3.7);
+      const green = new THREE.Color("#ffffff");
+      const dry = new THREE.Color("#f2d6a0");
+      const shade = new THREE.Color("#b9c4b0");
+      const smooth = (a: number, b: number, x: number) => {
+        const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+      };
+      for (let i = 0; i < 9000 && spots.length < 4500; i++) {
+        const sv = Math.random() * totalS;
+        const d = Math.random() * VERGE;
+        const fromPath = Math.abs(d - pathD(sv)) - pathW(sv);
+        let p = smooth(0.25, 0.8, wave(sv, d, 1));
+        p *= smooth(-0.05, 0.35, fromPath); // a few stray tufts at its edge
+        p *= smooth(0.1, 0.6, d);
+        if (Math.random() > p) continue;
+        const tall = wave(sv + 40, d, 0.7);
+        const h = 0.12 + tall * 0.26 + Math.random() * 0.06;
+        q.setFromEuler(
+          e.set(
+            (Math.random() - 0.5) * 0.25,
+            Math.random() * Math.PI,
+            (Math.random() - 0.5) * 0.25,
+          ),
+        );
+        const w = h * (1.8 + Math.random() * 1.2);
+        sc.set(w, h, w);
+        vergeAt(sv, d, v).y = -0.02;
+        spots.push(new THREE.Matrix4().compose(v, q, sc));
+        const t = new THREE.Color().copy(green);
+        t.lerp(dry, smooth(0.55, 0.9, wave(sv - 17, d, 0.5)) * 0.8);
+        t.lerp(shade, Math.random() * 0.35);
+        tints.push(t);
+      }
+      const tufts = new THREE.InstancedMesh(crossed, tuftMat, spots.length);
+      spots.forEach((m, i) => {
+        tufts.setMatrixAt(i, m);
+        tufts.setColorAt(i, tints[i]);
+      });
+      tufts.frustumCulled = false;
+      scene.add(tufts);
+    }
+    // the slope down, past the grass's edge
+    const fall = (w: number, x: number, z: number, yaw: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 9), grass);
+      m.rotation.order = "YXZ";
+      m.rotation.y = yaw;
+      m.rotation.x = -Math.PI / 2 + 0.5; // tips down and away
+      m.translateY(-4.5);
+      m.position.x += x;
+      m.position.z += z;
+      m.position.y -= 0.012;
+      scene.add(m);
+    };
+    const edgeZ = FENCE.back - VERGE;
+    const edgeX = FENCE.side + VERGE;
+    fall(edgeX * 2, 0, edgeZ, 0);
+    fall(FENCE.front - edgeZ, -edgeX, (FENCE.front + edgeZ) / 2, Math.PI / 2);
+    fall(FENCE.front - edgeZ, edgeX, (FENCE.front + edgeZ) / 2, -Math.PI / 2);
+  }
+  fenceRun(-FENCE.side, FENCE.front, -FENCE.side, FENCE.back);
+  fenceRun(-FENCE.side, FENCE.back, FENCE.side, FENCE.back);
+  fenceRun(FENCE.side, FENCE.back, FENCE.side, FENCE.front);
+
+  // --- hoop: a model built in Blender (gooseneck pole, steel board, rim) ----
+  // Physics below uses the same numbers the model was built to.
+  const POLE_Z = BOARD_Z - 1.15;
+  const hoopReady = loadHoop().then((h) => {
+    scene.add(h);
+  });
+
+  // --- net: verlet cloth -----------------------------------------------------
+  const netN = NET_STRANDS * NET_ROWS;
+  const np = new Float32Array(netN * 3); // positions
+  const nq = new Float32Array(netN * 3); // previous positions
+  const rest: [number, number, number][] = []; // constraints a, b, length
+  const netHome = (s: number, r: number, out: number[]) => {
+    const f = r / (NET_ROWS - 1);
+    const rad = RIM_R * (1 - (1 - NET_BOTTOM_R) * f);
+    // strands twist half a step per row: the diamond weave
+    const a = ((s + (r % 2) * 0.5) / NET_STRANDS) * Math.PI * 2;
+    out[0] = Math.cos(a) * rad;
+    out[1] = RIM_Y - f * NET_LEN;
+    out[2] = Math.sin(a) * rad;
+  };
+  const idx = (s: number, r: number) =>
+    r * NET_STRANDS + ((s + NET_STRANDS) % NET_STRANDS);
+  const tmp = [0, 0, 0];
+  for (let r = 0; r < NET_ROWS; r++)
+    for (let s = 0; s < NET_STRANDS; s++) {
+      netHome(s, r, tmp);
+      const i = idx(s, r) * 3;
+      np[i] = nq[i] = tmp[0];
+      np[i + 1] = nq[i + 1] = tmp[1];
+      np[i + 2] = nq[i + 2] = tmp[2];
+    }
+  const dist = (a: number, b: number) =>
+    Math.hypot(
+      np[a * 3] - np[b * 3],
+      np[a * 3 + 1] - np[b * 3 + 1],
+      np[a * 3 + 2] - np[b * 3 + 2],
+    );
+  const netSegs: [number, number][] = [];
+  for (let r = 0; r < NET_ROWS - 1; r++)
+    for (let s = 0; s < NET_STRANDS; s++) {
+      // diamond weave: each knot ties to two below
+      const a = idx(s, r);
+      const b1 = idx(r % 2 ? s : s - 1, r + 1);
+      const b2 = idx(r % 2 ? s + 1 : s, r + 1);
+      rest.push([a, b1, dist(a, b1)], [a, b2, dist(a, b2)]);
+      netSegs.push([a, b1], [a, b2]);
+    }
+  // bottom ring keeps the net's shape
+  for (let s = 0; s < NET_STRANDS; s++) {
+    const a = idx(s, NET_ROWS - 1);
+    const b = idx(s + 1, NET_ROWS - 1);
+    rest.push([a, b, dist(a, b)]);
+    netSegs.push([a, b]);
+  }
+  const netGeo = new THREE.BufferGeometry();
+  const netPos = new Float32Array(netSegs.length * 6);
+  netGeo.setAttribute("position", new THREE.BufferAttribute(netPos, 3));
+  // Cords are thin cylinders and knots small beads, instanced, so the net
+  // has real thickness and catches the light.
+  const netMat = paint(PALETTE.cream);
+  const CORD_R = 0.0052;
+  const cords = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(CORD_R, CORD_R, 1, 5, 1, true),
+    netMat,
+    netSegs.length,
+  );
+  cords.frustumCulled = false;
+  cords.castShadow = true;
+  scene.add(cords);
+  const knots = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(CORD_R * 1.9, 6, 4),
+    netMat,
+    netN,
+  );
+  knots.frustumCulled = false;
+  scene.add(knots);
+  const net = new THREE.LineSegments(netGeo, new THREE.LineBasicMaterial());
+  net.visible = false;
+  net.frustumCulled = false;
+  scene.add(net);
+  let netEnergy = 0;
+
+  const writeNet = () => {
+    let k = 0;
+    for (const [a, b] of netSegs) {
+      netPos[k++] = np[a * 3];
+      netPos[k++] = np[a * 3 + 1];
+      netPos[k++] = np[a * 3 + 2];
+      netPos[k++] = np[b * 3];
+      netPos[k++] = np[b * 3 + 1];
+      netPos[k++] = np[b * 3 + 2];
+    }
+    netGeo.attributes.position.needsUpdate = true;
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    const q = new THREE.Quaternion();
+    const m = new THREE.Matrix4();
+    const sc = new THREE.Vector3(1, 1, 1);
+    netSegs.forEach(([ia, ib], i) => {
+      a.fromArray(np, ia * 3);
+      b.fromArray(np, ib * 3);
+      const len = a.distanceTo(b);
+      b.sub(a).normalize();
+      q.setFromUnitVectors(up, b);
+      sc.set(1, len, 1);
+      a.addScaledVector(b, len / 2);
+      m.compose(a, q, sc);
+      cords.setMatrixAt(i, m);
+    });
+    cords.instanceMatrix.needsUpdate = true;
+    q.identity();
+    sc.set(1, 1, 1);
+    for (let i = 0; i < netN; i++) {
+      a.fromArray(np, i * 3);
+      m.compose(a, q, sc);
+      knots.setMatrixAt(i, m);
+    }
+    knots.instanceMatrix.needsUpdate = true;
+  };
+
+  const netDamp = opts.reduceMotion ? 0.9 : 0.985;
+  const stepNet = (dt: number) => {
+    let energy = 0;
+    for (let i = NET_STRANDS; i < netN; i++) {
+      const j = i * 3;
+      for (let c = 0; c < 3; c++) {
+        const v = (np[j + c] - nq[j + c]) * netDamp;
+        nq[j + c] = np[j + c];
+        np[j + c] += v + (c === 1 ? -G * 0.6 * dt * dt : 0);
+        energy += v * v;
+      }
+      // the ball pushes cords aside, and the cords drag on the ball
+      const dx = np[j] - ball.p.x;
+      const dy = np[j + 1] - ball.p.y;
+      const dz = np[j + 2] - ball.p.z;
+      const d = Math.hypot(dx, dy, dz);
+      const min = BALL_R + 0.012;
+      if (d < min && d > 1e-6) {
+        const k = (min - d) / d;
+        np[j] += dx * k;
+        np[j + 1] += dy * k;
+        np[j + 2] += dz * k;
+        if (flying) {
+          ball.v.multiplyScalar(0.9993);
+        }
+      }
+    }
+    for (let it = 0; it < 6; it++) {
+      for (const [a, b, len] of rest) {
+        const ia = a * 3;
+        const ib = b * 3;
+        const dx = np[ib] - np[ia];
+        const dy = np[ib + 1] - np[ia + 1];
+        const dz = np[ib + 2] - np[ia + 2];
+        const d = Math.hypot(dx, dy, dz) || 1e-6;
+        // cords don't stretch, but can go slack
+        if (d <= len) continue;
+        const diff = (d - len) / d;
+        const pinnedA = a < NET_STRANDS;
+        const wa = pinnedA ? 0 : 0.5;
+        const wb = pinnedA ? 1 : 0.5;
+        np[ia] += dx * diff * wa;
+        np[ia + 1] += dy * diff * wa;
+        np[ia + 2] += dz * diff * wa;
+        np[ib] -= dx * diff * wb;
+        np[ib + 1] -= dy * diff * wb;
+        np[ib + 2] -= dz * diff * wb;
+      }
+    }
+    netEnergy = energy;
+  };
+  const kickNet = (strength: number, fromX: number, fromZ: number) => {
+    // a rim hit shakes the cords outward from the hit
+    for (let i = NET_STRANDS; i < netN; i++) {
+      const j = i * 3;
+      const near = Math.max(
+        0,
+        1 - Math.hypot(np[j] - fromX, np[j + 2] - fromZ) / (RIM_R * 2),
+      );
+      nq[j] -= (Math.random() - 0.5) * strength * 0.02 * (0.4 + near);
+      nq[j + 1] -= (Math.random() - 0.3) * strength * 0.02 * near;
+      nq[j + 2] -= (Math.random() - 0.5) * strength * 0.02 * (0.4 + near);
+    }
+  };
+
+  // --- ball ------------------------------------------------------------------
+  const ballGeo = new THREE.SphereGeometry(BALL_R, 64, 40);
+  const ballMesh = new THREE.Mesh(
+    ballGeo,
+    paint("#ffffff", { map: ballTexture() }),
+  );
+  ballMesh.castShadow = true;
+  ballMesh.add(outline(ballGeo, 1.045));
+  scene.add(ballMesh);
+  const ball = {
+    p: new THREE.Vector3(),
+    v: new THREE.Vector3(),
+    spin: new THREE.Vector3(),
+  };
+
+  // --- game state ------------------------------------------------------------
+  const spot = new THREE.Vector3(0, 0, 4.2); // where the shooter stands
+  let flying = false;
+  let shotT = 0;
+  let endT = -1;
+  // when a miss became certain (ball under the rim and falling, outside it)
+  let deadT = -1;
+  let scored = false;
+  let touchedRim = false;
+  let touchedBoard = false;
+  let streak = 0;
+  let raf = 0;
+  let last = 0;
+
+  const holdPos = () =>
+    new THREE.Vector3(spot.x, opts.sideView ? 1.32 : 1.15, spot.z).add(
+      new THREE.Vector3(-spot.x, 0, -spot.z).normalize().multiplyScalar(0.5),
+    );
+
+  const placeCamera = () => {
+    scenery.face(Math.atan2(spot.x, spot.z));
+    const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
+    if (opts.sideView) {
+      // desktop: first person, eyes just behind the ball, looking up at the
+      // hoop over the dotted arc
+      // a touch left of the ball, so the shot curves in from the right
+      const left = new THREE.Vector3(toward.z, 0, -toward.x);
+      const eye = new THREE.Vector3(spot.x, 1.6, spot.z)
+        .addScaledVector(toward, -0.3)
+        .addScaledVector(left, 0.2);
+      camera.position.copy(eye);
+      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.66);
+      camera.lookAt(look);
+      return;
+    }
+    const eye = new THREE.Vector3(spot.x, 1.45, spot.z).addScaledVector(
+      toward,
+      -1.5,
+    );
+    camera.position.copy(eye);
+    const look = new THREE.Vector3(0, RIM_Y - 0.35, 0).lerp(holdPos(), 0.45);
+    camera.lookAt(look);
+  };
+
+  const resetBall = () => {
+    flying = false;
+    ball.p.copy(holdPos());
+    ball.v.set(0, 0, 0);
+    ballMesh.position.copy(ball.p);
+    placeCamera();
+  };
+
+  const newSpot = (madeIt: boolean) => {
+    // after a miss you stay put and try again; after a make you move, a bit
+    // farther and wider each time (out past the three-point line by 6)
+    if (madeIt) {
+      const far = Math.min(1, 0.15 + streak * 0.17);
+      const dist = 3.6 + far * (2.2 + 1.4 * Math.random());
+      const ang = (Math.random() - 0.5) * (1.2 + far * 1.4);
+      spot.set(Math.sin(ang) * dist, 0, Math.cos(ang) * dist);
+    }
+    resetBall();
+  };
+
+  // Velocity for a clean make from p, dropping in at about 45°.
+  const idealShot = (p: V3) => {
+    const target = new THREE.Vector3(0, RIM_Y + 0.02, 0);
+    const flat = new THREE.Vector3(target.x - p.x, 0, target.z - p.z);
+    const d = flat.length();
+    const dy = target.y - p.y;
+    const theta = Math.atan(1 + (2 * dy) / d);
+    const c = Math.cos(theta);
+    const speed = Math.sqrt(
+      (G * d * d) / (2 * c * c * (d * Math.tan(theta) - dy)),
+    );
+    return { dir: flat.normalize(), theta, speed };
+  };
+
+  const shotVelocity = (yawErr: number, power: number) => {
+    const s = idealShot(ball.p);
+    const dir = s.dir
+      .clone()
+      .applyAxisAngle(new THREE.Vector3(0, 1, 0), yawErr);
+    const sp = s.speed * power;
+    return dir
+      .multiplyScalar(Math.cos(s.theta) * sp)
+      .setY(Math.sin(s.theta) * sp);
+  };
+  const launch = (yawErr: number, power: number, v?: V3) => {
+    const s = idealShot(ball.p);
+    const dir = s.dir
+      .clone()
+      .applyAxisAngle(new THREE.Vector3(0, 1, 0), yawErr);
+    ball.v.copy(v ?? shotVelocity(yawErr, power));
+    // backspin
+    ball.spin
+      .crossVectors(new THREE.Vector3(0, 1, 0), dir)
+      .multiplyScalar(opts.reduceMotion ? 0 : -14);
+    flying = true;
+    shotT = 0;
+    endT = -1;
+    deadT = -1;
+    scored = touchedRim = touchedBoard = false;
+    sound.whoosh(power);
+    ev.onShot();
+    kick();
+  };
+
+  // --- physics ---------------------------------------------------------------
+  const hitRim = () => {
+    const c = new THREE.Vector3(ball.p.x, RIM_Y, ball.p.z);
+    const L = Math.hypot(c.x, c.z);
+    if (L < 1e-5) return;
+    c.x = (c.x / L) * RIM_R;
+    c.z = (c.z / L) * RIM_R;
+    const n = ball.p.clone().sub(c);
+    const d = n.length();
+    const min = BALL_R + RIM_TUBE;
+    if (d >= min) return;
+    n.divideScalar(d);
+    ball.p.copy(c).addScaledVector(n, min);
+    const vn = ball.v.dot(n);
+    if (vn < 0) {
+      ball.v.addScaledVector(n, -vn * 1.55); // restitution 0.55
+      ball.v.multiplyScalar(0.94);
+      const hit = Math.min(1, -vn / 4);
+      if (-vn > 0.4) {
+        sound.rim(hit);
+        sound.rattle(hit);
+        kickNet(hit * 2, c.x, c.z);
+      }
+      touchedRim = true;
+    }
+  };
+
+  const hitBoard = () => {
+    const front = BOARD_Z + BALL_R;
+    if (
+      ball.p.z < front &&
+      ball.p.z > BOARD_Z - 0.2 &&
+      Math.abs(ball.p.x) < BOARD_W / 2 + BALL_R * 0.5 &&
+      ball.p.y > BOARD_BOTTOM - BALL_R * 0.5 &&
+      ball.p.y < BOARD_BOTTOM + BOARD_H + BALL_R * 0.5 &&
+      ball.v.z < 0
+    ) {
+      ball.p.z = front;
+      const hit = Math.min(1, -ball.v.z / 6);
+      ball.v.z = -ball.v.z * 0.6;
+      ball.v.x *= 0.9;
+      ball.v.y *= 0.9;
+      sound.board(hit);
+      touchedBoard = true;
+    }
+  };
+
+  const step = (dt: number) => {
+    const prevY = ball.p.y;
+    ball.v.y -= G * dt;
+    ball.p.addScaledVector(ball.v, dt);
+    hitRim();
+    hitBoard();
+    // inside the net: the cords grab the ball and drop it straight down
+    if (scored && ball.p.y > RIM_Y - NET_LEN - BALL_R) {
+      const f = Math.min(1, (RIM_Y - ball.p.y) / NET_LEN);
+      const grab = Math.exp(-9 * dt);
+      ball.v.x *= grab;
+      ball.v.z *= grab;
+      if (ball.v.y < -1.5) ball.v.y *= Math.exp(-2.5 * dt);
+      const room = Math.max(
+        0.02,
+        RIM_R * (1 - (1 - NET_BOTTOM_R) * f) - BALL_R * 0.7,
+      );
+      const h = Math.hypot(ball.p.x, ball.p.z);
+      if (h > room) {
+        ball.p.x *= room / h;
+        ball.p.z *= room / h;
+      }
+    }
+    // pole
+    const px = ball.p.x;
+    const pz = ball.p.z - POLE_Z;
+    const pd = Math.hypot(px, pz);
+    if (pd < BALL_R + 0.07 && ball.p.y < BOARD_BOTTOM) {
+      const nx = px / pd;
+      const nz = pz / pd;
+      ball.p.x = nx * (BALL_R + 0.07);
+      ball.p.z = POLE_Z + nz * (BALL_R + 0.07);
+      const vn = ball.v.x * nx + ball.v.z * nz;
+      if (vn < 0) {
+        ball.v.x -= 1.5 * vn * nx;
+        ball.v.z -= 1.5 * vn * nz;
+        sound.board(Math.min(1, -vn / 5) * 0.6);
+      }
+    }
+    // floor
+    if (ball.p.y < BALL_R) {
+      ball.p.y = BALL_R;
+      if (ball.v.y < 0) {
+        const hit = -ball.v.y;
+        ball.v.y = hit > 0.6 ? hit * 0.62 : 0;
+        ball.v.x *= 0.86;
+        ball.v.z *= 0.86;
+        if (hit > 0.6) sound.bounce(Math.min(1, hit / 6));
+        if (!opts.reduceMotion)
+          ball.spin.set(ball.v.z / BALL_R, 0, -ball.v.x / BALL_R);
+      }
+    }
+    // through the rim, going down
+    if (
+      !scored &&
+      prevY >= RIM_Y &&
+      ball.p.y < RIM_Y &&
+      ball.v.y < 0 &&
+      Math.hypot(ball.p.x, ball.p.z) < RIM_R - BALL_R * 0.4
+    ) {
+      scored = true;
+      streak += 1;
+      sound.swish(Math.min(1, -ball.v.y / 6));
+      sound.make(streak);
+      if (touchedRim) sound.rattle(0.6);
+      const kind =
+        !touchedRim && !touchedBoard
+          ? "Swish"
+          : touchedBoard && !touchedRim
+            ? "Bank"
+            : streak >= 3
+              ? "On fire"
+              : "Bucket";
+      ev.onResult({ made: true, kind, streak });
+    }
+  };
+
+  // --- loop ------------------------------------------------------------------
+  const tick = (now: number) => {
+    raf = 0;
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+    last = now;
+    const sub = Math.max(1, Math.ceil(dt / (1 / 240)));
+    for (let i = 0; i < sub; i++) {
+      if (flying) step(dt / sub);
+      if (i % 2 === 0) stepNet((dt / sub) * 2);
+    }
+    if (flying) {
+      shotT += dt;
+      // spin
+      const w = ball.spin.length();
+      if (w > 0)
+        ballMesh.rotateOnWorldAxis(ball.spin.clone().normalize(), w * dt);
+      ballMesh.position.copy(ball.p);
+      const resting = ball.p.y <= BALL_R + 1e-3 && ball.v.length() < 0.25;
+      const gone = Math.hypot(ball.p.x, ball.p.z) > 14;
+      // a miss is certain once the ball is well under the rim, falling,
+      // and outside it: re-arm a bit sooner, but let the bounce play out
+      if (
+        !scored &&
+        deadT < 0 &&
+        ball.p.y < RIM_Y - 0.35 &&
+        ball.v.y < 0 &&
+        Math.hypot(ball.p.x, ball.p.z) > RIM_R + BALL_R
+      )
+        deadT = shotT;
+      const missDone = deadT >= 0 && shotT - deadT > 0.9;
+      if (
+        endT < 0 &&
+        (resting || gone || missDone || shotT > 4.5 || (scored && shotT > 2.2))
+      ) {
+        endT = 0;
+        if (!scored) {
+          streak = 0;
+          ev.onResult({
+            made: false,
+            kind: touchedRim
+              ? "So close"
+              : touchedBoard
+                ? "Off the glass"
+                : pick(["Airball", "Brick", "Nope"]),
+            streak: 0,
+          });
+        }
+      }
+      if (endT >= 0) {
+        endT += dt;
+        if (endT > (scored ? 0.7 : 0.45)) newSpot(scored);
+      }
+    }
+    chargeTick(now);
+    writeNet();
+    if (ambient) {
+      scenery.update(now / 1000);
+      grassSway.value = now / 1000;
+    }
+    renderer.render(scene, camera);
+    updateArc();
+    // the fog keeps drifting while the court is open (not with reduced motion)
+    if (flying || netEnergy > 1e-7 || drag || charge || ambient) kick();
+    else last = 0;
+  };
+  const ambient = !opts.reduceMotion;
+  const kick = () => {
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+
+  // --- theme + size ----------------------------------------------------------
+  // The court is outdoors in both themes; only the dotted arc and the net
+  // stay plain white like the painted lines.
+  const applyTheme = () => {
+    arcMat.color.set("#ffffff");
+    netMat.color.set(PALETTE.cream);
+  };
+  const resize = () => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // keep the hoop and ball in frame on tall phones
+    camera.fov = w / h < 0.8 ? 64 : opts.sideView ? 54 : 44;
+    camera.updateProjectionMatrix();
+    kick();
+  };
+
+  // --- input: flick ----------------------------------------------------------
+  let drag: { id: number; pts: { x: number; y: number; t: number }[] } | null =
+    null;
+  const local = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp };
+  };
+  const ballOnScreen = () => {
+    const v = ball.p.clone().project(camera);
+    return {
+      x: ((v.x + 1) / 2) * canvas.clientWidth,
+      y: ((1 - v.y) / 2) * canvas.clientHeight,
+    };
+  };
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") return onMouseDown(e);
+    touchMode = true;
+    sound.unlock();
+    if (flying || drag) return;
+    const p = local(e);
+    const b = ballOnScreen();
+    const reach = Math.max(70, canvas.clientHeight * 0.16);
+    // grab near the ball, or anywhere in the lower part of the court
+    if (
+      Math.hypot(p.x - b.x, p.y - b.y) > reach &&
+      p.y < canvas.clientHeight * 0.55
+    )
+      return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, pts: [p] };
+  };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") return onMouseMove(e);
+    if (!drag || e.pointerId !== drag.id) return;
+    const p = local(e);
+    drag.pts.push(p);
+    while (drag.pts.length > 2 && p.t - drag.pts[0].t > 110) drag.pts.shift();
+    canvas.style.cursor = "grabbing";
+  };
+  const onUp = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") return onMouseUp(e);
+    if (!drag || e.pointerId !== drag.id) return;
+    const pts = drag.pts;
+    drag = null;
+    canvas.style.cursor = "default";
+    if (e.type === "pointercancel" || pts.length < 2) return;
+    const a = pts[0];
+    const b = pts[pts.length - 1];
+    const up = a.y - b.y;
+    const side = b.x - a.x;
+    if (up < 12) return; // a flick goes up
+    const dt = Math.max(0.016, (b.t - a.t) / 1000);
+    const speed = Math.hypot(up, side) / dt;
+    // Aim is the skill: the flick's sideways lean (softened) steers the
+    // shot. Power forgives: any comfortable flick
+    // carries the ball to the rim; only a lazy flick falls short and a
+    // frantic one flies long.
+    const yaw = -Math.max(-0.35, Math.min(0.35, Math.atan2(side, up) * 0.4));
+    const n = speed / (canvas.clientHeight * 2.4);
+    const power =
+      n < 0.5
+        ? 1 - (0.5 - n) * 0.5
+        : n > 1.8
+          ? 1 + (n - 1.8) * 0.12
+          : 1 + (n - 1) * 0.008;
+    launch(yaw, power);
+  };
+
+  // --- input: desktop hold-and-release ------------------------------------
+  // First person with the aim locked on the hoop, like a lot of PC shooters
+  // do it: the only skill is the release. Hold the button and you rise into
+  // the jump shot (the ball and your eyes lift, the meter fills); let go at
+  // the top. Early comes up short, late sails long. The mouse only sways the
+  // view a touch so it doesn't feel frozen.
+  const JUMP = 1000; // ms from leaving the floor to landing
+  const JUMP_H = 0.34; // m
+  let lookX = 0; // -1..1 from the mouse's left/right
+  let lookY = 0;
+  let hovering = false;
+  let charge: { t0: number; p: number; tau: number } | null = null;
+  let camBase = new THREE.Vector3();
+  const releasePower = (tau: number) => 1 + (tau - 0.5) * 0.4;
+  // the release window around the top of the jump: tight, a touch wider with
+  // focus, tighter the farther out you stand
+  const releaseWindow = () =>
+    (0.026 + 0.004 * Math.min(streak, 5)) *
+    Math.min(1, Math.max(0.75, 4.2 / Math.hypot(spot.x, spot.z)));
+  const rimScreen = () => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const c = new THREE.Vector3(0, RIM_Y, 0).project(camera);
+    // a point on the rim straight to the camera's right, so the size holds
+    // from any angle
+    const right = new THREE.Vector3().setFromMatrixColumn(
+      camera.matrixWorld,
+      0,
+    );
+    const e = new THREE.Vector3(0, RIM_Y, 0)
+      .addScaledVector(right, RIM_R)
+      .project(camera);
+    const x = ((c.x + 1) / 2) * w;
+    const y = ((1 - c.y) / 2) * h;
+    const r = Math.abs(((e.x + 1) / 2) * w - x);
+    return { x, y, inner: Math.max(18, r * 1.35) };
+  };
+  let ringTimer = 0;
+  const showRing = (tau: number, state: Ring["state"]) => {
+    const s0 = rimScreen();
+    // 3x the hoop ring at the start, meeting it at the top, then inside it
+    const outer = s0.inner * Math.max(0.2, 1 + 2 * ((0.5 - tau) / 0.5));
+    ev.onRing({ ...s0, outer, state });
+  };
+  const mouseVelocity = (p: number) => shotVelocity(0, releasePower(p));
+
+  const arcPts = 9;
+  const arcGeo = new THREE.BufferGeometry();
+  arcGeo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array(arcPts * 3), 3),
+  );
+  const dot = document.createElement("canvas");
+  dot.width = dot.height = 64;
+  {
+    const g = dot.getContext("2d")!;
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.arc(32, 32, 28, 0, Math.PI * 2);
+    g.fill();
+  }
+  const arcMat = new THREE.PointsMaterial({
+    size: 0.04,
+    map: new THREE.CanvasTexture(dot),
+    alphaTest: 0.5,
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false,
+  });
+  const aimArc = new THREE.Points(arcGeo, arcMat);
+  aimArc.frustumCulled = false;
+  aimArc.visible = false;
+  scene.add(aimArc);
+  const updateArc = () => {
+    aimArc.visible = hovering && !flying && !touchMode;
+    if (!aimArc.visible) return;
+    const v = mouseVelocity(0.5);
+    // the first part of the flight only; judging the rest is the game
+    const flat = Math.hypot(v.x, v.z);
+    const tRim = Math.hypot(ball.p.x, ball.p.z) / Math.max(0.1, flat);
+    const span = tRim * 0.15;
+    const pos = arcGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < arcPts; i++) {
+      const t = (span * (i + 1)) / arcPts;
+      pos.setXYZ(
+        i,
+        ball.p.x + v.x * t,
+        ball.p.y + v.y * t - 0.5 * G * t * t,
+        ball.p.z + v.z * t,
+      );
+    }
+    pos.needsUpdate = true;
+  };
+  let touchMode = false;
+
+  const onMouseMove = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    touchMode = false;
+    hovering = true;
+    const r = canvas.getBoundingClientRect();
+    lookX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    lookY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    sway();
+    kick();
+  };
+  // a slight head turn toward the pointer (about a degree and a half)
+  const sway = () => {
+    if (!opts.sideView || flying) return;
+    placeCamera();
+    camera.rotateY(-lookX * 0.026);
+    camera.rotateX(-lookY * 0.018);
+  };
+  const onMouseLeave = () => {
+    hovering = false;
+    kick();
+  };
+  const onMouseDown = (e: PointerEvent) => {
+    sound.unlock();
+    if (flying || charge) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    charge = { t0: performance.now(), p: 0, tau: 0 };
+    camBase = camera.position.clone();
+    kick();
+  };
+  const release = (cancel = false) => {
+    if (!charge) return;
+    const tau = charge.tau;
+    charge = null;
+    if (cancel) {
+      ev.onRing(null);
+      resetBall();
+      return kick();
+    }
+    const good = Math.abs(tau - 0.5) <= releaseWindow();
+    showRing(tau, good ? "good" : tau < 0.5 ? "early" : "late");
+    clearTimeout(ringTimer);
+    ringTimer = window.setTimeout(() => ev.onRing(null), 650);
+    // a mistimed release also pulls the ball off line a little
+    const off = good
+      ? 0
+      : (Math.random() < 0.5 ? -1 : 1) *
+        Math.min(0.05, Math.abs(tau - 0.5) * 0.25);
+    launch(off, good ? 1 : releasePower(tau));
+  };
+  const onMouseUp = (e: PointerEvent) => release(e.type === "pointercancel");
+  const chargeTick = (now: number) => {
+    if (!charge) return;
+    charge.tau = Math.min(1, (now - charge.t0) / JUMP);
+    charge.p = Math.sin(Math.PI * charge.tau);
+    // rise and fall with the jump
+    const lift = JUMP_H * charge.p;
+    ball.p.copy(holdPos()).setY(holdPos().y + lift);
+    ballMesh.position.copy(ball.p);
+    camera.position.copy(camBase).setY(camBase.y + lift);
+    showRing(charge.tau, "charging");
+    // held all the way down: it goes up anyway, late
+    if (charge.tau >= 1) release();
+  };
+
+  const shootForMe = () => {
+    if (flying) return;
+    sound.unlock();
+    // with a little human error
+    const yaw = (Math.random() - 0.5) * 0.03;
+    launch(yaw, 1 + (Math.random() - 0.5) * 0.03);
+  };
+
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("pointerleave", onMouseLeave);
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  const mo = new MutationObserver(() => {
+    applyTheme();
+    kick();
+  });
+  mo.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+
+  applyTheme();
+  resetBall();
+  resize();
+  writeNet();
+
+  return {
+    ready: Promise.all([hoopReady, scenery.ready]).then(() => kick()),
+    shoot: shootForMe,
+    setMuted: (m) => sound.setMuted(m),
+    setScene: (name) => {
+      scenery.setScene(name);
+      light(name);
+      sound.setScene(name);
+      kick();
+    },
+    redraw: kick,
+    destroy: () => {
+      clearTimeout(ringTimer);
+      scenery.dispose();
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      mo.disconnect();
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointerleave", onMouseLeave);
+      sound.close();
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
+        else mat?.dispose();
+      });
+      renderer.dispose();
+    },
+  };
+}
+
+function pick<T>(a: T[]): T {
+  return a[Math.floor(Math.random() * a.length)];
+}
+
+/**
+ * The ball's skin, painted like the hillside: flat orange with a few broad,
+ * soft-edged strokes of warmer and deeper orange, and clean dark seams.
+ */
+function ballTexture() {
+  const W = 2048;
+  const H = 1024;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = PALETTE.orange;
+  g.fillRect(0, 0, W, H);
+  // broad brush strokes, a couple of tones either side of the base
+  const tones = ["#e98447", "#d96a32", "#ec8d50", "#d3632e"];
+  for (let i = 0; i < 26; i++) {
+    g.fillStyle = tones[i % tones.length];
+    g.globalAlpha = 0.55;
+    const x = Math.random() * W;
+    const y = H * 0.15 + Math.random() * H * 0.7;
+    g.beginPath();
+    g.ellipse(
+      x,
+      y,
+      90 + Math.random() * 220,
+      30 + Math.random() * 60,
+      (Math.random() - 0.5) * 0.5,
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  // seams: an equator, a great circle through the poles, two curved panels
+  g.strokeStyle = PALETTE.seam;
+  g.lineWidth = 11;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(0, H / 2);
+  g.lineTo(W, H / 2);
+  for (const u of [W * 0.25, W * 0.75]) {
+    g.moveTo(u, 0);
+    g.lineTo(u, H);
+  }
+  g.stroke();
+  for (const u0 of [0, W * 0.5])
+    for (const side of [-1, 1])
+      for (const shift of [0, W]) {
+        g.beginPath();
+        for (let i = 0; i <= 96; i++) {
+          const v = (i / 96) * H;
+          const x = shift + u0 + side * W * 0.11 * Math.sin((i / 96) * Math.PI);
+          if (i === 0) g.moveTo(x, v);
+          else g.lineTo(x, v);
+        }
+        g.stroke();
+      }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/**
+ * Park court acrylic, painted like the hillside: a sage green with broad
+ * flat patches of the next tones over, as a painter would block it in.
+ */
+function courtTexture() {
+  const S = 1024;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  g.fillStyle = PALETTE.sage;
+  g.fillRect(0, 0, S, S);
+  const tones = ["#66806d", "#58705f", "#6b846f", "#53695a"];
+  for (let i = 0; i < 60; i++) {
+    g.fillStyle = tones[i % tones.length];
+    g.globalAlpha = 0.6;
+    g.beginPath();
+    g.ellipse(
+      Math.random() * S,
+      Math.random() * S,
+      40 + Math.random() * 160,
+      14 + Math.random() * 40,
+      (Math.random() - 0.5) * 0.4,
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 4);
+  return t;
+}
+
+/** Two planes crossed at right angles, so a tuft reads from any side. */
+function mergeCross(g: THREE.PlaneGeometry) {
+  const b = g.clone().rotateY(Math.PI / 2);
+  const pos = [g, b].flatMap((x) => Array.from(x.attributes.position.array));
+  const uv = [g, b].flatMap((x) => Array.from(x.attributes.uv.array));
+  const n = g.attributes.position.count;
+  const idx = Array.from(g.index!.array);
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  out.setIndex([...idx, ...idx.map((i) => i + n)]);
+  return out;
+}
+
+/**
+ * A tuft of long grass, painted: tapered blades in a few flat greens, the
+ * tips catching gold light like the hill's trees at golden hour.
+ */
+function tuftTexture() {
+  const W = 256;
+  const H = 256;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  const base = ["#3f5236", "#4b5e3b", "#56693f", "#5f7148"];
+  const lit = ["#b4845f", "#c99a5e", "#e4b688", "#8f8a4e"];
+  for (let i = 0; i < 70; i++) {
+    const x0 = W * (0.06 + Math.random() * 0.88);
+    const lean = (Math.random() - 0.5) * W * 0.25;
+    const h = H * (0.7 + Math.random() * 0.28);
+    const w = 5 + Math.random() * 6;
+    const grd = g.createLinearGradient(0, H, 0, H - h);
+    const b = base[i % base.length];
+    grd.addColorStop(0, "#2f3d2b");
+    grd.addColorStop(0.35, b);
+    grd.addColorStop(0.7, b);
+    grd.addColorStop(1, Math.random() < 0.6 ? lit[i % lit.length] : b);
+    g.fillStyle = grd;
+    g.beginPath();
+    g.moveTo(x0 - w, H);
+    g.quadraticCurveTo(
+      x0 - w * 0.6 + lean * 0.3,
+      H - h * 0.6,
+      x0 + lean,
+      H - h,
+    );
+    g.quadraticCurveTo(x0 + w * 0.6 + lean * 0.3, H - h * 0.6, x0 + w, H);
+    g.closePath();
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** Grass outside the fence, blocked in with short strokes like the hill. */
+function grassTexture() {
+  const S = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#5c7148";
+  g.fillRect(0, 0, S, S);
+  const tones = ["#607549", "#596e45", "#62774b", "#576b43"];
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = tones[i % tones.length];
+    g.globalAlpha = 0.7;
+    g.beginPath();
+    g.ellipse(
+      Math.random() * S,
+      Math.random() * S,
+      8 + Math.random() * 26,
+      3 + Math.random() * 6,
+      (Math.random() - 0.5) * 0.6,
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(8, 8);
+  return t;
+}
+
+/** One diamond of chain-link wire, tiled across the fence. */
+function chainLinkTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  g.strokeStyle = "#fff";
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(0, 32);
+  g.lineTo(32, 0);
+  g.lineTo(64, 32);
+  g.lineTo(32, 64);
+  g.closePath();
+  g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}

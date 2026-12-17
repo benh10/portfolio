@@ -432,6 +432,45 @@
   }
 }
 
+/* Hoops: the call after each shot ("Swish", "Brick"), popped in then gone. */
+@keyframes hoops-call {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  20% {
+    transform: scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.2em);
+  }
+}
+.hoops-call {
+  animation: hoops-call 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoops-call {
+    animation-name: hoops-call-fade;
+  }
+}
+@keyframes hoops-call-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* A photographed object that is a link (SceneLink): on hover a copy of it
    is picked up off the turf (rises, grows and turns square to you, with a
    deep shadow) while rings in the cover's color pulse out from under it. */
