@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { assetSrc } from "@/content/assets";
 import { SiteHeader } from "@/components/SiteHeader";
+import { HomeLink } from "@/components/home/HomeMemory";
 import { SfBadge } from "@/components/project/SfBadge";
 import { PsAppLoop } from "@/components/project/PsAppLoop";
 import { StoriesRibbon } from "@/components/project/StoriesRibbon";
@@ -87,7 +88,7 @@ function Overview({
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
       <div
-        className={`${cols} gap-[20px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(56px,6vw)]`}
+        className={`${cols} gap-[20px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(36px,3.6vw)]`}
       >
         <h1 className="font-headline text-[clamp(44px,4.8vw,92px)] leading-none font-extrabold uppercase md:col-span-2">
           {project.title}
@@ -124,7 +125,7 @@ function Overview({
         // intro grid, the concept name left, its line right.
         <section
           aria-label="The Solution"
-          className={`${cols} gap-[0.5em] pt-[20px] pb-[12px] md:gap-[0.6em] md:py-[max(24px,2.6vw)]`}
+          className={`${cols} gap-[0.5em] pt-[20px] pb-[12px] md:items-center md:gap-[0.6em] md:py-[max(24px,2.6vw)]`}
         >
           <div>
             <h2 className="mb-[0.4em] text-[14px] font-medium text-ink-label md:mb-[0.8em]">
@@ -132,11 +133,7 @@ function Overview({
             </h2>
             <p className={`${LEAD} text-ink`}>{concept.name}</p>
           </div>
-          <p
-            className={`${LEAD} text-ink-secondary md:pt-[calc(14px*1.5+0.8em)]`}
-          >
-            {concept.text}
-          </p>
+          <p className={`${LEAD} text-ink-secondary`}>{concept.text}</p>
         </section>
       )}
       {jolt && (
@@ -149,8 +146,15 @@ function Overview({
       )}
       {project.logoBand !== false && (
         <div
-          className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
-          style={{ "--delay": "0.55s" } as React.CSSProperties}
+          className="load-in relative aspect-video overflow-hidden md:aspect-[2/1]"
+          // The field color behind the scaled-down logo image (Ben Dec 17:
+          // more breathing room around the logo).
+          style={
+            {
+              "--delay": "0.55s",
+              backgroundColor: project.color,
+            } as React.CSSProperties
+          }
         >
           {project.logoBand === "sf-loop" ? (
             <SfLogoBand color={project.color} />
@@ -160,7 +164,7 @@ function Overview({
               alt={`The ${project.title} logo on its brand color`}
               fill
               sizes={FULL}
-              className="object-cover"
+              className="object-cover md:scale-[0.8]"
             />
           )}
         </div>
@@ -440,7 +444,7 @@ function NextProject({ project }: { project: Project }) {
       aria-label="Project navigation"
       className="imm-pad mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
     >
-      <Link href="/" aria-label="Back to all work" className={NAV_BUTTON}>
+      <HomeLink aria-label="Back to all work" className={NAV_BUTTON}>
         <svg
           className="h-[0.6em] w-[0.6em] transition-transform group-hover:-translate-x-[0.12em]"
           viewBox="0 0 24 24"
@@ -452,7 +456,7 @@ function NextProject({ project }: { project: Project }) {
           <path d="M15 4l-8 8 8 8" />
         </svg>
         Back
-      </Link>
+      </HomeLink>
       <Link
         href={`/${project.slug}`}
         aria-label={`Next project: ${project.title}`}

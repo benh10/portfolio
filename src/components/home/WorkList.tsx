@@ -21,7 +21,7 @@ export const ENGINEERING = [
   },
   {
     name: "Oculus",
-    summary: "Web apps and watching together in VR.",
+    summary: "TV, movies and immersive media in VR.",
     src: assetSrc("engineering/oculus"),
   },
 ];
@@ -65,36 +65,22 @@ export function WorkList({
     <div
       className={`flex gap-(--bm-gy) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
-      <div className="flex flex-col gap-[max(12px,1.1vw)]">
-        <h2
+      <div className="flex flex-col gap-[max(24px,2.2vw)]">
+        <SectionHead
           {...enter("projects", -1)}
-          className={`${enter("projects", -1).className ?? ""} imm-px mr-[88px] font-headline text-[24px] md:mr-0 md:text-[28px] leading-none font-extrabold text-ink`}
-        >
-          {/* No underline; a small link-out arrow marks the link (Ben Dec 16). */}
-          <a
-            href="https://www.shillingtoneducation.com"
-            target="_blank"
-            rel="noreferrer"
-            className="transition-opacity hover:opacity-60"
-          >
-            Shillington Brand Case{" "}
-            <span className="whitespace-nowrap">
-              Studies
-              <svg
-                aria-hidden
-                viewBox="0 0 12 12"
-                className="ml-[0.25em] inline-block size-[0.6em] align-[0.05em] text-ink-secondary"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 2h6v6M10 2 2 10" />
-              </svg>
-            </span>
-          </a>
-        </h2>
+          title="Brand Case Studies"
+          sub={
+            <a
+              href="https://www.shillingtoneducation.com"
+              target="_blank"
+              rel="noreferrer"
+              className="transition-opacity hover:opacity-60"
+            >
+              Shillington Education
+              <OutArrow />
+            </a>
+          }
+        />
         <ul className={gridClass}>
           {projects.map((p, i) => (
             <li
@@ -118,13 +104,11 @@ export function WorkList({
           ))}
         </ul>
       </div>
-      <div className="flex flex-col gap-[max(12px,1.1vw)]">
-        <h2
+      <div className="flex flex-col gap-[max(24px,2.2vw)]">
+        <SectionHead
           {...enter("engineering", -1)}
-          className={`${enter("engineering", -1).className ?? ""} imm-px mr-[88px] font-headline text-[24px] md:mr-0 md:text-[28px] leading-none font-extrabold text-ink`}
-        >
-          Professional Experience
-        </h2>
+          title="Professional Experience"
+        />
         <ul className={gridClass}>
           {ENGINEERING.map((e, i) => (
             <li
@@ -191,5 +175,54 @@ function Caption({ title, line }: { title: string; line: string }) {
       <span className="font-medium">{title}</span>
       <span className="text-ink-secondary">{line}</span>
     </span>
+  );
+}
+
+/**
+ * A home section header (Ben Dec 17): the name, an optional small grey
+ * subtitle (the Shillington link), then a rule, so the header can't read
+ * as the first slide's title in the slides view.
+ */
+function SectionHead({
+  title,
+  sub,
+  className,
+  style,
+}: {
+  title: string;
+  sub?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div className={`${className ?? ""} imm-px`} style={style}>
+      <div className="flex flex-col gap-[max(8px,0.6vw)] border-b border-ink/15 pb-[max(20px,1.8vw)]">
+        <h2 className="mr-[88px] font-headline text-[24px] leading-none font-extrabold text-ink md:mr-0 md:text-[28px]">
+          {title}
+        </h2>
+        {sub && (
+          <p className="text-(length:--bm-caption) leading-snug text-ink-secondary">
+            {sub}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function OutArrow() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 12 12"
+      className="ml-[0.3em] inline-block size-[0.7em] align-[0.02em]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 2h6v6M10 2 2 10" />
+    </svg>
   );
 }

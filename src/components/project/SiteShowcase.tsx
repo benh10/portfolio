@@ -155,7 +155,9 @@ function Scaled({
           src={src}
           title={title}
           loading="lazy"
-          tabIndex={phone ? -1 : 0}
+          // A preview only: the Open full screen button is the way in, so
+          // keyboards and screen readers skip the page inside.
+          inert
           ref={frame}
           onLoad={(e) => {
             (phone ? asPhone : noScrollbar)(e);

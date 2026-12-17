@@ -1,5 +1,9 @@
 import { CopyEmail } from "@/components/CopyEmail";
 
+/** The default "I'm looking for" line (Ben's words). */
+export const LOOKING =
+  "I’m looking for a design engineer role on a brand or product team starting in early 2027. If that sounds like your team, I’d love to chat.";
+
 type ContactLink = { label: string; href: string };
 
 const LINKS: ContactLink[] = [
@@ -11,16 +15,19 @@ const LINKS: ContactLink[] = [
  * aside (the personal line, grey, same size) as its own paragraph under
  * it, then email and LinkedIn in one row.
  */
-export function ContactSlide({ aside }: { aside?: React.ReactNode }) {
+export function ContactSlide({
+  aside,
+  looking,
+}: {
+  aside?: React.ReactNode;
+  /** A role version's own line (src/content/audiences.ts). */
+  looking?: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-[max(32px,3.2vw)] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">
+    <div className="flex flex-col gap-[max(44px,4.4vw)] text-[clamp(18px,1.7vw,32px)] leading-[1.3] font-medium tracking-[-0.02em]">
       <h2 className="sr-only">Contact</h2>
-      <div className="flex max-w-[26em] flex-col gap-[0.9em]">
-        <p className="text-ink">
-          I’m looking for a design engineer role on a brand or product team
-          starting in early 2027. If that sounds like your team, I’d love to
-          chat.
-        </p>
+      <div className="flex max-w-[26em] flex-col gap-[1.4em]">
+        <p className="text-ink">{looking ?? LOOKING}</p>
         {aside}
       </div>
       <ul className="flex flex-wrap items-start gap-x-[1em] gap-y-[0.4em]">

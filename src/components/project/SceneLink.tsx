@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { posterUrl } from "./LoopVideo";
 
 /**
  * A real object in a photo that is also a link (Ben Dec 17: the phone in
@@ -134,18 +135,14 @@ export function SceneLink({
             ["--scene-unturn" as string]: `${-link.rotate}deg`,
           }}
         >
-          {/* Rings pulsing out from under the phone while it's lifted. */}
+          {/* A ring that slowly pulses around the phone while it's lifted. */}
           <span aria-hidden className="scene-rings absolute inset-0">
-            {[0, 1, 2].map((i) => (
-              <i
-                key={i}
-                style={{
-                  borderColor: part.color,
-                  borderRadius: `${link.radius}% / ${link.radius * ratio}%`,
-                  animationDelay: `${i * 0.5}s`,
-                }}
-              />
-            ))}
+            <i
+              style={{
+                borderColor: part.color,
+                borderRadius: `${link.radius}% / ${link.radius * ratio}%`,
+              }}
+            />
           </span>
           {/* The lifted copy: the whole frame, turned back square and moved so
             the object sits exactly over itself, clipped to the object. */}
@@ -163,14 +160,14 @@ export function SceneLink({
                 loop
                 playsInline
                 preload="none"
-                poster={poster}
+                poster={posterUrl(poster)}
                 className="scene-copy absolute max-w-none"
                 style={frame(x, y, w, h, link.rotate)}
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={poster}
+                src={posterUrl(poster)}
                 alt=""
                 className="absolute max-w-none"
                 style={frame(x, y, w, h, link.rotate)}

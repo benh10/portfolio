@@ -2,13 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { HoopsGame } from "./HoopsGame";
+import dynamic from "next/dynamic";
+import { PeekTrigger } from "../PeekTrigger";
 import { prefetchHoops } from "./prefetch";
+
+// The court and three.js load only once someone opens it, not with the page.
+const HoopsGame = dynamic(
+  () => import("./HoopsGame").then((m) => m.HoopsGame),
+  { ssr: false },
+);
 
 /**
  * "shoot hoops" in Ben's Connect line, with a hidden basketball game
  * behind it (Ben Dec 16). A click or tap opens the court full screen (Ben
- * Dec 17). The small ball after the words, which hops on hover, is the hint.
+ * Dec 17). Ben Dec 17: just an underline; hover or a first tap previews
+ * the court, clicking it (or a second tap) opens the game.
  */
 export function HoopsEasterEgg({
   children = "shoot hoops",
@@ -72,28 +80,32 @@ export function HoopsEasterEgg({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
+      <PeekTrigger
+        color="#ef6a2a"
+        track="Hoops"
+        label="Shoot around 🏀"
+        onExpand={() => {
           wantFull.current = true;
           show();
         }}
-        onPointerEnter={() => prefetchHoops()}
-        onFocus={() => prefetchHoops()}
-        onTouchStart={() => prefetchHoops()}
-        data-track="Easter egg"
-        data-track-link="Hoops"
-        aria-haspopup="dialog"
-        className="group inline cursor-pointer text-ink underline decoration-[#ef6a2a] decoration-dotted decoration-[0.08em] underline-offset-[0.14em] hover:decoration-solid"
+        // Ben Dec 17: an HD still from the game, hoop and court in view
+        preview={() => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/hoops/peek.webp"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
       >
         {children}
-        <BallGlyph />
-      </button>
+      </PeekTrigger>
       {open &&
         createPortal(
           <dialog
             ref={mountDialog}
-            aria-label="Shoot around"
+            aria-label="Shoot around 🏀"
             onPointerDown={() => {
               if (wantFull.current) goFull();
             }}
@@ -109,22 +121,5 @@ export function HoopsEasterEgg({
           document.body,
         )}
     </>
-  );
-}
-
-/** The hint: a tiny ball tucked after the word, at text size. */
-function BallGlyph() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      className="ml-[0.06em] inline-block size-[0.5em] -translate-y-[0.5em] align-baseline transition-transform group-hover:-translate-y-[0.65em] group-hover:rotate-45 motion-reduce:transition-none"
-      aria-hidden="true"
-    >
-      <circle cx="10" cy="10" r="9.5" fill="#ef6a2a" />
-      <g fill="none" stroke="#1a1410" strokeWidth="1.1">
-        <path d="M0.5 10h19M10 0.5v19" />
-        <path d="M3.3 3.3c3 3 3 10.4 0 13.4M16.7 3.3c-3 3-3 10.4 0 13.4" />
-      </g>
-    </svg>
   );
 }

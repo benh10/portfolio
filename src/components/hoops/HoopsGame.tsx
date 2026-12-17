@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { track } from "@vercel/analytics";
 import type { Hoops, Ring } from "./engine";
 import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
@@ -43,8 +44,6 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const [started, setStarted] = useState(false);
   const mutedRef = useRef(muted);
-  // the speaker: off until first tapped, then the player opens; closing the
-  // card tucks it away but the music keeps going
   // Ben, Dec 17: the playlist starts by itself when the court opens. The
   // player is mounted tucked away; the speaker or M shows it.
   const [radio, setRadio] = useState<"open" | "tucked">("tucked");
@@ -67,6 +66,17 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
     } catch {}
     canvasRef.current?.focus({ preventScroll: true });
   };
+
+  // Metrics: one "Hoops played" event when the court closes, if any shot
+  // was taken (custom events record on Vercel Pro only).
+  const tally = useRef({ shots: 0, made: 0 });
+  useEffect(
+    () => () => {
+      const t = tally.current;
+      if (t.shots > 0) track("Hoops played", { shots: t.shots, made: t.made });
+    },
+    [],
+  );
   // day, sunset or twilight, by the visitor's own clock; the button cycles
   const [scene, setScene] = useState<SceneName>(() => sceneForNow());
   const sceneRef = useRef(scene);
@@ -90,12 +100,14 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
               localStorage.setItem(NUX_KEY, "1");
             } catch {}
             setShots((n) => n + 1);
+            tally.current.shots += 1;
           },
           onResult: ({ made, kind, streak }) => {
             setStreak(streak);
             setCall((c) => ({ text: kind, n: (c?.n ?? 0) + 1 }));
             if (!made) return;
             setMade((n) => n + 1);
+            tally.current.made += 1;
             if (streak > bestNow) {
               bestNow = streak;
               setBest(streak);

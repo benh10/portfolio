@@ -28,7 +28,7 @@ async function Gate({ searchParams }: { searchParams: Params }) {
     <form
       action="/api/unlock"
       method="post"
-      data-gate={wrong ? "wrong" : "view"}
+      data-gate={`${nda ? "nda-" : ""}${wrong ? "wrong" : "view"}`}
       className="flex w-full max-w-[22rem] flex-col gap-[14px]"
     >
       <h1 className="font-headline text-[40px] leading-none font-extrabold uppercase">
