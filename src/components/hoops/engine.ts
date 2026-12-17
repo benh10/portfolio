@@ -252,18 +252,47 @@ export function createHoops(
       polygonOffset: true,
       polygonOffsetFactor: -1,
     });
-    const strip = (w: number, d: number, x: number, z: number) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat);
-      m.rotation.x = -Math.PI / 2;
-      m.position.set(x, -0.006, z);
+    // The verge runs round the fence as a U: up the left side, across the
+    // back, down the right. s = meters along it, d = meters out from the
+    // fence. The path wanders across the verge rather than running straight.
+    const legL = FENCE.front - FENCE.back;
+    const legB = FENCE.side * 2;
+    const totalS = legL * 2 + legB;
+    const vergeAt = (sv: number, d: number, out: THREE.Vector3) => {
+      if (sv < legL) return out.set(-FENCE.side - d, 0, FENCE.front - sv);
+      if (sv < legL + legB)
+        return out.set(-FENCE.side + (sv - legL), 0, FENCE.back - d);
+      return out.set(FENCE.side + d, 0, FENCE.back + (sv - legL - legB));
+    };
+    const pathD = (sv: number) =>
+      1.75 + Math.sin(sv * 0.21) * 0.45 + Math.sin(sv * 0.53 + 1.3) * 0.2;
+    const pathW = (sv: number) =>
+      0.5 + Math.sin(sv * 0.8 + 0.4) * 0.08 + Math.sin(sv * 2.3) * 0.04;
+    {
+      const pts: number[] = [];
+      const a = new THREE.Vector3();
+      const b = new THREE.Vector3();
+      const c = new THREE.Vector3();
+      const d = new THREE.Vector3();
+      const STEP = 0.4;
+      for (let sv = 0; sv < totalS - STEP; sv += STEP) {
+        const s1 = sv + STEP;
+        vergeAt(sv, pathD(sv) - pathW(sv), a);
+        vergeAt(sv, pathD(sv) + pathW(sv), b);
+        vergeAt(s1, pathD(s1) - pathW(s1), c);
+        vergeAt(s1, pathD(s1) + pathW(s1), d);
+        pts.push(...a.toArray(), ...c.toArray(), ...b.toArray());
+        pts.push(...b.toArray(), ...c.toArray(), ...d.toArray());
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      g.computeVertexNormals();
+      pathMat.side = THREE.DoubleSide;
+      const m = new THREE.Mesh(g, pathMat);
+      m.position.y = -0.006;
       m.receiveShadow = true;
       scene.add(m);
-    };
-    const pz = FENCE.back - 1.6;
-    const px = FENCE.side + 1.6;
-    strip(px * 2 + 1.1, 1.1, 0, pz);
-    for (const side of [-1, 1])
-      strip(1.1, FENCE.front - pz, side * px, (FENCE.front + pz) / 2);
+    }
     // tall grass in tufts, painted like the hill's foliage (gold where the
     // sun catches it, deep green in shadow), swaying a little in the wind.
     // Kept off the path and away from the fence line.
@@ -296,38 +325,58 @@ export function createHoops(
             transformed.z += cos( uSway * 0.9 + wp.x * 0.5 ) * 0.04 * bend;`,
           );
       };
+      // Organic placement: density and height follow slow, overlapping
+      // waves (drifts and clumps), the grass thins where it meets the path
+      // and the fence, and each tuft gets its own tone, size and lean.
       const spots: THREE.Matrix4[] = [];
+      const tints: THREE.Color[] = [];
       const q = new THREE.Quaternion();
       const e = new THREE.Euler();
       const v = new THREE.Vector3();
       const sc = new THREE.Vector3();
-      const add = (x: number, z: number) => {
-        const h = 0.22 + Math.random() * 0.08;
-        q.setFromEuler(e.set(0, Math.random() * Math.PI, 0));
-        sc.set(
-          h * (2.4 + Math.random() * 0.4),
-          h,
-          h * (2.4 + Math.random() * 0.4),
-        );
-        spots.push(new THREE.Matrix4().compose(v.set(x, -0.02, z), q, sc));
+      const wave = (sv: number, d: number, k: number) =>
+        0.5 +
+        0.25 * Math.sin(sv * 0.37 * k + d * 1.3 + k) +
+        0.15 * Math.sin(sv * 0.91 * k - d * 2.1 + 2 * k) +
+        0.1 * Math.sin(sv * 2.3 * k + d * 3.7);
+      const green = new THREE.Color("#ffffff");
+      const dry = new THREE.Color("#f2d6a0");
+      const shade = new THREE.Color("#b9c4b0");
+      const smooth = (a: number, b: number, x: number) => {
+        const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
       };
-      const bandOK = (d: number) => d > 0.35 && (d < 1.0 || d > 2.25);
-      for (let i = 0; i < 4200; i++) {
-        const d = Math.random() * VERGE; // distance past the fence
-        if (!bandOK(d)) continue;
-        const r = Math.random();
-        if (r < 0.45)
-          add((Math.random() * 2 - 1) * (FENCE.side + VERGE), FENCE.back - d);
-        else
-          add(
-            (r < 0.725 ? -1 : 1) * (FENCE.side + d),
-            FENCE.back -
-              VERGE +
-              Math.random() * (FENCE.front - FENCE.back + VERGE),
-          );
+      for (let i = 0; i < 9000 && spots.length < 4500; i++) {
+        const sv = Math.random() * totalS;
+        const d = Math.random() * VERGE;
+        const fromPath = Math.abs(d - pathD(sv)) - pathW(sv);
+        let p = smooth(0.25, 0.8, wave(sv, d, 1));
+        p *= smooth(-0.05, 0.35, fromPath); // a few stray tufts at its edge
+        p *= smooth(0.1, 0.6, d);
+        if (Math.random() > p) continue;
+        const tall = wave(sv + 40, d, 0.7);
+        const h = 0.12 + tall * 0.26 + Math.random() * 0.06;
+        q.setFromEuler(
+          e.set(
+            (Math.random() - 0.5) * 0.25,
+            Math.random() * Math.PI,
+            (Math.random() - 0.5) * 0.25,
+          ),
+        );
+        const w = h * (1.8 + Math.random() * 1.2);
+        sc.set(w, h, w);
+        vergeAt(sv, d, v).y = -0.02;
+        spots.push(new THREE.Matrix4().compose(v, q, sc));
+        const t = new THREE.Color().copy(green);
+        t.lerp(dry, smooth(0.55, 0.9, wave(sv - 17, d, 0.5)) * 0.8);
+        t.lerp(shade, Math.random() * 0.35);
+        tints.push(t);
       }
       const tufts = new THREE.InstancedMesh(crossed, tuftMat, spots.length);
-      spots.forEach((m, i) => tufts.setMatrixAt(i, m));
+      spots.forEach((m, i) => {
+        tufts.setMatrixAt(i, m);
+        tufts.setColorAt(i, tints[i]);
+      });
       tufts.frustumCulled = false;
       scene.add(tufts);
     }
