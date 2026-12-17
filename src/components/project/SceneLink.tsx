@@ -134,18 +134,14 @@ export function SceneLink({
             ["--scene-unturn" as string]: `${-link.rotate}deg`,
           }}
         >
-          {/* Rings pulsing out from under the phone while it's lifted. */}
+          {/* A ring that slowly pulses around the phone while it's lifted. */}
           <span aria-hidden className="scene-rings absolute inset-0">
-            {[0, 1, 2].map((i) => (
-              <i
-                key={i}
-                style={{
-                  borderColor: part.color,
-                  borderRadius: `${link.radius}% / ${link.radius * ratio}%`,
-                  animationDelay: `${i * 0.5}s`,
-                }}
-              />
-            ))}
+            <i
+              style={{
+                borderColor: part.color,
+                borderRadius: `${link.radius}% / ${link.radius * ratio}%`,
+              }}
+            />
           </span>
           {/* The lifted copy: the whole frame, turned back square and moved so
             the object sits exactly over itself, clipped to the object. */}
