@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { GLYPHS } from "./glyphs";
 import { TF_BLUE, TF_YELLOW, TypeWord } from "./TypeWord";
+import { useScrollBuild } from "./useScrollBuild";
 
 const INK = "#111111";
 const CREAM = "#f3ebd9";
@@ -29,22 +30,6 @@ const JOINT: Record<string, [number, number]> = {
   Y: [275, 155],
 };
 
-function useInView<T extends Element>() {
-  const ref = useRef<T>(null);
-  const [round, setRound] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => e.isIntersecting && setRound((n) => n + 1),
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return [ref, round] as const;
-}
-
 /**
  * One letter, scaled k times around a joint and centered on it, filling a
  * tile (aspect measured live). The build still plays inside the crop.
@@ -57,6 +42,8 @@ function Crop({
   at,
   open = false,
   label,
+  play,
+  delay = 0,
 }: {
   ch: string;
   k: number;
@@ -64,8 +51,12 @@ function Crop({
   at?: [number, number];
   open?: boolean;
   label?: boolean;
+  /** build once the row is reached; hidden until then */
+  play: boolean;
+  /** ms to wait, so the crop follows its word */
+  delay?: number;
 }) {
-  const [ref, round] = useInView<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState(false);
   const [r, setR] = useState(1);
   useEffect(() => {
@@ -106,9 +97,11 @@ function Crop({
         }}
       >
         <TypeWord
-          key={round}
+          key={String(play)}
           word={ch}
-          className="block h-full w-full overflow-visible"
+          delay={delay}
+          step={SLOW_STEP}
+          className={`block h-full w-full overflow-visible ${play ? "" : "invisible"}`}
         />
       </div>
       {label && (
@@ -120,15 +113,26 @@ function Crop({
   );
 }
 
-function Word({ word, colors }: { word: string; colors: C }) {
-  const [ref, round] = useInView<HTMLDivElement>();
+function Word({
+  word,
+  colors,
+  play,
+}: {
+  word: string;
+  colors: C;
+  play: boolean;
+}) {
   return (
     <div
-      ref={ref}
       className="flex h-full w-full items-center px-[8%]"
       style={{ background: colors[0], color: colors[1] }}
     >
-      <TypeWord key={round} word={word} />
+      <TypeWord
+        key={String(play)}
+        word={word}
+        stagger={SLOW}
+        className={`block h-auto w-full overflow-visible ${play ? "" : "invisible"}`}
+      />
     </div>
   );
 }
@@ -142,24 +146,44 @@ const ROWS: { word: string; ch: string; colors: C }[] = [
   { word: "MOTEL", ch: "M", colors: [TF_YELLOW, INK] },
 ];
 
+/** ms between letters / between parts of a letter: slow, so each word
+ * assembles as you watch. */
+const SLOW = 180;
+const SLOW_STEP = 90;
+
 export function TypeBento() {
   return (
     <section aria-label="Specimens" className="flex flex-col gap-(--bm-gap)">
       {ROWS.map((r, i) => (
-        <div
-          key={r.word}
-          className="grid grid-cols-1 gap-(--bm-gap) md:h-[min(18vw,300px)] md:grid-cols-3"
-        >
-          <div
-            className={`aspect-[5/2] md:col-span-2 md:aspect-auto ${i % 2 ? "md:order-2" : ""}`}
-          >
-            <Word word={r.word} colors={r.colors} />
-          </div>
-          <div className="hidden md:block">
-            <Crop ch={r.ch} k={1.8} colors={r.colors} />
-          </div>
-        </div>
+        <Row key={r.word} row={r} flip={i % 2 === 1} />
       ))}
     </section>
+  );
+}
+
+/** One row builds when it is the one scrolled to: the word, then its crop. */
+function Row({ row, flip }: { row: (typeof ROWS)[number]; flip: boolean }) {
+  const [ref, seen] = useScrollBuild<HTMLDivElement>();
+  const wordMs = row.word.replace(/ /g, "").length * SLOW;
+  return (
+    <div
+      ref={ref}
+      className="grid grid-cols-1 gap-(--bm-gap) md:h-[min(18vw,300px)] md:grid-cols-3"
+    >
+      <div
+        className={`aspect-[5/2] md:col-span-2 md:aspect-auto ${flip ? "md:order-2" : ""}`}
+      >
+        <Word word={row.word} colors={row.colors} play={seen} />
+      </div>
+      <div className="hidden md:block">
+        <Crop
+          ch={row.ch}
+          k={1.8}
+          colors={row.colors}
+          play={seen}
+          delay={wordMs}
+        />
+      </div>
+    </div>
   );
 }
