@@ -34,15 +34,21 @@ export default function ConnectPage() {
             {/* Ben's own words (Dec 16), grey under the white role line. */}
             <ContactSlide
               aside={
-                <p className="text-ink-secondary">
-                  Away from the screen, you’ll find me walking my dogs, Archie
-                  and Wyatt, stalking Zillow for mid&#8209;century houses to
-                  renovate and playing sports and video games. I also{" "}
-                  <HoopsEasterEgg /> every day; it’s my version of meditation.
+                <div className="text-ink-secondary">
+                  <p>
+                    Away from the screen, you’ll find me walking my dogs, Archie
+                    and Wyatt, stalking Zillow for mid&#8209;century houses to
+                    renovate and playing sports and video games.
+                  </p>
+                  {/* Ben Dec 17: the hoops line on its own line. */}
+                  <p className="mt-[0.5em]">
+                    I also <HoopsEasterEgg /> every day; it’s my version of
+                    meditation.
+                  </p>
                   {/* Ben Dec 16: a basketball game hides behind "shoot hoops"
                       (hover on desktop, tap on phones). The "Psst" hint line
                       was removed at Ben's request. */}
-                </p>
+                </div>
               }
             />
           </div>
