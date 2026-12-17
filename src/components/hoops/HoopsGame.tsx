@@ -344,7 +344,10 @@ function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
   const steps = touch
     ? [
         ["Drag", "Put your finger on the ball."],
-        ["Flick", "Flick up toward the hoop. Aim left or right with your flick."],
+        [
+          "Flick",
+          "Flick up toward the hoop. Aim left or right with your flick.",
+        ],
         ["Streak", "Every make moves you farther back."],
       ]
     : [

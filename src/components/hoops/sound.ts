@@ -225,13 +225,15 @@ export function createSound(muted: boolean, scene: SceneName): HoopsSound {
     unlock,
     setMuted: (m) => {
       isMuted = m;
-      if (amb && ctx) amb.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.2);
+      if (amb && ctx)
+        amb.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.2);
       if (ambWet && ctx)
         ambWet.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.2);
     },
     setDuck: (d) => {
       ducked = d;
-      if (amb && ctx) amb.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.6);
+      if (amb && ctx)
+        amb.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.6);
       if (ambWet && ctx)
         ambWet.gain.setTargetAtTime(bedLevel(), ctx.currentTime, 0.6);
     },
