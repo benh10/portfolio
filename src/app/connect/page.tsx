@@ -9,6 +9,7 @@ import {
 import { SiteHeader } from "@/components/SiteHeader";
 import { ContactSlide, LOOKING } from "@/components/slides/ContactSlide";
 import { HoopsEasterEgg } from "@/components/hoops/HoopsEasterEgg";
+import { TypefaceEasterEgg } from "@/components/typeface/TypefaceEasterEgg";
 
 export const metadata: Metadata = {
   title: "Connect · Ben Holland",
@@ -59,7 +60,7 @@ export default function ConnectPage() {
                 <div className="text-ink-secondary">
                   <p>
                     Away from the screen, you’ll find me walking my dogs, Archie
-                    and Wyatt, browsing Zillow for mid&#8209;century houses to
+                    and Wyatt, browsing Zillow for <TypefaceEasterEgg /> to
                     renovate and playing sports and video games.
                   </p>
                   {/* Ben Dec 17: the hoops line on its own line. */}

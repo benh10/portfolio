@@ -597,3 +597,34 @@
     display: none;
   }
 }
+
+/* Connect page typeface easter egg (Ben Dec 17): the card rises, then each
+   letter of the word builds from its parts, walls up first, roofs and
+   floors sliding on from the right. */
+.tf-card {
+  animation: tf-card 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tf-wall {
+  animation: tf-wall 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tf-strut {
+  animation: tf-fade 380ms ease-out both;
+}
+.tf-plane {
+  animation: tf-plane 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tf-card {
+  from { opacity: 0; transform: translateY(0.4em); }
+}
+@keyframes tf-wall {
+  from { transform: scaleY(0); }
+}
+@keyframes tf-plane {
+  from { opacity: 0; transform: translateX(60px); }
+}
+@keyframes tf-fade {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-card, .tf-wall, .tf-strut, .tf-plane { animation: none; }
+}
