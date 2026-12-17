@@ -118,7 +118,8 @@ export type Project = {
    *  poster (Ben Dec 16: SPIL hall loop as the page's splash). */
   firstVideo?: string;
   /** false hides the wordmark band after the jolt (Ben Dec 16: SPIL). */
-  logoBand?: false;
+  /** false hides the logo band; "sf-loop" = the animated SF logo in code. */
+  logoBand?: false | "sf-loop";
   /** A working coded site, shown live in a phone frame after the slide
    *  with this step, with a button to open it full screen. */
   liveSite?: {
@@ -161,6 +162,7 @@ export const PROJECTS: Project[] = [
     summary:
       "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of night time pickup options in the city.",
     color: "#2f4bff",
+    logoBand: "sf-loop",
     liveSite: {
       src: "/sites/soccer-fours",
       afterStep: "Rollout · Website",
@@ -275,18 +277,14 @@ export const PROJECTS: Project[] = [
         "soccer-fours/color",
         "Players at night in orange, volt, lilac and blue S4 bibs, each color sampled into a swatch: Orange #FF5A1F, Volt #A3FF5A, Lilac #B98CFF, Blue #2F4BFF, Chalk #F5F0E6, Night #0D0D0D",
       ),
-      {
-        // The closer loops the logo (Ben Dec 16, 3:51 PM): full lockup ->
-        // collapses to the S4 mark -> expands back. Logo baked into the video;
-        // the poster (first frame) is the full lockup. Whole frame on phones.
-        ...shot(
-          "Rollout · Beach Chalet at dusk",
-          "soccer-fours/closer-loop-poster",
-          "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
-          false,
-        ),
-        video: assetSrc("soccer-fours/closer-loop"),
-      } as ProjectSlide,
+      // The closer is a still again (Ben Dec 16, 10:45 PM): the logo
+      // animation moved to the logo band. Full lockup over the photo.
+      shot(
+        "Rollout · Beach Chalet at dusk",
+        "soccer-fours/closer-loop-poster",
+        "The Beach Chalet fields at dusk with the SOCCER FOURS wordmark: floodlights on over the turf, cypress trees against an orange sunset",
+        false,
+      ),
     ],
   },
   {
