@@ -89,7 +89,7 @@ function Overview({
       <div
         className={`${cols} gap-[20px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(56px,6vw)]`}
       >
-        <h1 className="font-headline text-[clamp(56px,7vw,132px)] leading-[0.9] font-extrabold uppercase md:col-span-2">
+        <h1 className="font-headline text-[clamp(44px,4.8vw,92px)] leading-none font-extrabold uppercase md:col-span-2">
           {project.title}
         </h1>
         <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
