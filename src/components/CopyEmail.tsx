@@ -10,8 +10,11 @@ import { ReplyArrow } from "@/components/ReplyArrow";
 export function CopyEmail({
   email,
   arrow = true,
+  label,
 }: {
   email: string;
+  /** Text to show instead of the address (it is still what gets copied). */
+  label?: string;
   /** The long reply arrow before the address. */
   arrow?: boolean;
 }) {
@@ -37,7 +40,7 @@ export function CopyEmail({
       aria-label={copied ? `${email} copied` : `Copy ${email}`}
     >
       {arrow && <ReplyArrow />}
-      {email}
+      {label ?? email}
       <span
         className={`ml-[0.15em] inline-flex max-sm:hidden items-center gap-[0.3em] text-[0.7em] font-semibold no-underline transition-opacity ${
           copied
