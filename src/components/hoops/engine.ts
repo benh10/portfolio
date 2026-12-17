@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
 import { createSpeaker } from "./speaker";
-import { createHands } from "./hands";
 import { plantVerge } from "./flora";
 import {
   createScenery,
@@ -94,6 +93,9 @@ function starCanvas() {
   return c;
 }
 
+/** Ball center and radius in the hands image's own pixels. */
+const HANDS_IMG = { bx: 705, by: 344, br: 268 };
+
 export function createHoops(
   canvas: HTMLCanvasElement,
   ev: HoopsEvents,
@@ -102,6 +104,8 @@ export function createHoops(
     reduceMotion: boolean;
     sideView: boolean;
     scene: SceneName;
+    /** the painted hands overlay (an <img> over the canvas) */
+    hands?: HTMLElement | null;
   },
 ): Hoops {
   const renderer = new THREE.WebGLRenderer({
@@ -489,23 +493,39 @@ export function createHoops(
   speaker.group.rotation.y = 0.2;
   scene.add(speaker.group);
   let music = false;
-  // first-person hands on the ball (desktop): they turn with the aim
-  const hands = createHands(BALL_R);
-  hands.group.visible = false;
-  scene.add(hands.group);
-  const handFwd = new THREE.Vector3();
-  const updateHands = () => {
-    if (!opts.sideView || touchMode) {
-      hands.group.visible = false;
+  // first-person hands on the ball (desktop): translucent "ghost" hands,
+  // like headset hand tracking, pinned to the real ball on screen. They tilt
+  // a touch with the aim and fade out as the ball leaves them.
+  const handsEl = opts.hands ?? null;
+  const handsV = new THREE.Vector3();
+  const handsAt = new THREE.Vector3();
+  let handsGone = 0;
+  const updateHands = (dt = 0) => {
+    if (!handsEl) return;
+    if (!opts.sideView || touchMode || dribbling) {
+      handsEl.style.opacity = "0";
       return;
     }
-    // they ride the ball out of your hands for a moment, then let go
-    hands.group.visible = (!flying || shotT < 0.12) && !dribbling;
-    if (flying || dribbling) return;
-    // exaggerated a little so a small aim reads clearly in your hands
-    const yaw = Math.max(-0.6, Math.min(0.6, aimYaw() * 3));
-    handFwd.set(-ball.p.x, 0, -ball.p.z).normalize().applyAxisAngle(UP, yaw);
-    hands.hold(ball.p, handFwd, charge ? charge.p : 0);
+    handsGone = flying
+      ? Math.min(1, handsGone + dt / 0.18)
+      : Math.max(0, handsGone - dt / 0.3);
+    // hold where the ball left them while they fade
+    if (!flying) handsAt.copy(ball.p);
+    else if (handsGone >= 1) return void (handsEl.style.opacity = "0");
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    handsV.copy(handsAt).project(camera);
+    const x = ((handsV.x + 1) / 2) * w;
+    const y = ((1 - handsV.y) / 2) * h;
+    const dist = camera.position.distanceTo(handsAt);
+    const rPx =
+      (BALL_R / dist) * (h / 2 / Math.tan((camera.fov * Math.PI) / 360));
+    const { bx, by, br } = HANDS_IMG;
+    const k = rPx / br;
+    const lean = Math.max(-1, Math.min(1, aimYaw() * 6));
+    handsEl.style.transformOrigin = `${bx}px ${by}px`;
+    handsEl.style.transform = `translate(${x - bx}px, ${y - by + handsGone * rPx * 0.6}px) rotate(${lean * 0.08}rad) scale(${k})`;
+    handsEl.style.opacity = String(1 - handsGone);
   };
   let speakerBusy = false;
   const speakerRay = new THREE.Raycaster();
@@ -731,7 +751,7 @@ export function createHoops(
   let last = 0;
 
   const holdPos = () =>
-    new THREE.Vector3(spot.x, opts.sideView ? 1.4 : 1.15, spot.z).add(
+    new THREE.Vector3(spot.x, opts.sideView ? 1.5 : 1.15, spot.z).add(
       new THREE.Vector3(-spot.x, 0, -spot.z).normalize().multiplyScalar(0.5),
     );
 
@@ -747,7 +767,7 @@ export function createHoops(
         .addScaledVector(toward, -0.3)
         .addScaledVector(left, 0.2);
       camera.position.copy(eye);
-      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.66);
+      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.72);
       camera.lookAt(look);
       return;
     }
@@ -1012,7 +1032,7 @@ export function createHoops(
       flora.update(now / 1000, camera);
     }
     if (hovering && !touchMode && !dribbling) sway();
-    updateHands();
+    updateHands(dt);
     updateReticle();
     speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
