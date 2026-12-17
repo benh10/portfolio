@@ -31,11 +31,14 @@ function Lines({
   replay,
   gap = "max(14px,1.6vw)",
   stagger = 110,
+  cap,
 }: {
   lines: string[];
   replay: string | number;
   gap?: string;
   stagger?: number;
+  /** Fixed cap height (CSS length) so sizes match across panels. */
+  cap?: string;
 }) {
   const span = Math.max(...lines.map((l) => layout(l).width));
   // each line starts once the one above has finished
@@ -45,7 +48,11 @@ function Lines({
       .reduce((t, l) => t + layout(l).letters.length * stagger + 200, 0),
   );
   return (
-    <div className="flex flex-col" style={{ gap }} aria-label={lines.join(" ")}>
+    <div
+      className="flex flex-col items-start"
+      style={{ gap, ...(cap ? { ["--cap" as string]: cap } : {}) }}
+      aria-label={lines.join(" ")}
+    >
       {lines.map((l, i) => {
         return (
           <TypeWord
@@ -54,6 +61,11 @@ function Lines({
             span={span}
             delay={starts[i]}
             stagger={stagger}
+            className={
+              cap
+                ? "block h-(--cap) w-auto max-w-full overflow-visible"
+                : undefined
+            }
           />
         );
       })}
@@ -79,6 +91,26 @@ export function TypefaceSpecimen() {
   );
 }
 
+const HOUSES = [
+  {
+    src: "/work/typeface/house-1.webp",
+    h: 430,
+    alt: "A Case Study style house behind trees: a glass wall under a flat roof",
+  },
+  {
+    src: "/work/typeface/house-2.webp",
+    h: 431,
+    alt: "Inside: floor-to-ceiling glass, a stone fireplace and a low flat ceiling",
+  },
+  {
+    src: "/work/typeface/house-3.webp",
+    h: 453,
+    alt: "A slatted roof on thin steel posts over a terrace",
+  },
+];
+
+/** Hero: CASE STUDY building in the typeface, full width, then a strip of
+ * the houses it comes from. */
 function Cover() {
   const [ref, round] = useInView<HTMLElement>();
   const [again, setAgain] = useState(0);
@@ -86,22 +118,27 @@ function Cover() {
     <section
       ref={ref}
       aria-label="Case Study"
-      className="grid items-center gap-[max(24px,3vw)] md:grid-cols-[minmax(0,0.55fr)_minmax(0,1fr)]"
+      className="flex flex-col gap-[max(40px,5vw)]"
     >
-      <Image
-        src="/work/typeface/house-strip.webp"
-        alt="A Case Study style house: glass walls, a flat roof and thin steel posts"
-        width={736}
-        height={1331}
-        priority
-        className="order-2 h-auto w-full md:order-1"
-      />
       <div
         onClick={() => setAgain((n) => n + 1)}
-        className="order-1 text-ink md:order-2"
+        className="min-h-[calc(70svh-80px)] content-center text-ink"
       >
         <h1 className="sr-only">Case Study, a typeface</h1>
         <Lines lines={["CASE", "STUDY"]} replay={`${round}-${again}`} />
+      </div>
+      <div className="grid grid-cols-3 gap-(--bm-gap)">
+        {HOUSES.map((h, i) => (
+          <Image
+            key={h.src}
+            src={h.src}
+            alt={h.alt}
+            width={736}
+            height={h.h}
+            priority={i === 0}
+            className="aspect-[4/3] h-auto w-full object-cover"
+          />
+        ))}
       </div>
     </section>
   );
@@ -177,7 +214,7 @@ function Inspiration() {
           one scale and scattered on the deck orange (the same normalizing
           as the portfolio process slides). */}
       <Image
-        src="/work/typeface/sketch-field-orange.webp"
+        src="/work/typeface/sketch-field-cream.webp"
         alt="Dozens of Ben's pen sketches of letters built from walls, roofs and posts, scattered on orange"
         width={2400}
         height={1500}
@@ -188,38 +225,48 @@ function Inspiration() {
 }
 
 /** Ben's final slides: HEY, CALI HOUSE on orange with the black bar, then
- * HELLO on yellow and MID MOD on blue. */
+ * HELLO on yellow and MID MOD on blue. One grid, one letter size, one
+ * padding, so the panels line up. */
+const FINAL_CAP = "clamp(28px, 4.2vw, 64px)";
+const PANEL =
+  "flex items-center px-[max(24px,3.4vw)] py-[max(36px,4.4vw)]";
 function Final() {
   const [ref, round] = useInView<HTMLElement>();
   return (
-    <section ref={ref} aria-label="Final design" className="flex flex-col">
-      <div className="w-[min(100%,420px)] pb-[max(32px,4vw)] text-ink">
-        <TypeWord key={`hey${round}`} word="HEY" />
+    <section
+      ref={ref}
+      aria-label="Final design"
+      className="grid gap-(--bm-gap) md:grid-cols-2"
+    >
+      <div className="pb-[max(16px,2vw)] text-ink md:col-span-2">
+        <Lines lines={["HEY"]} replay={`hey${round}`} cap={FINAL_CAP} />
       </div>
       <div
-        className="w-[min(100%,820px)] px-[max(28px,4vw)] py-[max(40px,5vw)] text-white"
+        className={`${PANEL} border-b-[max(10px,1vw)] border-[#111] text-white md:col-span-2`}
         style={{ background: TF_ORANGE }}
       >
-        <Lines lines={["CALI", "HOUSE"]} replay={`ch${round}`} stagger={90} />
+        <Lines
+          lines={["CALI", "HOUSE"]}
+          replay={`ch${round}`}
+          stagger={90}
+          cap={FINAL_CAP}
+        />
       </div>
-      <div className="h-[max(10px,1.1vw)] bg-ink" />
-      <div className="mt-[max(32px,4vw)] grid gap-(--bm-gap) md:grid-cols-2">
-        <div
-          className="flex items-center px-[12%] py-[max(48px,6vw)] text-[#111]"
-          style={{ background: TF_YELLOW }}
-        >
-          <div className="w-full">
-            <Lines lines={["HELLO"]} replay={`he${round}`} stagger={90} />
-          </div>
-        </div>
-        <div
-          className="flex items-center justify-center px-[12%] py-[max(48px,6vw)] text-white"
-          style={{ background: TF_BLUE }}
-        >
-          <div className="w-[62%]">
-            <Lines lines={["MID", "MOD"]} replay={`mm${round}`} stagger={90} />
-          </div>
-        </div>
+      <div className={`${PANEL} text-[#111]`} style={{ background: TF_YELLOW }}>
+        <Lines
+          lines={["HELLO"]}
+          replay={`he${round}`}
+          stagger={90}
+          cap={FINAL_CAP}
+        />
+      </div>
+      <div className={`${PANEL} text-white`} style={{ background: TF_BLUE }}>
+        <Lines
+          lines={["MID", "MOD"]}
+          replay={`mm${round}`}
+          stagger={90}
+          cap={FINAL_CAP}
+        />
       </div>
     </section>
   );
@@ -269,14 +316,17 @@ function Tile({
   return (
     <div
       ref={ref}
-      className={`flex aspect-[4/3] items-center px-[12%] ring-1 ring-hairline ${
+      className={`flex aspect-[4/3] items-center px-[max(24px,3.4vw)] ring-1 ring-hairline ${
         wide ? "sm:col-span-2 sm:aspect-[8/3]" : ""
       }`}
       style={{ background: bg, color: fg }}
     >
-      <div className="w-full">
-        <Lines lines={word} replay={round} stagger={80} />
-      </div>
+      <Lines
+        lines={word}
+        replay={round}
+        stagger={80}
+        cap="clamp(22px, 2.6vw, 44px)"
+      />
     </div>
   );
 }
