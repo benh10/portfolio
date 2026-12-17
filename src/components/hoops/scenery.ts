@@ -288,15 +288,6 @@ export function createScenery(
     m.needsUpdate = true;
   });
 
-  // ground beyond the fence, falling away off the hill
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(16, 48),
-    paint(PALETTE.moss),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.05;
-  group.add(ground);
-
   // a few gulls, wheeling slowly over the hill
   const gullMat = new THREE.LineBasicMaterial({
     color: PALETTE.slate,
