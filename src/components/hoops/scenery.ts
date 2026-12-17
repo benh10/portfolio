@@ -202,7 +202,7 @@ export function createScenery(
         vec4 sampledDiffuseColor = texture2D( map, vMapUv + w );
         diffuseColor *= sampledDiffuseColor;
         // the loop's sky melts into the dome at the top edge
-        diffuseColor.a *= smoothstep( 1.0, 0.82, vMapUv.y );
+        diffuseColor.a *= smoothstep( 1.0, 0.9, vMapUv.y );
         // and at the far left and right, so no edge ever shows
         float ex = fract( vMapUv.x );
         diffuseColor.a *= smoothstep( 0.0, 0.06, ex ) * smoothstep( 1.0, 0.94, ex );
