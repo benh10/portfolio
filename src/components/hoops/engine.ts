@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
 import { createSpeaker } from "./speaker";
+import { createHands } from "./hands";
 import {
   createScenery,
   loadHoop,
@@ -481,10 +482,28 @@ export function createHoops(
 
   // --- the speaker: sits on the court left of the post, plays Ben's playlist
   const speaker = createSpeaker();
-  speaker.group.position.set(-0.42, speaker.group.position.y, -1.45);
+  speaker.group.position.set(-0.72, speaker.group.position.y, -1.45);
   speaker.group.rotation.y = 0.2;
   scene.add(speaker.group);
   let music = false;
+  // first-person hands on the ball (desktop): they turn with the aim
+  const hands = createHands(BALL_R);
+  hands.group.visible = false;
+  scene.add(hands.group);
+  const handFwd = new THREE.Vector3();
+  const updateHands = () => {
+    if (!opts.sideView || touchMode) {
+      hands.group.visible = false;
+      return;
+    }
+    // they ride the ball out of your hands for a moment, then let go
+    hands.group.visible = (!flying || shotT < 0.12) && !dribbling;
+    if (flying || dribbling) return;
+    // exaggerated a little so a small aim reads clearly in your hands
+    const yaw = Math.max(-0.6, Math.min(0.6, aimYaw() * 3));
+    handFwd.set(-ball.p.x, 0, -ball.p.z).normalize().applyAxisAngle(UP, yaw);
+    hands.hold(ball.p, handFwd, charge ? charge.p : 0);
+  };
   let speakerBusy = false;
   const speakerRay = new THREE.Raycaster();
   const onSpeakerAt = (e: PointerEvent) => {
@@ -709,7 +728,7 @@ export function createHoops(
   let last = 0;
 
   const holdPos = () =>
-    new THREE.Vector3(spot.x, opts.sideView ? 1.32 : 1.15, spot.z).add(
+    new THREE.Vector3(spot.x, opts.sideView ? 1.4 : 1.15, spot.z).add(
       new THREE.Vector3(-spot.x, 0, -spot.z).normalize().multiplyScalar(0.5),
     );
 
@@ -982,12 +1001,14 @@ export function createHoops(
       }
     }
     chargeTick(now);
+    moveTick(dt);
     writeNet();
     if (ambient) {
       scenery.update(now / 1000);
       grassSway.value = now / 1000;
     }
-    if (hovering && !touchMode) sway();
+    if (hovering && !touchMode && !dribbling) sway();
+    updateHands();
     updateReticle();
     speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
@@ -1001,6 +1022,8 @@ export function createHoops(
       ambient ||
       hovering ||
       speakerBusy ||
+      dribbling ||
+      moving() ||
       trailBusy
     )
       kick();
@@ -1028,6 +1051,88 @@ export function createHoops(
     camera.fov = w / h < 0.8 ? 64 : opts.sideView ? 54 : 44;
     camera.updateProjectionMatrix();
     kick();
+  };
+
+  // --- desktop: walk and dribble with the arrow keys (Ben, Dec 17) -------
+  // Up/down walk toward or away from the hoop, left/right step around it.
+  // While you move the ball goes to the floor and back to your hand; let
+  // go of the keys and it comes back up into a shooting hold.
+  const keys = new Set<string>();
+  const moving = () => keys.size > 0;
+  let dribbling = false;
+  let dribT = 0;
+  let dribLook = 0; // 0 looking at the hoop, 1 glancing down at the ball
+  const DRIB = 0.52; // seconds per dribble, hand to floor and back
+  const WALK = 2.4; // m/s
+  const onKey = (down: boolean) => (e: KeyboardEvent) => {
+    if (!opts.sideView || !e.key.startsWith("Arrow")) return;
+    if (
+      e.target instanceof HTMLElement &&
+      e.target.closest("iframe,input,textarea")
+    )
+      return;
+    e.preventDefault();
+    if (down) keys.add(e.key);
+    else keys.delete(e.key);
+    kick();
+  };
+  const onKeyDown = onKey(true);
+  const onKeyUp = onKey(false);
+  const onBlur = () => keys.clear();
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onBlur);
+  const moveTick = (dt: number) => {
+    if (!opts.sideView || flying || charge) return;
+    if (moving()) {
+      const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
+      const right = new THREE.Vector3(-toward.z, 0, toward.x);
+      const f = (keys.has("ArrowUp") ? 1 : 0) - (keys.has("ArrowDown") ? 1 : 0);
+      const r =
+        (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
+      spot
+        .addScaledVector(toward, f * WALK * dt)
+        .addScaledVector(right, r * WALK * dt);
+      // stay on this half of the court, not under the rim
+      const d = Math.hypot(spot.x, spot.z);
+      const dd = Math.max(1.6, Math.min(8.5, d));
+      spot.multiplyScalar(dd / Math.max(1e-6, d));
+      spot.x = Math.max(-6.5, Math.min(6.5, spot.x));
+      spot.z = Math.max(0.8, spot.z);
+      if (!dribbling) {
+        dribbling = true;
+        dribT = 0;
+      }
+    }
+    if (!dribbling) return;
+    const before = dribT / DRIB;
+    dribT += dt;
+    const ph = dribT / DRIB;
+    // caught at the top with no keys held: back to a shooting hold
+    if (!moving() && Math.floor(ph) > Math.floor(before)) {
+      dribbling = false;
+      dribLook = 0;
+      resetBall();
+      return;
+    }
+    // the floor bounce, halfway through each dribble
+    if (Math.floor(ph + 0.5) > Math.floor(before + 0.5))
+      sound.bounce(0.55 + Math.random() * 0.1);
+    const hold = holdPos();
+    const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
+    const right = new THREE.Vector3(-toward.z, 0, toward.x);
+    const h = Math.abs(Math.cos(Math.PI * ph)); // 1 in the hand, 0 on the floor
+    ball.p.copy(hold).addScaledVector(right, 0.2).addScaledVector(toward, 0.12);
+    ball.p.y = BALL_R + (hold.y - 0.25 - BALL_R) * h;
+    ballMesh.position.copy(ball.p);
+    ballMesh.rotateX(dt * 6);
+    placeCamera();
+    // glance down at the ball while you dribble
+    dribLook = Math.min(1, dribLook + dt * 4);
+    camera.rotateX(-0.28 * dribLook);
+    // a small step bob while you walk
+    if (moving())
+      camera.position.y += Math.sin((dribT * Math.PI * 2) / DRIB) * 0.012;
   };
 
   // --- input: flick ----------------------------------------------------------
@@ -1163,7 +1268,12 @@ export function createHoops(
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.095, 40), mat);
     const dotM = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), mat);
     reticle.add(ring, dotM);
-    for (const [x, y] of [[0.13, 0], [-0.13, 0], [0, 0.13], [0, -0.13]]) {
+    for (const [x, y] of [
+      [0.13, 0],
+      [-0.13, 0],
+      [0, 0.13],
+      [0, -0.13],
+    ]) {
       const tick = new THREE.Mesh(
         new THREE.PlaneGeometry(x ? 0.05 : 0.012, y ? 0.05 : 0.012),
         mat,
@@ -1180,9 +1290,7 @@ export function createHoops(
     reticle.visible = false;
     if (!reticle.visible) return;
     const r = aimRight();
-    reticle.position
-      .set(0, RIM_Y + 0.02, 0)
-      .addScaledVector(r, aimOffset());
+    reticle.position.set(0, RIM_Y + 0.02, 0).addScaledVector(r, aimOffset());
     reticle.lookAt(camera.position);
   };
 
@@ -1235,6 +1343,7 @@ export function createHoops(
   // the trail (Ben, Dec 17): the ball leaves a soft fading line of dots, so
   // you see your real arc and adjust the next shot
   const TRAIL_N = 180;
+  const TRAIL_OFF = true;
   const trailGeo = new THREE.BufferGeometry();
   const trailPos = new Float32Array(TRAIL_N * 3);
   const trailCol = new Float32Array(TRAIL_N * 4);
@@ -1264,6 +1373,10 @@ export function createHoops(
   };
   // true while the trail still needs frames
   const updateTrail = (now: number) => {
+    // Ben, Dec 17: no trail after all
+    trail.visible = false;
+    trailBusy = false;
+    if (TRAIL_OFF) return;
     if (flying && now - trailLast > 14 && trailPts.length < TRAIL_N) {
       trailLast = now;
       trailPts.push({ x: ball.p.x, y: ball.p.y, z: ball.p.z, t: now });
@@ -1317,7 +1430,7 @@ export function createHoops(
     const y = camera.position.y;
     placeCamera();
     if (charge) camera.position.y = y;
-    camera.rotateOnWorldAxis(UP, aimYaw());
+    camera.rotateOnWorldAxis(UP, aimYaw() * 0.45);
     camera.rotateX(-lookY * 0.018);
   };
   const onMouseLeave = () => {
@@ -1328,6 +1441,11 @@ export function createHoops(
   const onMouseDown = (e: PointerEvent) => {
     sound.unlock();
     if (flying || charge) return;
+    if (dribbling) {
+      dribbling = false;
+      keys.clear();
+      resetBall();
+    }
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     charge = { t0: performance.now(), p: 0, tau: 0, peaked: false };
@@ -1435,6 +1553,9 @@ export function createHoops(
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("pointerleave", onMouseLeave);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
       sound.close();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;

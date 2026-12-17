@@ -376,7 +376,9 @@ function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
       </ol>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="text-[13px] text-white/70">
-          {touch ? "Tap" : "Click"} the speaker for music.
+          {touch
+            ? "Tap the speaker for music."
+            : "Arrow keys walk and dribble. Click the speaker for music."}
         </span>
         <button
           type="button"
