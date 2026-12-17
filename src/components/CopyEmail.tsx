@@ -37,7 +37,15 @@ export function CopyEmail({
       data-track="Contact click"
       data-track-link="Email copy"
       className="group inline-flex cursor-pointer items-center gap-[0.35em] font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
-      aria-label={copied ? `${email} copied` : `Copy ${email}`}
+      // The name starts with the visible word ("Email"), so voice control
+      // users can say what they see.
+      aria-label={
+        label
+          ? `${label}: ${copied ? `${email} copied` : `copy ${email}`}`
+          : copied
+            ? `${email} copied`
+            : `Copy ${email}`
+      }
     >
       {arrow && <ReplyArrow />}
       {label ?? email}

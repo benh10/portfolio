@@ -2,7 +2,13 @@
 
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { HoopsGame } from "./HoopsGame";
+import dynamic from "next/dynamic";
+
+// The court and three.js load only once someone opens it, not with the page.
+const HoopsGame = dynamic(
+  () => import("./HoopsGame").then((m) => m.HoopsGame),
+  { ssr: false },
+);
 
 /**
  * "shoot hoops" in Ben's Connect line, with a hidden basketball game

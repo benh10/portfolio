@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { posterUrl } from "./LoopVideo";
 
 /**
  * A real object in a photo that is also a link (Ben Dec 17: the phone in
@@ -159,14 +160,14 @@ export function SceneLink({
                 loop
                 playsInline
                 preload="none"
-                poster={poster}
+                poster={posterUrl(poster)}
                 className="scene-copy absolute max-w-none"
                 style={frame(x, y, w, h, link.rotate)}
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={poster}
+                src={posterUrl(poster)}
                 alt=""
                 className="absolute max-w-none"
                 style={frame(x, y, w, h, link.rotate)}

@@ -13,7 +13,8 @@
   --color-page: #f4f1ea;
   --color-placeholder: #12121212;
   --color-ink: #121212;
-  --color-ink-secondary: #12121280;
+  /* 62% (was 50%): 4.5:1 on paper for body-size grey text (WCAG AA). */
+  --color-ink-secondary: #1212129e;
   --color-ink-tertiary: #12121252;
   --color-ink-label: #12121299;
   --color-hairline: #12121226;
