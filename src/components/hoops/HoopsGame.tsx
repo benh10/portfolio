@@ -49,6 +49,35 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   // player loads hidden so that press plays right away.
   const [radio, setRadio] = useState<"open" | "tucked">("tucked");
   const [musicOn, setMusicOn] = useState(false);
+  // now playing (Ben, Dec 17): the song's title and cover, from Spotify's
+  // public oEmbed for the track the player reports
+  const [song, setSong] = useState<{
+    uri: string;
+    title?: string;
+    art?: string;
+  } | null>(null);
+  const trackUri = song?.uri;
+  useEffect(() => {
+    if (!trackUri) return;
+    const id = trackUri.split(":")[2];
+    let alive = true;
+    fetch(
+      `https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/track/${id}`)}`,
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { title?: string; thumbnail_url?: string } | null) => {
+        if (alive && j)
+          setSong((t) =>
+            t?.uri === trackUri
+              ? { ...t, title: j.title, art: j.thumbnail_url }
+              : t,
+          );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [trackUri]);
   const musicToggle = useRef<(() => void) | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -193,6 +222,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             setMusicOn(p);
             game.current?.setMusic(p);
           }}
+          onTrack={(uri) => setSong({ uri })}
         />
       )}
       {loaded && radio !== "open" && (
@@ -201,15 +231,51 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             type="button"
             onClick={() => musicToggle.current?.()}
             aria-pressed={musicOn}
-            className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-black/45 pr-3 pl-2 text-[14px] font-semibold text-white shadow-lg backdrop-blur-md"
+            aria-label={
+              musicOn
+                ? `Pause music${song?.title ? `: ${song.title}` : ""}`
+                : "Play music"
+            }
+            className="flex h-11 max-w-[min(70vw,340px)] cursor-pointer items-center gap-2 rounded-full bg-black/45 pr-3 pl-2 text-left text-[14px] font-semibold text-white shadow-lg backdrop-blur-md"
           >
-            <span className="grid size-7 place-items-center rounded-full bg-white text-black">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-black">
               {musicOn ? <PauseIcon /> : <PlayIcon />}
             </span>
-            {musicOn ? "Pause music" : "Play music"}
-            <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 font-sans text-[12px] font-medium text-white/75 max-sm:hidden">
-              M
-            </kbd>
+            {song ? (
+              <>
+                {song.art && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={song.art}
+                    alt=""
+                    className="size-7 shrink-0 rounded-[5px] object-cover"
+                  />
+                )}
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-[11px] font-medium text-white/60 uppercase">
+                    {musicOn ? "Now playing" : "Paused"}
+                  </span>
+                  <span className="block truncate">
+                    {song.title ?? "Ben\u2019s court playlist"}
+                  </span>
+                </span>
+                <span
+                  className={`hoops-eq ${musicOn ? "" : "hoops-eq-off"}`}
+                  aria-hidden="true"
+                >
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </>
+            ) : (
+              <>
+                Play music
+                <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 font-sans text-[12px] font-medium text-white/75 max-sm:hidden">
+                  M
+                </kbd>
+              </>
+            )}
           </button>
           {musicOn && (
             <button
@@ -481,7 +547,7 @@ const PLAYLIST = "4X5uKJV6dNENYaZKtEBdT6"; // Ben's playlist
 type SpotifyController = {
   addListener: (
     ev: "ready" | "playback_update",
-    cb: (e: { data: { isPaused: boolean } }) => void,
+    cb: (e: { data: { isPaused: boolean; playingURI?: string } }) => void,
   ) => void;
   play: () => void;
   resume: () => void;
@@ -533,6 +599,7 @@ function SpeakerPlayer({
   onClose,
   onStuck,
   onPlaying,
+  onTrack,
 }: {
   open: boolean;
   muted: boolean;
@@ -540,12 +607,13 @@ function SpeakerPlayer({
   onClose: () => void;
   onStuck: () => void;
   onPlaying: (p: boolean) => void;
+  onTrack?: (uri: string) => void;
 }) {
   const slot = useRef<HTMLDivElement>(null);
   const [fallback, setFallback] = useState(false);
-  const cbs = useRef({ onPlaying, onStuck });
+  const cbs = useRef({ onPlaying, onStuck, onTrack });
   useEffect(() => {
-    cbs.current = { onPlaying, onStuck };
+    cbs.current = { onPlaying, onStuck, onTrack };
   });
   const ctrlRef = useRef<SpotifyController | null>(null);
   const playing = useRef(false);
@@ -554,6 +622,7 @@ function SpeakerPlayer({
     let alive = true;
     let ctrl: SpotifyController | null = null;
     let started = false;
+    let lastUri = "";
     let stuckT = 0;
     const stuck = () => {
       if (alive && !playing.current) cbs.current.onStuck();
@@ -597,6 +666,11 @@ function SpeakerPlayer({
             ctrlRef.current = c;
             clearTimeout(slow);
             c.addListener("playback_update", (e) => {
+              const uri = e.data.playingURI;
+              if (uri && uri !== lastUri && uri.startsWith("spotify:track:")) {
+                lastUri = uri;
+                cbs.current.onTrack?.(uri);
+              }
               const p = !e.data.isPaused;
               if (p === playing.current) return;
               playing.current = p;
