@@ -225,7 +225,7 @@ function Inspiration() {
   );
 }
 
-/** Ben's final slides: CALI HOUSE on orange with the black bar, then
+/** Ben's final slides: CALI HOUSE on orange, then
  * HELLO on yellow and MID MOD on blue. One grid, one letter size, one
  * padding, so the panels line up. */
 const FINAL_CAP = "clamp(28px, 4.2vw, 64px)";
@@ -240,7 +240,7 @@ function Final() {
       className="grid gap-(--bm-gap) md:grid-cols-2"
     >
       <div
-        className={`${PANEL} border-b-[max(10px,1vw)] border-[#111] text-white md:col-span-2`}
+        className={`${PANEL} text-white md:col-span-2`}
         style={{ background: TF_ORANGE }}
       >
         <Lines
