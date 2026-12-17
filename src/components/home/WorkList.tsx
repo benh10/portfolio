@@ -2,8 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 import { assetSrc } from "@/content/assets";
+import { NdaLabel } from "@/components/NdaLabel";
+import { engCompany } from "@/content/engineering";
 
-// Past engineering work: no pages yet, so these don't link.
+// Past engineering work: a tile links to its page once the company has an
+// entry in src/content/engineering.ts. The pages sit behind the NDA lock
+// (src/nda.ts).
 export const ENGINEERING = [
   {
     name: "Roblox",
@@ -127,8 +131,24 @@ export function WorkList({
               }}
               className={`${enter("engineering", i).className ?? ""} flex flex-col gap-[max(8px,0.7vw)]`}
             >
-              <Thumb src={e.src} alt={`${e.name} work`} />
-              <Caption title={e.name} line={e.summary} />
+              {engCompany(e.name.toLowerCase()) ? (
+                <Link
+                  href={`/${e.name.toLowerCase()}`}
+                  className="group flex flex-col gap-[max(8px,0.7vw)]"
+                  data-track="Project click"
+                  data-track-project={e.name.toLowerCase()}
+                  data-track-from="index"
+                >
+                  <Thumb src={e.src} alt={`${e.name} work`} />
+                  <Caption title={e.name} line={e.summary} />
+                </Link>
+              ) : (
+                <>
+                  <Thumb src={e.src} alt={`${e.name} work`} />
+                  <Caption title={e.name} line={e.summary} />
+                </>
+              )}
+              <NdaLabel className="imm-px" />
             </li>
           ))}
         </ul>

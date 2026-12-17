@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { NDA_COOKIE, isNdaPath, ndaToken } from "@/nda";
 
 /**
  * Password gate (Ben Dec 16): every page asks for the site password once;
@@ -7,13 +8,25 @@ import { NextResponse, type NextRequest } from "next/server";
 export const GATE_COOKIE = "bh-gate";
 export const GATE_VALUE = "open-1234";
 
-export function proxy(request: NextRequest) {
-  if (request.cookies.get(GATE_COOKIE)?.value === GATE_VALUE) return;
-  const url = request.nextUrl.clone();
+export async function proxy(request: NextRequest) {
   const next = request.nextUrl.pathname + request.nextUrl.search;
-  url.pathname = "/unlock";
-  url.search = next === "/" ? "" : `?next=${encodeURIComponent(next)}`;
-  return NextResponse.rewrite(url);
+  const toUnlock = (gate?: "nda") => {
+    const url = request.nextUrl.clone();
+    url.pathname = "/unlock";
+    const params = new URLSearchParams();
+    if (next !== "/") params.set("next", next);
+    if (gate) params.set("gate", gate);
+    url.search = params.size ? `?${params}` : "";
+    return NextResponse.rewrite(url);
+  };
+  if (request.cookies.get(GATE_COOKIE)?.value !== GATE_VALUE) return toUnlock();
+  // Second lock for the engineering pages (src/nda.ts), its own password.
+  if (isNdaPath(request.nextUrl.pathname)) {
+    const token = await ndaToken();
+    if (!token || request.cookies.get(NDA_COOKIE)?.value !== token) {
+      return toUnlock("nda");
+    }
+  }
 }
 
 export const config = {

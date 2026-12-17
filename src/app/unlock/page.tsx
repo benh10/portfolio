@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { NdaLabel } from "@/components/NdaLabel";
 
 export const metadata: Metadata = {
   title: "Ben Holland",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 // The password page every gated request lands on (see src/proxy.ts).
-type Params = Promise<{ next?: string; wrong?: string }>;
+type Params = Promise<{ next?: string; wrong?: string; gate?: string }>;
 
 export default function Unlock({ searchParams }: { searchParams: Params }) {
   return (
@@ -20,7 +21,9 @@ export default function Unlock({ searchParams }: { searchParams: Params }) {
 }
 
 async function Gate({ searchParams }: { searchParams: Params }) {
-  const { next = "/", wrong } = await searchParams;
+  const { next = "/", wrong, gate } = await searchParams;
+  // The NDA lock (src/nda.ts) for the engineering pages has its own password.
+  const nda = gate === "nda";
   return (
     <form
       action="/api/unlock"
@@ -31,16 +34,18 @@ async function Gate({ searchParams }: { searchParams: Params }) {
       <h1 className="font-headline text-[40px] leading-none font-extrabold uppercase">
         Ben Holland
       </h1>
+      {nda ? <NdaLabel /> : null}
       <label htmlFor="password" className="text-ink-secondary">
         Password
       </label>
       <input type="hidden" name="next" value={next} />
+      {nda ? <input type="hidden" name="gate" value="nda" /> : null}
       <div className="flex gap-[8px]">
         <input
           id="password"
           name="password"
           type="password"
-          inputMode="numeric"
+          inputMode={nda ? "text" : "numeric"}
           autoComplete="current-password"
           autoFocus
           required
