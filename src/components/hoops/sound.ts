@@ -197,13 +197,36 @@ export function createSound(muted: boolean): HoopsSound {
    * near 950 Hz, with a weaker mode above), which is what makes a
    * basketball sound like a basketball.
    */
+  /**
+   * The ball itself on impact, built from what a real outdoor dribble
+   * sounds like: a short, bright rubber slap (pebbled skin on concrete), a
+   * quick low "dum" of the shell flexing, and the air inside ringing
+   * briefly (a basketball's cavity rings near 2 kHz, with a weaker partner
+   * above). Softer hits are duller as well as quieter.
+   */
   const ballHit = (v: number) => {
-    const f = rnd(0.96, 1.04);
-    grain(0, "highpass", 1800, 0.7, 0.2 * v, 0.0008, 0.018, undefined, false);
-    mode(0, 120, 0.45 * v, 0.09, 0.6);
-    mode(0, 950 * f, 0.2 * v, 0.17);
-    mode(0, 1515 * f, 0.07 * v, 0.1);
-    mode(0, 2080 * f, 0.035 * v, 0.06);
+    const f = rnd(0.97, 1.03);
+    const tone = 0.55 + 0.45 * v;
+    // the slap: a broadband snap, brighter on harder hits
+    grain(
+      0,
+      "bandpass",
+      2400 * tone,
+      0.6,
+      0.32 * v,
+      0.0005,
+      0.012,
+      undefined,
+      false,
+    );
+    grain(0, "lowpass", 900, 0.7, 0.28 * v, 0.0008, 0.022);
+    // the shell flexing: a short low thump that drops in pitch
+    mode(0, 150 * f, 0.55 * v, 0.07, 0.65);
+    mode(0, 310 * f, 0.18 * v, 0.045, 0.85);
+    // the air inside: the "pang"
+    mode(0.002, 2030 * f, 0.07 * v * tone, 0.09);
+    mode(0.002, 2600 * f, 0.03 * v * tone, 0.06);
+    mode(0.002, 1180 * f, 0.03 * v, 0.05);
   };
 
   return {
@@ -306,8 +329,11 @@ export function createSound(muted: boolean): HoopsSound {
     bounce: (hit) => {
       const v = clamp(hit);
       ballHit(v);
-      // the court slab under it
-      mode(0, 62, 0.4 * v, 0.12, 0.8);
+      // the court slab under it, and the slap coming back off the fence
+      // and the houses across the street
+      mode(0, 70, 0.22 * v, 0.06, 0.8);
+      grain(0.07, "bandpass", 1600, 0.8, 0.05 * v, 0.002, 0.03);
+      grain(0.19, "bandpass", 1100, 0.8, 0.025 * v, 0.004, 0.05);
     },
     close: () => {
       clearTimeout(hornTimer);
