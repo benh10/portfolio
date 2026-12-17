@@ -141,3 +141,54 @@ export function rimHit(sr: number, v: number) {
   modes(o, [[78, 0.35 * q, 0.09]]);
   return { data: o.data, wet: 0.9 };
 }
+
+/**
+ * A breath of air through the trees, 2.5-4.5 s: thousands of tiny leaf
+ * ticks (band-limited clicks, 2-9 kHz) whose density swells and fades, with
+ * a soft airy wash under them. Stereo, the two sides drawn independently.
+ */
+export function leafRustle(sr: number) {
+  const dur = rnd(2.5, 4.5);
+  const n = Math.floor(sr * dur);
+  const data = [new Float32Array(n), new Float32Array(n)];
+  const peak = rnd(0.35, 0.6); // where the gust is strongest
+  const swell = (t: number) => {
+    const x = t / dur;
+    return x < peak
+      ? Math.sin(((x / peak) * Math.PI) / 2) ** 2
+      : Math.cos((((x - peak) / (1 - peak)) * Math.PI) / 2) ** 2;
+  };
+  for (const ch of data) {
+    const o: Out = { data: ch, sr };
+    // the ticks
+    const count = Math.floor(dur * rnd(500, 800));
+    for (let i = 0; i < count; i++) {
+      const t = Math.random() * dur;
+      const e = swell(t);
+      if (Math.random() > e) continue;
+      noise(
+        o,
+        0.05 * e * rnd(0.2, 1),
+        rnd(1800, 3500),
+        rnd(6000, 9000),
+        rnd(6e-4, 0.0025),
+        t,
+        2e-4,
+      );
+    }
+    // the wash: soft filtered noise following the same swell
+    const ah = Math.exp((-2 * Math.PI * 900) / sr);
+    const al = Math.exp((-2 * Math.PI * 5000) / sr);
+    let x1 = 0;
+    let yh = 0;
+    let yl = 0;
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * 2 - 1;
+      yh = ah * (yh + x - x1);
+      x1 = x;
+      yl = (1 - al) * yh + al * yl;
+      ch[i] += 0.035 * swell(i / sr) * yl;
+    }
+  }
+  return { data };
+}

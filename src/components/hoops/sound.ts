@@ -1,8 +1,8 @@
-import { groundHit, boardHit, rimHit } from "./impacts";
+import { groundHit, boardHit, rimHit, leafRustle } from "./impacts";
 /**
  * Hoops sound effects, synthesized with Web Audio (no sound files, so
  * nothing to license): the throw whoosh, net swish, net rattle, rim clank,
- * backboard thud and court bounce, plus a quiet outdoor bed (wind over the
+ * backboard thud and court bounce, plus a quiet outdoor bed (leaves rustling now and then over the
  * hill and a far-off foghorn now and then). Each is built the way the real sound is
  * made: a swish is many tiny brushes of cord on cord, a rim is a ringing
  * steel hoop with a few inharmonic modes. The audio context starts on the
@@ -67,35 +67,31 @@ export function createSound(muted: boolean): HoopsSound {
     if (ctx.state === "suspended") void ctx.resume();
   };
 
-  /** Wind over the hill, and a foghorn somewhere out past the ridge. */
+  /**
+   * Now and then a breath of air through the trees (leaves rustling), and a
+   * foghorn somewhere out past the ridge. No constant wind bed (Ben, Dec 16:
+   * the wind was annoying).
+   */
+  let leafTimer = 0;
   const startAmbience = (c: AudioContext, dest: AudioNode) => {
     amb = c.createGain();
     amb.gain.value = isMuted ? 0 : 1;
     amb.connect(dest);
-    // wind: looped noise, low-passed, its level and color breathing slowly
-    const src = c.createBufferSource();
-    src.buffer = noise;
-    src.loop = true;
-    const lp = c.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 380;
-    lp.Q.value = 0.4;
-    const level = c.createGain();
-    level.gain.value = 0.035;
-    const lfo = c.createOscillator();
-    lfo.frequency.value = 0.06;
-    const lfoAmt = c.createGain();
-    lfoAmt.gain.value = 0.02;
-    lfo.connect(lfoAmt).connect(level.gain);
-    const lfo2 = c.createOscillator();
-    lfo2.frequency.value = 0.037;
-    const lfo2Amt = c.createGain();
-    lfo2Amt.gain.value = 140;
-    lfo2.connect(lfo2Amt).connect(lp.frequency);
-    src.connect(lp).connect(level).connect(amb);
-    src.start();
-    lfo.start();
-    lfo2.start();
+    const leaves = () => {
+      if (!ctx || !amb) return;
+      const { data } = leafRustle(c.sampleRate);
+      const b = c.createBuffer(2, data[0].length, c.sampleRate);
+      b.copyToChannel(data[0] as Float32Array<ArrayBuffer>, 0);
+      b.copyToChannel(data[1] as Float32Array<ArrayBuffer>, 1);
+      const src = c.createBufferSource();
+      src.buffer = b;
+      const g = c.createGain();
+      g.gain.value = 0.5;
+      src.connect(g).connect(amb);
+      src.start();
+      leafTimer = window.setTimeout(leaves, 10000 + Math.random() * 15000);
+    };
+    leafTimer = window.setTimeout(leaves, 3000 + Math.random() * 4000);
     // foghorn: a low two-tone call, very far away, every half minute or so
     const horn = () => {
       if (!ctx || !amb) return;
@@ -247,6 +243,7 @@ export function createSound(muted: boolean): HoopsSound {
     bounce: (hit) => impact(groundHit, clamp(hit)),
     close: () => {
       clearTimeout(hornTimer);
+      clearTimeout(leafTimer);
       void ctx?.close();
       ctx = null;
     },
