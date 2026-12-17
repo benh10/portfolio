@@ -374,7 +374,7 @@ export function createHoops(
       const crossed = mergeCross(tuftGeo);
       const tuftMat = new THREE.MeshBasicMaterial({
         map: tuftTexture(),
-        alphaTest: 0.5,
+        alphaTest: 0.45,
         side: THREE.DoubleSide,
       });
       tuftMat.onBeforeCompile = (sh) => {
@@ -411,9 +411,9 @@ export function createHoops(
         0.25 * Math.sin(sv * 0.37 * k + d * 1.3 + k) +
         0.15 * Math.sin(sv * 0.91 * k - d * 2.1 + 2 * k) +
         0.1 * Math.sin(sv * 2.3 * k + d * 3.7);
-      const green = new THREE.Color("#ffffff");
-      const dry = new THREE.Color("#f2d6a0");
-      const shade = new THREE.Color("#b9c4b0");
+      const green = new THREE.Color("#cfd9bf");
+      const dry = new THREE.Color("#e6d3a6");
+      const shade = new THREE.Color("#93a38c");
       const smooth = (a: number, b: number, x: number) => {
         const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
         return t * t * (3 - 2 * t);
@@ -435,7 +435,7 @@ export function createHoops(
             (Math.random() - 0.5) * 0.25,
           ),
         );
-        const w = h * (1.8 + Math.random() * 1.2);
+        const w = h * (2.8 + Math.random() * 0.8); // the strip is ~3.3:1
         sc.set(w, h, w);
         vergeAt(sv, d, v).y = -0.02;
         spots.push(new THREE.Matrix4().compose(v, q, sc));
@@ -473,8 +473,8 @@ export function createHoops(
   fenceRun(-FENCE.side, FENCE.front, -FENCE.side, FENCE.back);
   fenceRun(-FENCE.side, FENCE.back, FENCE.side, FENCE.back);
   fenceRun(FENCE.side, FENCE.back, FENCE.side, FENCE.front);
-  // trees and shrubs past the path (real models; you can walk up to them)
-  const swayTrees = plantVerge(scene, FENCE);
+  // painted trees and shrubs past the path (cards that face you)
+  const flora = plantVerge(scene, FENCE, opts.scene);
 
   // --- hoop: a model built in Blender (gooseneck pole, steel board, rim) ----
   // Physics below uses the same numbers the model was built to.
@@ -1009,7 +1009,7 @@ export function createHoops(
     if (ambient) {
       scenery.update(now / 1000);
       grassSway.value = now / 1000;
-      swayTrees(now / 1000);
+      flora.update(now / 1000, camera);
     }
     if (hovering && !touchMode && !dribbling) sway();
     updateHands();
@@ -1576,6 +1576,7 @@ export function createHoops(
     },
     setScene: (name) => {
       scenery.setScene(name);
+      flora.setScene(name);
       light(name);
       sound.setScene(name);
       kick();
@@ -1728,74 +1729,23 @@ function mergeCross(g: THREE.PlaneGeometry) {
  * A tuft of long grass, painted: tapered blades in a few flat greens, the
  * tips catching gold light like the hill's trees at golden hour.
  */
+// Painted grass clumps by Midjourney (Ben picked grassclump-1, Dec 17).
 function tuftTexture() {
-  const W = 256;
-  const H = 256;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  const base = ["#3f5236", "#4b5e3b", "#56693f", "#5f7148"];
-  const lit = ["#b4845f", "#c99a5e", "#e4b688", "#8f8a4e"];
-  for (let i = 0; i < 70; i++) {
-    const x0 = W * (0.06 + Math.random() * 0.88);
-    const lean = (Math.random() - 0.5) * W * 0.25;
-    const h = H * (0.7 + Math.random() * 0.28);
-    const w = 5 + Math.random() * 6;
-    const grd = g.createLinearGradient(0, H, 0, H - h);
-    const b = base[i % base.length];
-    grd.addColorStop(0, "#2f3d2b");
-    grd.addColorStop(0.35, b);
-    grd.addColorStop(0.7, b);
-    grd.addColorStop(1, Math.random() < 0.6 ? lit[i % lit.length] : b);
-    g.fillStyle = grd;
-    g.beginPath();
-    g.moveTo(x0 - w, H);
-    g.quadraticCurveTo(
-      x0 - w * 0.6 + lean * 0.3,
-      H - h * 0.6,
-      x0 + lean,
-      H - h,
-    );
-    g.quadraticCurveTo(x0 + w * 0.6 + lean * 0.3, H - h * 0.6, x0 + w, H);
-    g.closePath();
-    g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.TextureLoader().load("/hoops/flora/grass-clumps.webp");
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }
 
 /** Grass outside the fence, blocked in with short strokes like the hill. */
+// Painted lawn by Midjourney in the hills' style (Ben picked grasstile-1,
+// Dec 17); it tiles seamlessly, about 1.7 m to a repeat.
 function grassTexture() {
-  const S = 512;
-  const c = document.createElement("canvas");
-  c.width = c.height = S;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#5c7148";
-  g.fillRect(0, 0, S, S);
-  const tones = ["#607549", "#596e45", "#62774b", "#576b43"];
-  for (let i = 0; i < 260; i++) {
-    g.fillStyle = tones[i % tones.length];
-    g.globalAlpha = 0.7;
-    g.beginPath();
-    g.ellipse(
-      Math.random() * S,
-      Math.random() * S,
-      8 + Math.random() * 26,
-      3 + Math.random() * 6,
-      (Math.random() - 0.5) * 0.6,
-      0,
-      Math.PI * 2,
-    );
-    g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.TextureLoader().load("/hoops/flora/grass.webp");
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(8, 8);
+  t.repeat.set(16, 20);
   return t;
 }
 
