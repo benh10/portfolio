@@ -15,6 +15,7 @@ import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenery";
 
 const BEST_KEY = "bh-hoops-best";
 const MUTE_KEY = "bh-hoops-muted";
+const NUX_KEY = "bh-hoops-nux";
 
 function stored(key: string) {
   try {
@@ -42,6 +43,15 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const [started, setStarted] = useState(false);
   const mutedRef = useRef(muted);
+  // first visit: a short how-to-play card until the first shot or "Got it"
+  const [nux, setNux] = useState(() => stored(NUX_KEY) !== "1");
+  const closeNux = () => {
+    setNux(false);
+    try {
+      localStorage.setItem(NUX_KEY, "1");
+    } catch {}
+    canvasRef.current?.focus({ preventScroll: true });
+  };
   // day, sunset or twilight, by the visitor's own clock; the button cycles
   const [scene, setScene] = useState<SceneName>(() => sceneForNow());
   const sceneRef = useRef(scene);
@@ -60,6 +70,10 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         {
           onShot: () => {
             setStarted(true);
+            setNux(false);
+            try {
+              localStorage.setItem(NUX_KEY, "1");
+            } catch {}
             setShots((n) => n + 1);
           },
           onResult: ({ made, kind, streak }) => {
@@ -138,13 +152,9 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         </p>
       )}
       {ring && <ShotRings ring={ring} />}
-      <p
-        className={`pointer-events-none absolute top-[calc(max(16px,1.4vw)+2.6em)] left-[max(16px,1.4vw)] max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
-      >
-        {touch
-          ? "Flick the ball up at the hoop."
-          : "Hold to shoot. Let go as the rings meet."}
-      </p>
+      {loaded && nux && !started && (
+        <HowToPlay touch={touch} onDone={closeNux} />
+      )}
       {/* Ben's note on the setting */}
       <p className="pointer-events-none absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] max-w-[22em] max-sm:bottom-[88px] max-sm:max-w-[60%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
         This is the States St basketball court in San Francisco, which is
@@ -320,5 +330,51 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
         <path d="M13.5 7a4 4 0 0 1 0 6M15.8 5a7 7 0 0 1 0 10" />
       )}
     </svg>
+  );
+}
+
+/** First-visit how-to-play card: three short steps, then out of the way. */
+function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
+  const steps = touch
+    ? [
+        ["Drag", "Put your finger on the ball."],
+        ["Flick", "Flick up toward the hoop. Aim left or right with your flick."],
+        ["Streak", "Every make moves you farther back."],
+      ]
+    : [
+        ["Aim", "Move the mouse. The small ring on the rim is where you're aiming."],
+        ["Hold", "Press and hold to jump. A ring closes in on the hoop."],
+        ["Release", "Let go as the rings meet. Green means a clean shot."],
+      ];
+  return (
+    <div
+      role="dialog"
+      aria-label="How to play"
+      className="hoops-nux absolute inset-x-0 bottom-[max(72px,9vh)] mx-auto w-[min(92vw,560px)] rounded-2xl bg-black/55 p-[max(16px,1.3vw)] text-white shadow-2xl backdrop-blur-md max-sm:top-[84px] max-sm:bottom-auto"
+    >
+      <p className="font-headline text-[clamp(18px,1.5vw,24px)] leading-none font-extrabold uppercase">
+        How to play
+      </p>
+      <ol className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-4">
+        {steps.map(([head, body], i) => (
+          <li key={head} className="flex gap-2.5 sm:block">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[13px] font-semibold text-black tabular-nums sm:mb-2">
+              {i + 1}
+            </span>
+            <span className="text-[14px] leading-snug">
+              <span className="font-semibold">{head}.</span>{" "}
+              <span className="text-white/80">{body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <button
+        type="button"
+        onClick={onDone}
+        className="mt-4 cursor-pointer rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black"
+      >
+        Got it
+      </button>
+    </div>
   );
 }

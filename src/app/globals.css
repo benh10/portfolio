@@ -594,3 +594,19 @@
     display: none;
   }
 }
+
+/* hoops: first-visit how-to-play card rises in */
+@keyframes hoops-nux {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.hoops-nux {
+  animation: hoops-nux 0.5s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoops-nux {
+    animation: none;
+  }
+}
