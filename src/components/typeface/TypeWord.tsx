@@ -109,6 +109,9 @@ function Piece({ part, delay }: { part: Part; delay?: string }) {
       width={part.w}
       height={part.h}
       fill="currentColor"
+      // parts that touch snap to the same pixel, so no hairline seam shows
+      // where a post meets a roof (Ben: gap under the T's roof)
+      shapeRendering="crispEdges"
     />
   );
 }
