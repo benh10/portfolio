@@ -1,3 +1,4 @@
+import { groundHit, boardHit, rimHit } from "./impacts";
 /**
  * Hoops sound effects, synthesized with Web Audio (no sound files, so
  * nothing to license): the throw whoosh, net swish, net rattle, rim clank,
@@ -163,70 +164,29 @@ export function createSound(muted: boolean): HoopsSound {
     src.stop(t + attack + decay + 0.05);
   };
 
-  /** A decaying sine mode. */
-  const mode = (
-    at: number,
-    freq: number,
-    gain: number,
-    decay: number,
-    drop = 1,
-  ) => {
-    const c = ready();
-    if (!c) return;
-    const t = c.currentTime + at;
-    const o = c.createOscillator();
-    o.frequency.setValueAtTime(freq, t);
-    if (drop !== 1)
-      o.frequency.exponentialRampToValueAtTime(freq * drop, t + decay);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.003);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-    o.connect(g);
-    send(g);
-    o.start(t);
-    o.stop(t + decay + 0.05);
-  };
-
   const clamp = (v: number) => Math.max(0.05, Math.min(1, v));
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
-  /**
-   * A basketball's own impact: a pebbled-rubber click, a dull thump, and the
-   * "pang" of the air inside it ringing (the cavity of a 24 cm ball rings
-   * near 950 Hz, with a weaker mode above), which is what makes a
-   * basketball sound like a basketball.
-   */
-  /**
-   * The ball itself on impact, built from what a real outdoor dribble
-   * sounds like: a short, bright rubber slap (pebbled skin on concrete), a
-   * quick low "dum" of the shell flexing, and the air inside ringing
-   * briefly (a basketball's cavity rings near 2 kHz, with a weaker partner
-   * above). Softer hits are duller as well as quieter.
-   */
-  const ballHit = (v: number) => {
-    const f = rnd(0.97, 1.03);
-    const tone = 0.55 + 0.45 * v;
-    // the slap: a broadband snap, brighter on harder hits
-    grain(
-      0,
-      "bandpass",
-      2400 * tone,
-      0.6,
-      0.32 * v,
-      0.0005,
-      0.012,
-      undefined,
-      false,
-    );
-    grain(0, "lowpass", 900, 0.7, 0.28 * v, 0.0008, 0.022);
-    // the shell flexing: a short low thump that drops in pitch
-    mode(0, 150 * f, 0.55 * v, 0.07, 0.65);
-    mode(0, 310 * f, 0.18 * v, 0.045, 0.85);
-    // the air inside: the "pang"
-    mode(0.002, 2030 * f, 0.07 * v * tone, 0.09);
-    mode(0.002, 2600 * f, 0.03 * v * tone, 0.06);
-    mode(0.002, 1180 * f, 0.03 * v, 0.05);
+  /** Play one of the ball's impacts (see impacts.ts). */
+  const impact = (
+    make: (sr: number, v: number) => { data: Float32Array; wet: number },
+    v: number,
+  ) => {
+    const c = ready();
+    if (!c) return;
+    const { data, wet } = make(c.sampleRate, v);
+    const b = c.createBuffer(1, data.length, c.sampleRate);
+    b.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
+    const src = c.createBufferSource();
+    src.buffer = b;
+    const g = c.createGain();
+    src.connect(g).connect(out!);
+    if (verb) {
+      const w = c.createGain();
+      w.gain.value = wet;
+      g.connect(w).connect(verb);
+    }
+    src.start();
   };
 
   return {
@@ -281,60 +241,10 @@ export function createSound(muted: boolean): HoopsSound {
       const c = ready();
       if (!c || c.currentTime - lastRim < 0.05) return;
       lastRim = c.currentTime;
-      const v = clamp(hit);
-      // the ball's side of it, lighter than a bounce
-      ballHit(v * 0.6);
-      // a solid steel ring on a bracket: a hard, short "clank", not a bell.
-      // Bright inharmonic modes that die fast over a duller body.
-      const f = rnd(0.97, 1.03);
-      grain(
-        0,
-        "bandpass",
-        2600 * f,
-        1.2,
-        0.22 * v,
-        0.0008,
-        0.03,
-        undefined,
-        false,
-      );
-      mode(0, 1240 * f, 0.16 * v, 0.22);
-      mode(0, 1870 * f, 0.09 * v, 0.16);
-      mode(0, 2960 * f, 0.07 * v, 0.11);
-      mode(0, 4410 * f, 0.04 * v, 0.07);
-      mode(0, 455 * f, 0.13 * v, 0.28);
-      // the bracket and board shudder
-      mode(0, 190, 0.1 * v, 0.12, 0.85);
+      impact(rimHit, clamp(hit));
     },
-    board: (hit) => {
-      const v = clamp(hit);
-      ballHit(v);
-      // a glass-and-steel board on an arm: a hard slap with a low, boomy
-      // body and a short rattle from the mount
-      grain(0, "bandpass", 850, 0.9, 0.34 * v, 0.0015, 0.06);
-      mode(0, 78, 0.5 * v, 0.32, 0.92);
-      mode(0, 141, 0.22 * v, 0.2, 0.95);
-      mode(0, 233, 0.1 * v, 0.12);
-      for (let i = 0; i < 5; i++)
-        grain(
-          0.02 + i * 0.018 + Math.random() * 0.01,
-          "bandpass",
-          rnd(1800, 3200),
-          3,
-          0.04 * v,
-          0.001,
-          0.012,
-        );
-    },
-    bounce: (hit) => {
-      const v = clamp(hit);
-      ballHit(v);
-      // the court slab under it, and the slap coming back off the fence
-      // and the houses across the street
-      mode(0, 70, 0.22 * v, 0.06, 0.8);
-      grain(0.07, "bandpass", 1600, 0.8, 0.05 * v, 0.002, 0.03);
-      grain(0.19, "bandpass", 1100, 0.8, 0.025 * v, 0.004, 0.05);
-    },
+    board: (hit) => impact(boardHit, clamp(hit)),
+    bounce: (hit) => impact(groundHit, clamp(hit)),
     close: () => {
       clearTimeout(hornTimer);
       void ctx?.close();

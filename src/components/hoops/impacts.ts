@@ -1,0 +1,135 @@
+/**
+ * The ball's impacts, synthesized sample by sample (Ben picked these by ear
+ * on Dec 16 from a listening page of options, all built on a deep thud):
+ *  - ground: "heavy dribble", a firmly pumped ball on concrete
+ *  - board: "boom with a rattle", a heavy board and pole, bolts rattling
+ *  - rim: "deep clunk", a thick steel rim muffled by its bracket
+ *
+ * Physics (Nickerson, "Thump, ring: the sound of a bouncing ball"): contact
+ * lasts ~12-19 ms and makes one full cycle of pressure (the thump); the air
+ * inside rings near 1 kHz, kept far underneath here. A steel rod hoop rings
+ * at its bending modes, ~163, 461, 883, 1428, 2096 Hz.
+ *
+ * Each call returns a fresh mono buffer (no two hits identical) and the
+ * amount of it to send to the reverb.
+ */
+
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+
+type Out = { data: Float32Array; sr: number };
+
+/** One full cycle of pressure over the contact time. */
+function thump(o: Out, amp: number, T: number, at = 0) {
+  const n = Math.floor(T * o.sr);
+  const s = Math.floor(at * o.sr);
+  for (let i = 0; i < n && s + i < o.data.length; i++) {
+    const t = i / n;
+    o.data[s + i] += amp * Math.sin(2 * Math.PI * t) * Math.sin(Math.PI * t);
+  }
+}
+
+/** Decaying sine modes: [Hz, amplitude, decay seconds]. */
+function modes(o: Out, list: [number, number, number][], at = 0, onset = 6e-4) {
+  const s = Math.floor(at * o.sr);
+  for (const [f0, a, tau] of list) {
+    const w = (2 * Math.PI * f0 * rnd(0.985, 1.015)) / o.sr;
+    const ph = Math.random() * 6.28;
+    const k = Math.exp(-1 / (tau * o.sr));
+    const on = onset * o.sr;
+    let e = a;
+    for (let i = 0; s + i < o.data.length && e > 1e-5; i++) {
+      o.data[s + i] += e * Math.min(1, i / on) * Math.sin(w * i + ph);
+      e *= k;
+    }
+  }
+}
+
+/** A burst of band-limited noise (one-pole high- and low-pass). */
+function noise(
+  o: Out,
+  amp: number,
+  hp: number,
+  lp: number,
+  decay: number,
+  at = 0,
+  attack = 4e-4,
+) {
+  const s = Math.floor(at * o.sr);
+  const n = Math.floor((attack + decay * 6) * o.sr);
+  const ah = Math.exp((-2 * Math.PI * hp) / o.sr);
+  const al = Math.exp((-2 * Math.PI * lp) / o.sr);
+  let x1 = 0;
+  let yh = 0;
+  let yl = 0;
+  for (let i = 0; i < n && s + i < o.data.length; i++) {
+    const x = Math.random() * 2 - 1;
+    yh = ah * (yh + x - x1);
+    x1 = x;
+    yl = (1 - al) * yh + al * yl;
+    const t = i / o.sr;
+    const env = t < attack ? t / attack : Math.exp(-(t - attack) / decay);
+    o.data[s + i] += amp * env * yl;
+  }
+}
+
+/** The deep "dum": the contact pulse, a low body mode and its harmonics. */
+function dum(o: Out, v: number, f: number, tau: number, T = 0.016) {
+  thump(o, v, T * rnd(0.95, 1.05));
+  modes(
+    o,
+    [
+      [f, 0.7 * v, tau],
+      [f * 2.02, 0.22 * v, tau * 0.6],
+      [f * 3.1, 0.07 * v, tau * 0.4],
+    ],
+    0,
+    0.002,
+  );
+  noise(o, 0.18 * v, 40, 420, 0.012, 0, 0.001);
+}
+
+const out = (sr: number, sec: number): Out => ({
+  data: new Float32Array(Math.floor(sr * sec)),
+  sr,
+});
+
+/** Heavy dribble: ~100 Hz body, long contact, a whisper of the 1 kHz ring. */
+export function groundHit(sr: number, v: number) {
+  const o = out(sr, 0.8);
+  dum(o, v * 1.1, 100, 0.065, 0.019);
+  modes(o, [[990, 0.02 * v, 0.015]]);
+  return { data: o.data, wet: 0.8 };
+}
+
+/** Boom with a rattle: the thud into a heavy board, then the bolts. */
+export function boardHit(sr: number, v: number) {
+  const o = out(sr, 1.1);
+  dum(o, v * 0.9, 140, 0.04);
+  modes(o, [
+    [68, 0.5 * v, 0.2],
+    [112, 0.28 * v, 0.14],
+  ]);
+  for (let i = 0; i < 8; i++)
+    noise(
+      o,
+      0.05 * v * rnd(0.3, 1) * (1 - i / 13),
+      1200,
+      4000,
+      rnd(0.002, 0.006),
+      rnd(0.02, 0.14),
+    );
+  return { data: o.data, wet: 1 };
+}
+
+const RIM = [163, 461, 883, 1428, 2096];
+/** Deep clunk: the thud into thick steel, its ring muffled by the bracket. */
+export function rimHit(sr: number, v: number) {
+  const o = out(sr, 1.0);
+  dum(o, v * 0.8, 150, 0.035);
+  modes(
+    o,
+    RIM.map((f, i) => [f, (0.07 - i * 0.01) * v, 0.16 / (1 + i * 0.4)]),
+  );
+  modes(o, [[105, 0.35 * v, 0.08]]);
+  return { data: o.data, wet: 1 };
+}
