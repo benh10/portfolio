@@ -67,13 +67,13 @@ const pose = (
 /** Finger shapes for each moment of the shot. */
 export const POSES = {
   // shooting hand: pads wrapped around the ball, fingers wide
-  shootHold: pose([0.36, 0.46, 0.26], 0.13, 0.75, [0.1, 0.15, 0.1], 0.06),
+  shootHold: pose([0.55, 0.65, 0.4], 0.13, 0.75, [0.25, 0.3, 0.2], 0.06),
   // just after the ball rolls off the index and middle fingers
   shootFlick: pose([0.08, 0.1, 0.06], 0.08, 0.55, [0.05, 0.1, 0.1], 0.1),
   // hanging relaxed in the gooseneck
   shootFollow: pose([0.32, 0.38, 0.22], 0.05, 0.4, [0.2, 0.25, 0.2], 0.12),
   // guide hand: flat-ish on the side of the ball
-  guideHold: pose([0.3, 0.36, 0.2], 0.1, 0.7, [0.05, 0.1, 0.08], 0.04),
+  guideHold: pose([0.5, 0.6, 0.35], 0.1, 0.7, [0.2, 0.25, 0.2], 0.04),
   guideOff: pose([0.1, 0.14, 0.1], 0.12, 0.6, [0.05, 0.1, 0.08], 0.06),
 } satisfies Record<string, HandPose>;
 
@@ -105,8 +105,9 @@ interface Joint {
 export interface GhostHand {
   root: THREE.Group;
   side: "left" | "right";
-  /** set finger shapes */
-  shape(p: HandPose): void;
+  /** set finger shapes; with a ball (world), fingers stop on its surface
+   * (call after place) */
+  shape(p: HandPose, ball?: { c: THREE.Vector3; r: number }): void;
   /**
    * place the hand: palm facing `palmN` (world), fingers along `fingers`
    * (world), palm surface at `contact`; `wristBend` turns the hand about
@@ -121,24 +122,24 @@ export interface GhostHand {
   setOpacity(a: number): void;
 }
 
-const GHOST = "#eef4f1";
-const SHADE = "#9fb4ad";
-const EDGE = "#4a5c4c";
+// cel shading in the court's painted palette: a pale sage-white hand (no
+// skin tone) in three
+// flat steps of light with a dark inked edge, like the ball
+const LIT = "#e9efe9";
+const MID = "#c3d0c9";
+const SHADE = "#8fa39b";
+const INK = "#2b211c";
 
-function ghostMaterial() {
+function celMaterials() {
   const uniforms = {
     uWrist: { value: new THREE.Vector3() },
     uDir: { value: new THREE.Vector3(0, 1, 0) },
     uAlpha: { value: 1 },
+    uLit: { value: new THREE.Color(LIT) },
+    uMid: { value: new THREE.Color(MID) },
     uShade: { value: new THREE.Color(SHADE) },
-    uEdge: { value: new THREE.Color(EDGE) },
   };
-  const m = new THREE.MeshBasicMaterial({
-    color: GHOST,
-    transparent: true,
-    depthWrite: true,
-  });
-  m.onBeforeCompile = (sh) => {
+  const worldVarying = (sh: THREE.WebGLProgramParametersWithUniforms) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader
       .replace(
@@ -148,41 +149,65 @@ function ghostMaterial() {
       .replace(
         "#include <worldpos_vertex>",
         `#include <worldpos_vertex>
-        vec4 wp = modelMatrix * vec4(transformed, 1.0);
-        vW = wp.xyz;
+        vW = (modelMatrix * vec4(transformed, 1.0)).xyz;
         vN = normalize(mat3(modelMatrix) * objectNormal);`,
       );
-    sh.fragmentShader = sh.fragmentShader
-      .replace(
-        "#include <common>",
-        `#include <common>
+  };
+  // fade out toward the wrist (there is no arm)
+  const fade = `float s = dot(vW - uWrist, uDir);
+        float a = smoothstep(-0.005, 0.04, s) * uAlpha;`;
+  const head = `#include <common>
         varying vec3 vW; varying vec3 vN;
         uniform vec3 uWrist; uniform vec3 uDir; uniform float uAlpha;
-        uniform vec3 uShade; uniform vec3 uEdge;`,
-      )
+        uniform vec3 uLit; uniform vec3 uMid; uniform vec3 uShade;`;
+
+  // both sides, so looking into the open wrist shows the hand, not the ink
+  const body = new THREE.MeshBasicMaterial({
+    transparent: true,
+    side: THREE.DoubleSide,
+  });
+  body.onBeforeCompile = (sh) => {
+    worldVarying(sh);
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", head)
       .replace(
         "#include <dithering_fragment>",
         `#include <dithering_fragment>
-        vec3 V = normalize(cameraPosition - vW);
         vec3 N = normalize(vN);
         if (!gl_FrontFacing) N = -N;
-        float f = 1.0 - abs(dot(N, V));
-        // two flat steps of light from above, like the painted court
-        float lit = step(0.15, dot(N, normalize(vec3(0.3, 1.0, 0.4))));
-        vec3 col = mix(uShade, gl_FragColor.rgb, 0.55 + 0.45 * lit);
-        // soft glow toward the rim, then a thin painted edge
-        col = mix(col, vec3(1.0), smoothstep(0.4, 0.65, f) * 0.6);
-        float edge = smoothstep(0.7, 0.84, f);
-        col = mix(col, uEdge, edge * 0.9);
-        float a = mix(0.5, 0.85, smoothstep(0.3, 0.7, f));
-        a = max(a, edge * 0.95);
-        // fade out at the wrist
-        float s = dot(vW - uWrist, uDir);
-        a *= smoothstep(-0.01, 0.045, s);
-        gl_FragColor = vec4(col, a * uAlpha);`,
+        float l = dot(N, normalize(vec3(0.35, 1.0, 0.45)));
+        vec3 col = l > 0.35 ? uLit : l > -0.15 ? uMid : uShade;
+        ${fade}
+        gl_FragColor = vec4(col, a);`,
       );
   };
-  return { m, uniforms };
+
+  // the outline: the back faces pushed out along the normals (an inverted
+  // hull that follows the skinned fingers)
+  const ink = new THREE.MeshBasicMaterial({
+    color: INK,
+    side: THREE.BackSide,
+    transparent: true,
+  });
+  ink.onBeforeCompile = (sh) => {
+    worldVarying(sh);
+    sh.vertexShader = sh.vertexShader.replace(
+      "#include <skinning_vertex>",
+      `#include <skinning_vertex>
+      transformed += normalize(objectNormal) * 0.0026;`,
+    );
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", head)
+      .replace(
+        "#include <dithering_fragment>",
+        `#include <dithering_fragment>
+        // starts later than the body's fade, so the open wrist never shows
+        // the inside of the outline
+        float s = dot(vW - uWrist, uDir);
+        gl_FragColor.a *= smoothstep(0.03, 0.06, s) * uAlpha;`,
+      );
+  };
+  return { body, ink, uniforms };
 }
 
 export async function loadGhostHands(base = "/hoops/hands/") {
@@ -200,15 +225,22 @@ export async function loadGhostHands(base = "/hoops/hands/") {
 function makeHand(scene: THREE.Object3D, side: "left" | "right"): GhostHand {
   const root = new THREE.Group();
   root.add(scene);
-  const { m, uniforms } = ghostMaterial();
+  const { body, ink, uniforms } = celMaterials();
+  const skinned: THREE.SkinnedMesh[] = [];
   scene.traverse((o) => {
-    const mesh = o as THREE.SkinnedMesh;
-    if (mesh.isSkinnedMesh || mesh.isMesh) {
-      mesh.material = m;
-      mesh.frustumCulled = false;
-      mesh.renderOrder = 5;
-    }
+    if ((o as THREE.SkinnedMesh).isSkinnedMesh)
+      skinned.push(o as THREE.SkinnedMesh);
   });
+  for (const mesh of skinned) {
+    mesh.material = body;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 6;
+    const edge = new THREE.SkinnedMesh(mesh.geometry, ink);
+    edge.bind(mesh.skeleton, mesh.bindMatrix);
+    edge.frustumCulled = false;
+    edge.renderOrder = 5;
+    mesh.parent!.add(edge);
+  }
   const get = (n: string): Joint => {
     const o = scene.getObjectByName(n)!;
     return { o, p0: o.position.clone(), q0: o.quaternion.clone() };
@@ -233,9 +265,15 @@ function makeHand(scene: THREE.Object3D, side: "left" | "right"): GhostHand {
   const v = new THREE.Vector3();
   const axis = new THREE.Vector3();
 
+  // a ball the fingers rest on (in the joints' own space), if any
+  const ballL = new THREE.Vector3();
+  let ballR = 0;
+  const q = new THREE.Vector3();
+  const trial = new THREE.Quaternion();
+  const ident = new THREE.Quaternion();
   const chain = (js: Joint[], first: number, rots: THREE.Quaternion[]) => {
     // joints before `first` keep their rest pose; each later joint turns the
-    // rest of the chain about itself
+    // rest of the chain about itself, but never curls a bone into the ball
     accQ.identity();
     const pos = js[first].p0.clone();
     for (let i = first; i < js.length; i++) {
@@ -246,13 +284,43 @@ function makeHand(scene: THREE.Object3D, side: "left" | "right"): GhostHand {
           .applyQuaternion(accQ);
         pos.add(v);
       }
-      if (rots[i - first]) accQ.multiply(rots[i - first]);
+      const rot = rots[i - first];
+      if (rot) {
+        if (ballR > 0 && i + 1 < js.length) {
+          const seg = v.copy(js[i + 1].p0).sub(j.p0);
+          const clear = (t: number) => {
+            trial.slerpQuaternions(ident, rot, t).premultiply(accQ);
+            q.copy(seg).applyQuaternion(trial).add(pos);
+            return q.distanceTo(ballL) >= ballR;
+          };
+          if (!clear(1)) {
+            let lo = 0;
+            let hi = 1;
+            if (clear(0))
+              for (let k = 0; k < 10; k++) {
+                const m = (lo + hi) / 2;
+                if (clear(m)) lo = m;
+                else hi = m;
+              }
+            accQ.multiply(trial.slerpQuaternions(ident, rot, lo));
+          } else accQ.multiply(rot);
+        } else accQ.multiply(rot);
+      }
       j.o.position.copy(pos);
       j.o.quaternion.copy(accQ).multiply(j.q0);
     }
   };
 
-  const shape = (p: HandPose) => {
+  const shape = (p: HandPose, ball?: { c: THREE.Vector3; r: number }) => {
+    ballR = 0;
+    if (ball) {
+      // finger pads rest on the surface (bones are ~9 mm thick)
+      const parent = fingers.index[0].o.parent!;
+      parent.updateMatrixWorld(true);
+      ballL.copy(ball.c);
+      parent.worldToLocal(ballL);
+      ballR = ball.r + 0.0095;
+    }
     FINGERS.forEach((f, fi) => {
       const js = fingers[f];
       const fan = (fi - 1) * p.spread * (side === "right" ? 1 : -1);

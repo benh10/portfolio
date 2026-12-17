@@ -561,33 +561,37 @@ export function createHoops(
     // shooting hand behind the ball (the side you see), low and a touch to
     // the right, fingers spread up its back
     handVec(0.2, -0.42, 0.88, hv.n);
-    hv.c.copy(hv.at).addScaledVector(hv.n, R + 0.012);
+    hv.c.copy(hv.at).addScaledVector(hv.n, R + 0.02);
     if (relT >= 0) {
       // the hand chases the ball up toward the rim as the arm straightens
       hv.shot.copy(hv.f).multiplyScalar(0.55).addScaledVector(hv.up, 0.84);
       hv.c.addScaledVector(hv.shot, 0.32 * ext);
     }
     tangentUp(hv.n, 0, hv.fing);
-    right.shape(
-      snap < 0.5
-        ? lerpPose(POSES.shootHold, POSES.shootFlick, snap * 2)
-        : lerpPose(POSES.shootFlick, POSES.shootFollow, snap * 2 - 1),
-    );
     right.place(
       hv.c,
       hv.n.clone().negate(),
       hv.fing,
       -0.18 * load + 1.75 * snap,
     );
+    right.shape(
+      snap < 0.5
+        ? lerpPose(POSES.shootHold, POSES.shootFlick, snap * 2)
+        : lerpPose(POSES.shootFlick, POSES.shootFollow, snap * 2 - 1),
+      relT < 0 ? { c: hv.at, r: R } : undefined,
+    );
     // guide hand on the left side, fingers up; peels off sideways
     handVec(-0.96, -0.06, 0.16, hv.n);
     hv.c
       .copy(hv.at)
-      .addScaledVector(hv.n, R + 0.01 + 0.05 * ext)
+      .addScaledVector(hv.n, R + 0.02 + 0.05 * ext)
       .addScaledVector(hv.up, 0.06 * ext);
     tangentUp(hv.n, 0.25, hv.fing);
-    left.shape(lerpPose(POSES.guideHold, POSES.guideOff, ext));
     left.place(hv.c, hv.n.clone().negate(), hv.fing);
+    left.shape(
+      lerpPose(POSES.guideHold, POSES.guideOff, ext),
+      relT < 0 ? { c: hv.at, r: R } : undefined,
+    );
   };
   let speakerBusy = false;
   const speakerRay = new THREE.Raycaster();
