@@ -22,9 +22,12 @@ import { SceneLink, type SceneLinkSpec } from "@/components/project/SceneLink";
 export function ProjectPage({
   project,
   next,
+  type,
 }: {
   project: Project;
   next: Project;
+  /** Lab only: opening type options (Ben Dec 17). */
+  type?: OpeningType;
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -44,7 +47,16 @@ export function ProjectPage({
         data-bleed
         className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]"
       >
-        <Overview project={project} brief={brief} jolt={jolt} />
+        {type ? (
+          <OverviewOption
+            project={project}
+            brief={brief}
+            jolt={jolt}
+            type={type}
+          />
+        ) : (
+          <Overview project={project} brief={brief} jolt={jolt} />
+        )}
         <Reveal />
 
         {project.slides.map((slide, i) => {
@@ -152,6 +164,160 @@ function Overview({
           className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
           style={{ "--delay": "0.55s" } as React.CSSProperties}
         >
+          {project.logoBand === "sf-loop" ? (
+            <SfLogoBand color={project.color} />
+          ) : (
+            <Image
+              src={assetSrc(`${project.slug}/logo-hero`)}
+              alt={`The ${project.title} logo on its brand color`}
+              fill
+              sizes={FULL}
+              className="object-cover"
+            />
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export type OpeningType = "a" | "b" | "c";
+
+/**
+ * Lab options for fewer text styles (Ben Dec 17, 7:38 AM): one lead size
+ * in two colors (ink = the key line, grey = support) plus the small grey
+ * label; the colored accent phrase stays (Ben); the
+ * concept name runs into its line.
+ * A: same order as live (image between challenge and solution).
+ * B: the right column reads Challenge then Solution, image after.
+ * C: summary under the title, then Challenge | Solution side by side,
+ *    image after.
+ */
+function OverviewOption({
+  project,
+  brief,
+  jolt,
+  type,
+}: {
+  project: Project;
+  brief?: Extract<ProjectSlide, { kind: "brief" }>;
+  jolt?: Img;
+  type: OpeningType;
+}) {
+  const concept = project.slides.find(
+    (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
+      s.kind === "concept",
+  );
+  const accent = project.accent ?? {
+    light: project.color,
+    dark: project.color,
+  };
+  const cols = `imm-px load-in ${GUTTER} grid md:grid-cols-2 md:gap-x-[max(32px,4vw)]`;
+  const label = "mb-[0.5em] text-[14px] font-medium text-ink-label";
+  const title = (
+    <h1 className="font-headline text-[clamp(44px,4.8vw,92px)] leading-none font-extrabold uppercase md:col-span-2">
+      {project.title}
+    </h1>
+  );
+  const summary = (
+    <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
+  );
+  const challenge = brief?.question && (
+    <div>
+      <h2 className={label}>The Challenge</h2>
+      <p className={`${LEAD} text-ink`}>
+        <Highlighted
+          text={brief.question}
+          highlight={brief.highlight}
+          accent={accent}
+        />
+      </p>
+    </div>
+  );
+  const solution = concept && (
+    <div>
+      <h2 className={label}>The Solution</h2>
+      <p className={`${LEAD} text-ink-secondary`}>
+        <span className="text-ink">{concept.name}.</span> {concept.text}
+      </p>
+    </div>
+  );
+  const image = (
+    <div
+      className={`load-in ${GUTTER} md:px-[calc(var(--bm-tx)-var(--bm-px))]`}
+    >
+      {project.firstVideo ? (
+        <Loop src={project.firstVideo} image={project.first} />
+      ) : (
+        <Picture image={project.first} sizes={FULL} priority />
+      )}
+    </div>
+  );
+  const top = `${cols} gap-[24px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(56px,6vw)]`;
+
+  let opening: React.ReactNode;
+  if (type === "a") {
+    opening = (
+      <>
+        <div className={top}>
+          {title}
+          {summary}
+          {challenge}
+        </div>
+        {image}
+        {concept && (
+          <section
+            aria-label="The Solution"
+            className={`${cols} gap-[0.5em] pt-[20px] pb-[12px] md:py-[max(24px,2.6vw)]`}
+          >
+            <h2 className={`${label} md:pt-[0.45em]`}>The Solution</h2>
+            <p className={`${LEAD} text-ink-secondary`}>
+              <span className="text-ink">{concept.name}.</span> {concept.text}
+            </p>
+          </section>
+        )}
+      </>
+    );
+  } else if (type === "b") {
+    opening = (
+      <>
+        <div className={top}>
+          {title}
+          <div className="md:pt-[calc(14px*1.5+0.5em)]">{summary}</div>
+          <div className="flex flex-col gap-[24px] md:gap-[max(28px,2.6vw)]">
+            {challenge}
+            {solution}
+          </div>
+        </div>
+        {image}
+      </>
+    );
+  } else {
+    opening = (
+      <>
+        <div className={top}>
+          <div className="flex flex-col gap-[16px] md:col-span-2 md:gap-[max(20px,1.6vw)]">
+            {title}
+            <div className="md:w-1/2 md:pr-[max(16px,2vw)]">{summary}</div>
+          </div>
+          {challenge}
+          {solution}
+        </div>
+        {image}
+      </>
+    );
+  }
+
+  return (
+    <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
+      {opening}
+      {jolt && (
+        <div className="load-in">
+          <Picture image={jolt} sizes={FULL} />
+        </div>
+      )}
+      {project.logoBand !== false && (
+        <div className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]">
           {project.logoBand === "sf-loop" ? (
             <SfLogoBand color={project.color} />
           ) : (
