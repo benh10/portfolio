@@ -722,7 +722,7 @@
 /* The Case Study typeface page uses Ben's deck palette in either theme. */
 :root .tf-page,
 :root:not([data-theme="light"]) .tf-page {
-  --color-page: #ffffff;
+  --color-page: #f4f1ea;
   --color-ink: #111111;
   --color-ink-secondary: #1111119e;
   --color-ink-tertiary: #11111152;
