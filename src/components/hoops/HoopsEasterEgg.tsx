@@ -55,7 +55,19 @@ export function HoopsEasterEgg({
       setOpen(false);
     };
     d.addEventListener("close", onClose);
-    return () => d.removeEventListener("close", onClose);
+    // Ben, Dec 17: Esc must clearly take you back. In full screen the
+    // browser spends the first Esc leaving full screen, so leaving full
+    // screen closes the court too: one press and you're back on the page.
+    let wasFull = false;
+    const onFull = () => {
+      if (document.fullscreenElement) wasFull = true;
+      else if (wasFull && d.open) d.close();
+    };
+    document.addEventListener("fullscreenchange", onFull);
+    return () => {
+      d.removeEventListener("close", onClose);
+      document.removeEventListener("fullscreenchange", onFull);
+    };
   }, []);
 
   return (

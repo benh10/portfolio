@@ -902,7 +902,6 @@ export function createHoops(
       .crossVectors(new THREE.Vector3(0, 1, 0), dir)
       .multiplyScalar(opts.reduceMotion ? 0 : -14);
     flying = true;
-    clearTrail();
     glint.visible = false;
     shotT = 0;
     endT = -1;
@@ -1104,7 +1103,6 @@ export function createHoops(
     speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
     adapt(dt);
-    updateTrail(now);
     // the fog keeps drifting while the court is open (not with reduced motion)
     if (
       flying ||
@@ -1115,8 +1113,7 @@ export function createHoops(
       hovering ||
       speakerBusy ||
       dribbling ||
-      moving() ||
-      trailBusy
+      moving()
     )
       kick();
     else last = 0;
@@ -1434,47 +1431,79 @@ export function createHoops(
   // Dead center, the whole rim glows softly; aim off and the light gathers
   // on that side. It brightens as the release rings close.
   const rimLight = (() => {
-    const m = new THREE.Mesh(
-      new THREE.TorusGeometry(RIM_R, RIM_TUBE * 2.4, 8, 96),
+    const shared = {
+      uDir: { value: new THREE.Vector2(0, 1) },
+      uK: { value: 0 },
+      uGlow: { value: 0.6 },
+    };
+    // the renderer uses a logarithmic depth buffer, so custom shaders must
+    // write the same depth or the court hides them (why the first version
+    // never showed)
+    const vert = `#include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec2 vP;
+      void main() {
+        vP = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+      }`;
+    const head = `#include <logdepthbuf_pars_fragment>
+      varying vec2 vP;
+      uniform vec2 uDir; uniform float uK; uniform float uGlow;
+      float lit() {
+        float side = max(0.0, dot(normalize(vP), uDir));
+        return mix(0.75, pow(side, 3.0) * 1.2, uK) * uGlow;
+      }`;
+    const g = new THREE.Group();
+    // the painted band: a warm gold sleeve over the rim, two flat steps
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(RIM_R, RIM_TUBE * 3.2, 8, 96),
       new THREE.ShaderMaterial({
-        uniforms: {
-          uDir: { value: new THREE.Vector2(0, 1) },
-          uK: { value: 0 },
-          uGlow: { value: 0.6 },
-          uColor: { value: new THREE.Color("#ffd58a") },
-        },
-        vertexShader: `varying vec2 vP;
+        uniforms: shared,
+        vertexShader: vert,
+        fragmentShader: `${head}
           void main() {
-            vP = position.xy;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            #include <logdepthbuf_fragment>
+            float i = lit();
+            if (i < 0.22) discard;
+            vec3 c = i > 0.6 ? vec3(1.0, 0.86, 0.42) : vec3(1.0, 0.7, 0.25);
+            gl_FragColor = vec4(c, i > 0.6 ? 1.0 : 0.75);
           }`,
-        fragmentShader: `varying vec2 vP;
-          uniform vec2 uDir; uniform float uK; uniform float uGlow;
-          uniform vec3 uColor;
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    // a soft glow around it so it reads from the free-throw line
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(RIM_R, RIM_TUBE * 7, 6, 96),
+      new THREE.ShaderMaterial({
+        uniforms: shared,
+        vertexShader: vert,
+        fragmentShader: `${head}
           void main() {
-            float side = max(0.0, dot(normalize(vP), uDir));
-            float i = mix(0.45, pow(side, 4.0) * 1.15, uK) * uGlow;
-            // painted, not neon: two flat steps
-            float a = i > 0.5 ? 0.95 : i > 0.18 ? 0.5 : 0.0;
-            gl_FragColor = vec4(uColor, a);
+            #include <logdepthbuf_fragment>
+            gl_FragColor = vec4(1.0, 0.78, 0.35, 0.28 * lit());
           }`,
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
     );
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(0, RIM_Y, 0);
-    m.renderOrder = 7;
-    m.visible = false;
-    scene.add(m);
-    return m;
+    band.renderOrder = 7;
+    halo.renderOrder = 8;
+    g.add(halo, band);
+    g.rotation.x = -Math.PI / 2;
+    g.position.set(0, RIM_Y, 0);
+    g.visible = false;
+    scene.add(g);
+    return { group: g, u: shared };
   })();
   const updateReticle = () => {
     reticle.visible = false;
-    rimLight.visible = hovering && !flying && !touchMode && !dribbling;
-    if (!rimLight.visible) return;
-    const u = (rimLight.material as THREE.ShaderMaterial).uniforms;
+    rimLight.group.visible =
+      engaged && hovering && !flying && !touchMode && !dribbling;
+    if (!rimLight.group.visible) return;
+    const u = rimLight.u;
     // where the shot would come down, relative to the rim's center
     const a = aimRight().multiplyScalar(aimOffset());
     const off = Math.hypot(a.x, a.z);
@@ -1530,80 +1559,15 @@ export function createHoops(
       .addScaledVector(right, -BALL_R * 0.45);
   };
 
-  // the painted arc (Ben, Dec 17: rim light + painted arc): after release
-  // the ball leaves a cream brushstroke along its real path, like the
-  // court's painted lines, so you can read the shot and adjust the next one.
-  // It holds while the ball flies, then fades.
-  const TRAIL_N = 160;
-  const strokeMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uFade: { value: 1 },
-      uColor: { value: new THREE.Color(PALETTE.cream) },
-    },
-    vertexShader: `varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `varying vec2 vUv;
-      uniform float uFade; uniform vec3 uColor;
-      void main() {
-        // dry-brush streaks along the stroke, a soft start at the hands,
-        // fuller toward the ball
-        float streak = 0.72 + 0.28 * sin(vUv.y * 37.0 + sin(vUv.x * 9.0) * 3.0);
-        float a = smoothstep(0.0, 0.12, vUv.x) * (0.35 + 0.5 * vUv.x) * streak;
-        gl_FragColor = vec4(uColor, a * uFade);
-      }`,
-    transparent: true,
-    depthWrite: false,
-  });
-  const stroke = new THREE.Mesh(new THREE.BufferGeometry(), strokeMat);
-  stroke.frustumCulled = false;
-  stroke.renderOrder = 4;
-  stroke.visible = false;
-  scene.add(stroke);
-  const trailPts: THREE.Vector3[] = [];
-  let trailLast = 0;
-  let trailEnd = 0;
-  let trailBuilt = 0;
-  const clearTrail = () => {
-    trailPts.length = 0;
-    trailEnd = 0;
-    trailBuilt = 0;
-  };
-  // true while the stroke still needs frames
-  const updateTrail = (now: number) => {
-    if (!opts.sideView || touchMode) {
-      stroke.visible = false;
-      trailBusy = false;
-      return;
-    }
-    if (flying && now - trailLast > 16 && trailPts.length < TRAIL_N) {
-      trailLast = now;
-      trailPts.push(ball.p.clone());
-      trailEnd = now;
-    }
-    const n = trailPts.length;
-    // rebuild the tube every few points (cheap: a few hundred triangles)
-    if (n >= 4 && n - trailBuilt >= 3) {
-      trailBuilt = n;
-      const curve = new THREE.CatmullRomCurve3(trailPts);
-      stroke.geometry.dispose();
-      stroke.geometry = new THREE.TubeGeometry(curve, n * 2, 0.02, 6);
-    }
-    const fade = flying ? 1 : Math.max(0, 1 - (now - trailEnd) / 1600);
-    strokeMat.uniforms.uFade.value = fade;
-    stroke.visible = n >= 4 && fade > 0;
-    if (!stroke.visible && !flying && n) clearTrail();
-    trailBusy = stroke.visible;
-  };
-  let trailBusy = false;
-
   const aimArc = new THREE.Points(arcGeo, arcMat);
   aimArc.frustumCulled = false;
   aimArc.visible = false;
   scene.add(aimArc);
   let touchMode = false;
+  // Ben, Dec 17: don't take over the mouse right away. Until the first
+  // click on the court the pointer is a normal pointer and the view holds
+  // still; after that, you look to aim.
+  let engaged = false;
 
   const onMouseMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -1617,13 +1581,17 @@ export function createHoops(
     // reach them without swinging your aim (Ben, Dec 17)
     const edge =
       nx < 0.1 || nx > 0.9 || ny < 0.1 || ny > 0.86 || (nx < 0.3 && ny > 0.72);
+    const overSpeaker = !charge && onSpeakerAt(e);
+    speaker.setHover(overSpeaker);
+    if (!engaged) {
+      canvas.style.cursor = overSpeaker ? "pointer" : "default";
+      return kick();
+    }
     const clamp = (v: number) => Math.max(-1, Math.min(1, v));
     lookX = clamp(((nx - 0.1) / 0.8) * 2 - 1);
     lookY = clamp(((ny - 0.1) / 0.76) * 2 - 1);
     aimLat = lookX * 0.65;
     sway();
-    const overSpeaker = !charge && onSpeakerAt(e);
-    speaker.setHover(overSpeaker);
     canvas.style.cursor = overSpeaker
       ? "pointer"
       : edge && !charge
@@ -1658,6 +1626,7 @@ export function createHoops(
     }
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
+    engaged = true;
     charge = { t0: performance.now(), p: 0, tau: 0, peaked: false };
     camBase = camera.position.clone();
     kick();
