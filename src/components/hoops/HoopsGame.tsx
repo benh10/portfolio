@@ -46,6 +46,16 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   // the speaker: off until first tapped, then the player opens; closing the
   // card tucks it away but the music keeps going
   const [radio, setRadio] = useState<"off" | "open" | "tucked">("off");
+  // M opens or hides the player (Spotify still needs its own play press)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "m" && e.key !== "M") return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      setRadio((r) => (r === "open" ? "tucked" : "open"));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   // first visit: a short how-to-play card until the first shot or "Got it"
   const [nux, setNux] = useState(() => stored(NUX_KEY) !== "1");
   const closeNux = () => {
@@ -381,7 +391,7 @@ function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
         <span className="text-[13px] text-white/70">
           {touch
             ? "Tap the speaker for music."
-            : "Arrow keys walk and dribble. Click the speaker for music."}
+            : "Arrow keys walk and dribble. Press M or click the speaker for music."}
         </span>
         <button
           type="button"
@@ -437,7 +447,7 @@ function SpeakerPlayer({
       className={`absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] w-[min(92vw,380px)] rounded-2xl bg-black/55 p-2 shadow-2xl backdrop-blur-md transition-[opacity,translate] duration-300 motion-reduce:transition-none max-sm:bottom-[96px] ${open ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
     >
       <div className="flex items-center justify-between px-1 pb-2 text-[13px] text-white/80">
-        <span>Ben&rsquo;s court playlist · press play</span>
+        <span>Ben&rsquo;s court playlist · press play · M hides</span>
         <button
           type="button"
           onClick={onClose}
