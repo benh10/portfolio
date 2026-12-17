@@ -44,15 +44,17 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const [started, setStarted] = useState(false);
   const mutedRef = useRef(muted);
-  // Ben, Dec 17: the playlist starts by itself when the court opens. The
-  // player is mounted tucked away; the speaker or M shows it.
+  // Ben, Dec 17: music doesn't start by itself, but one press starts it:
+  // the Play music button, the speaker on the court, or M. The Spotify
+  // player loads hidden so that press plays right away.
   const [radio, setRadio] = useState<"open" | "tucked">("tucked");
-  // M opens or hides the player
+  const [musicOn, setMusicOn] = useState(false);
+  const musicToggle = useRef<(() => void) | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "m" && e.key !== "M") return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      setRadio((r) => (r === "open" ? "tucked" : "open"));
+      musicToggle.current?.();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -117,7 +119,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             }
           },
           onRing: setRing,
-          onSpeaker: () => setRadio((r) => (r === "open" ? "tucked" : "open")),
+          onSpeaker: () => musicToggle.current?.(),
         },
         {
           muted: mutedRef.current,
@@ -184,10 +186,41 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         <SpeakerPlayer
           open={radio === "open"}
           muted={muted}
+          toggleRef={musicToggle}
           onClose={() => setRadio("tucked")}
           onStuck={() => setRadio("open")}
-          onPlaying={(p) => game.current?.setMusic(p)}
+          onPlaying={(p) => {
+            setMusicOn(p);
+            game.current?.setMusic(p);
+          }}
         />
+      )}
+      {loaded && radio !== "open" && (
+        <div className="absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => musicToggle.current?.()}
+            aria-pressed={musicOn}
+            className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-black/45 pr-3 pl-2 text-[14px] font-semibold text-white shadow-lg backdrop-blur-md"
+          >
+            <span className="grid size-7 place-items-center rounded-full bg-white text-black">
+              {musicOn ? <PauseIcon /> : <PlayIcon />}
+            </span>
+            {musicOn ? "Pause music" : "Play music"}
+            <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 font-sans text-[12px] font-medium text-white/75 max-sm:hidden">
+              M
+            </kbd>
+          </button>
+          {musicOn && (
+            <button
+              type="button"
+              onClick={() => setRadio("open")}
+              className="h-11 cursor-pointer rounded-full bg-black/45 px-3 text-[13px] text-white/85 backdrop-blur-md max-sm:hidden"
+            >
+              Show player
+            </button>
+          )}
+        </div>
       )}
       {loaded && nux && !started && (
         <HowToPlay touch={touch} onDone={closeNux} />
@@ -349,6 +382,22 @@ function CloseIcon() {
   );
 }
 
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
+      <path d="M5 3.2v9.6L12.6 8z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
+      <path d="M4.5 3h2.6v10H4.5zM8.9 3h2.6v10H8.9z" fill="currentColor" />
+    </svg>
+  );
+}
+
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
     <svg
@@ -412,8 +461,8 @@ function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="text-[13px] text-white/70">
           {touch
-            ? "Music plays from the speaker. Tap it for the player."
-            : "Arrow keys walk and dribble. M shows the music player. Esc takes you back to the site."}
+            ? "Tap Play music or the speaker for music."
+            : "Arrow keys walk and dribble. M or the speaker plays music. Esc takes you back to the site."}
         </span>
         <button
           type="button"
@@ -471,21 +520,23 @@ function spotifyApi() {
 /**
  * Ben's playlist in Spotify's own player (Spotify plays full songs to
  * visitors signed in to Spotify, 30-second previews to everyone else, and
- * moves on to the next track by itself). It mounts when the court opens and
- * starts playing on its own (the click that opened the game counts as the
- * visitor's go-ahead; any later click or key tries again if the browser
- * held it back). If it still can't start, the card opens so the visitor can
- * press play. The game's sound button pauses and resumes it.
+ * moves on to the next track by itself). It loads hidden when the court
+ * opens and waits: `toggleRef` plays or pauses it. If Spotify's player can't be
+ * driven (it didn't load, or the browser held the sound back), the card
+ * opens so the visitor can press play in it. The game's sound button
+ * pauses it.
  */
 function SpeakerPlayer({
   open,
   muted,
+  toggleRef,
   onClose,
   onStuck,
   onPlaying,
 }: {
   open: boolean;
   muted: boolean;
+  toggleRef: { current: (() => void) | null };
   onClose: () => void;
   onStuck: () => void;
   onPlaying: (p: boolean) => void;
@@ -497,33 +548,32 @@ function SpeakerPlayer({
     cbs.current = { onPlaying, onStuck };
   });
   const ctrlRef = useRef<SpotifyController | null>(null);
-  const mutedRef = useRef(muted);
   const playing = useRef(false);
 
   useEffect(() => {
     let alive = true;
     let ctrl: SpotifyController | null = null;
     let started = false;
+    let stuckT = 0;
     const stuck = () => {
-      if (alive && !playing.current && !mutedRef.current) cbs.current.onStuck();
+      if (alive && !playing.current) cbs.current.onStuck();
     };
-    // Spotify's API didn't come: the plain player, with its own play button
+    // one press: play, or pause if it's playing. Without Spotify's API the
+    // card opens with the plain player and its own play button.
+    toggleRef.current = () => {
+      if (!ctrl) return stuck();
+      if (playing.current) return ctrl.pause();
+      if (started) ctrl.resume();
+      else ctrl.play();
+      started = true;
+      clearTimeout(stuckT);
+      stuckT = window.setTimeout(stuck, 2500);
+    };
+    // Spotify's API didn't come: the plain player
     const slow = window.setTimeout(() => {
       if (!alive || ctrl) return;
       setFallback(true);
-      stuck();
     }, 6000);
-    let stuckT = 0;
-    // any fresh click or key in the game is a new go-ahead from the visitor
-    const nudge = () => {
-      if (ctrl && !playing.current && !mutedRef.current) {
-        if (started) ctrl.resume();
-        else ctrl.play();
-        started = true;
-      }
-    };
-    window.addEventListener("pointerdown", nudge, true);
-    window.addEventListener("keydown", nudge, true);
     // the plain player can't report its state: a click into it (its play
     // button) is the best signal we get
     const onBlur = () => {
@@ -552,41 +602,27 @@ function SpeakerPlayer({
               playing.current = p;
               cbs.current.onPlaying(p);
             });
-            c.addListener("ready", () => {
-              if (mutedRef.current) return;
-              c.play();
-              started = true;
-              // the browser kept it quiet: show the player to press play
-              stuckT = window.setTimeout(stuck, 3500);
-            });
           },
         );
       })
       .catch(() => {
-        if (!alive) return;
-        setFallback(true);
-        stuck();
+        if (alive) setFallback(true);
       });
     return () => {
       alive = false;
       clearTimeout(slow);
       clearTimeout(stuckT);
-      window.removeEventListener("pointerdown", nudge, true);
-      window.removeEventListener("keydown", nudge, true);
+      toggleRef.current = null;
       window.removeEventListener("blur", onBlur);
       cbs.current.onPlaying(false);
       ctrl?.destroy();
       ctrlRef.current = null;
     };
-  }, []);
+  }, [toggleRef]);
 
-  // the game's sound button pauses and resumes the music too
+  // the game's sound button pauses the music too
   useEffect(() => {
-    mutedRef.current = muted;
-    const c = ctrlRef.current;
-    if (!c) return;
-    if (muted) c.pause();
-    else c.resume();
+    if (muted && playing.current) ctrlRef.current?.pause();
   }, [muted]);
 
   return (
@@ -595,7 +631,7 @@ function SpeakerPlayer({
       className={`absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] w-[min(92vw,380px)] rounded-2xl bg-black/55 p-2 shadow-2xl backdrop-blur-md transition-[opacity,translate] duration-300 motion-reduce:transition-none max-sm:bottom-[96px] ${open ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
     >
       <div className="flex items-center justify-between px-1 pb-2 text-[13px] text-white/80">
-        <span>Ben&rsquo;s court playlist · M hides</span>
+        <span>Ben&rsquo;s court playlist</span>
         <button
           type="button"
           onClick={onClose}
