@@ -199,10 +199,7 @@ const PHOTOS = [
 function Inspiration() {
   // Ben Dec 17: the house strip and these photos read as one block
   return (
-    <section
-      aria-label="Inspiration"
-      className="flex flex-col gap-(--bm-gap)"
-    >
+    <section aria-label="Inspiration" className="flex flex-col gap-(--bm-gap)">
       <HouseStrip />
       <div className="grid grid-cols-[1.5fr_1fr] gap-(--bm-gap)">
         {PHOTOS.map((p) => (
@@ -239,8 +236,7 @@ function Sketches() {
  * HELLO on yellow and MID MOD on blue. One grid, one letter size, one
  * padding, so the panels line up. */
 const FINAL_CAP = "clamp(28px, 4.2vw, 64px)";
-const PANEL =
-  "flex items-center px-[max(24px,3.4vw)] py-[max(36px,4.4vw)]";
+const PANEL = "flex items-center px-[max(24px,3.4vw)] py-[max(36px,4.4vw)]";
 function Final() {
   const [ref, round] = useInView<HTMLElement>();
   return (
@@ -308,4 +304,3 @@ function Cell({ ch }: { ch: string }) {
     </li>
   );
 }
-

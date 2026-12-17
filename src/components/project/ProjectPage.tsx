@@ -146,8 +146,15 @@ function Overview({
       )}
       {project.logoBand !== false && (
         <div
-          className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
-          style={{ "--delay": "0.55s" } as React.CSSProperties}
+          className="load-in relative aspect-video overflow-hidden md:aspect-[2/1]"
+          // The field color behind the scaled-down logo image (Ben Dec 17:
+          // more breathing room around the logo).
+          style={
+            {
+              "--delay": "0.55s",
+              backgroundColor: project.color,
+            } as React.CSSProperties
+          }
         >
           {project.logoBand === "sf-loop" ? (
             <SfLogoBand color={project.color} />
@@ -157,7 +164,7 @@ function Overview({
               alt={`The ${project.title} logo on its brand color`}
               fill
               sizes={FULL}
-              className="object-cover"
+              className="object-cover md:scale-[0.8]"
             />
           )}
         </div>

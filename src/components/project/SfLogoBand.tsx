@@ -149,7 +149,7 @@ export function SfLogoBand({ color = "#2f4bff" }: { color?: string }) {
         viewBox="0 0 760 133.3"
         role="img"
         aria-label="The Soccer Fours logo on its brand blue, collapsing to the S4 mark and back"
-        className="w-[46.25%] overflow-visible"
+        className="w-[46.25%] overflow-visible md:w-[38%]"
       >
         <defs>
           <clipPath id="sf-cl">

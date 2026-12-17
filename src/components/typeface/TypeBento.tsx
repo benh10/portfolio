@@ -151,18 +151,30 @@ export function TypeBento() {
     c: React.ReactNode;
     cls: string;
   }[] = [
-    { c: <Crop ch="A" k={2.2} colors={COLORS[0]} />, cls: "col-span-2 row-span-2 md:col-span-3" },
-    { c: <Word word="EAMES" colors={COLORS[1]} />, cls: "col-span-2 md:col-span-3" },
+    {
+      c: <Crop ch="A" k={2.2} colors={COLORS[0]} />,
+      cls: "col-span-2 row-span-2 md:col-span-3",
+    },
+    {
+      c: <Word word="EAMES" colors={COLORS[1]} />,
+      cls: "col-span-2 md:col-span-3",
+    },
     { c: <Crop ch="S" k={2} colors={COLORS[2]} />, cls: "col-span-1" },
     { c: <Crop ch="M" k={2.2} colors={COLORS[3]} />, cls: "col-span-1" },
     { c: <Crop ch="T" k={2} colors={COLORS[4]} />, cls: "col-span-1" },
     { c: <Crop ch="O" k={2.2} colors={COLORS[5]} />, cls: "col-span-1" },
-    { c: <Word word="FLAT ROOF" colors={COLORS[4]} />, cls: "col-span-2 md:col-span-3" },
+    {
+      c: <Word word="FLAT ROOF" colors={COLORS[4]} />,
+      cls: "col-span-2 md:col-span-3",
+    },
     { c: <Crop ch="R" k={2} colors={COLORS[6]} />, cls: "col-span-1" },
     { c: <Crop ch="Y" k={2} colors={COLORS[0]} />, cls: "col-span-2" },
     { c: <Crop ch="E" k={2} colors={COLORS[7]} />, cls: "col-span-1" },
     { c: <Crop ch="C" k={2.2} colors={COLORS[1]} />, cls: "col-span-1" },
-    { c: <Word word="MOTEL" colors={COLORS[2]} />, cls: "col-span-2 md:col-span-3" },
+    {
+      c: <Word word="MOTEL" colors={COLORS[2]} />,
+      cls: "col-span-2 md:col-span-3",
+    },
   ];
   return (
     <section aria-label="Specimens">
