@@ -82,6 +82,7 @@ export function createHoops(
   scene.add(sun.target);
   scene.fog = new THREE.Fog(HAZE, 120, 1900);
   const scenery = createScenery(renderer, scene);
+  if (opts.reduceMotion) scenery.settle();
 
   // --- court: green park asphalt, white lines, a chain-link fence -----------
   const BASE = BOARD_Z - 1.2; // baseline
@@ -783,30 +784,21 @@ export function createHoops(
     launch(yaw, power);
   };
 
-  // --- input: desktop arc + power ------------------------------------------
-  // First person. Moving the mouse up and down shapes the arc (a higher or
-  // flatter launch), left and right aims; the dotted path shows most of the
-  // flight.
-  // Hold the button and the power meter swings up and down, the path
-  // stretching and shrinking with it; let go when it threads the hoop.
-  let lift = 0.5; // 0..1 from the mouse's height
-  let aimX = 0; // -1..1 from the mouse's left/right
+  // --- input: desktop hold-and-release ------------------------------------
+  // First person with the aim locked on the hoop, like a lot of PC shooters
+  // do it: the only skill is the release. Hold the button and you rise into
+  // the jump shot (the ball and your eyes lift, the meter fills); let go at
+  // the top. Early comes up short, late sails long. The mouse only sways the
+  // view a touch so it doesn't feel frozen.
+  const JUMP = 1000; // ms from leaving the floor to landing
+  const JUMP_H = 0.34; // m
+  let lookX = 0; // -1..1 from the mouse's left/right
+  let lookY = 0;
   let hovering = false;
-  let charge: { t0: number; p: number } | null = null;
-  const meter = (now: number) => {
-    const ph = ((now - charge!.t0) / 1150) % 2; // 1.15 s up, 1.15 s down
-    return ph < 1 ? ph : 2 - ph;
-  };
-  const mouseVelocity = (p: number) => {
-    const s = idealShot(ball.p);
-    const theta = ((38 + lift * 36) * Math.PI) / 180;
-    const sp = s.speed * (0.78 + 0.4 * p);
-    return s.dir
-      .clone()
-      .applyAxisAngle(new THREE.Vector3(0, 1, 0), -aimX * 0.22)
-      .multiplyScalar(Math.cos(theta) * sp)
-      .setY(Math.sin(theta) * sp);
-  };
+  let charge: { t0: number; p: number; tau: number } | null = null;
+  let camBase = new THREE.Vector3();
+  const releasePower = (tau: number) => 1 + (tau - 0.5) * 0.26;
+  const mouseVelocity = (p: number) => shotVelocity(0, releasePower(p));
 
   const arcPts = 9;
   const arcGeo = new THREE.BufferGeometry();
@@ -838,8 +830,7 @@ export function createHoops(
   const updateArc = () => {
     aimArc.visible = hovering && !flying && !touchMode;
     if (!aimArc.visible) return;
-    const p = charge ? charge.p : 0;
-    const v = mouseVelocity(p);
+    const v = mouseVelocity(0.5);
     // the first part of the flight only; judging the rest is the game
     const flat = Math.hypot(v.x, v.z);
     const tRim = Math.hypot(ball.p.x, ball.p.z) / Math.max(0.1, flat);
@@ -863,9 +854,17 @@ export function createHoops(
     touchMode = false;
     hovering = true;
     const r = canvas.getBoundingClientRect();
-    lift = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
-    aimX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    lookX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    lookY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    sway();
     kick();
+  };
+  // a slight head turn toward the pointer (about a degree and a half)
+  const sway = () => {
+    if (!opts.sideView || flying) return;
+    placeCamera();
+    camera.rotateY(-lookX * 0.026);
+    camera.rotateX(-lookY * 0.018);
   };
   const onMouseLeave = () => {
     hovering = false;
@@ -876,21 +875,34 @@ export function createHoops(
     if (flying || charge) return;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    charge = { t0: performance.now(), p: 0 };
+    charge = { t0: performance.now(), p: 0, tau: 0 };
+    camBase = camera.position.clone();
     kick();
   };
-  const onMouseUp = (e: PointerEvent) => {
+  const release = (cancel = false) => {
     if (!charge) return;
-    const p = charge.p;
+    const tau = charge.tau;
     charge = null;
     ev.onPower(null);
-    if (e.type === "pointercancel") return kick();
-    launch(0, 0.78 + 0.4 * p, mouseVelocity(p));
+    if (cancel) {
+      resetBall();
+      return kick();
+    }
+    launch(0, releasePower(tau));
   };
+  const onMouseUp = (e: PointerEvent) => release(e.type === "pointercancel");
   const chargeTick = (now: number) => {
     if (!charge) return;
-    charge.p = meter(now);
+    charge.tau = Math.min(1, (now - charge.t0) / JUMP);
+    charge.p = Math.sin(Math.PI * charge.tau);
+    // rise and fall with the jump
+    const lift = JUMP_H * charge.p;
+    ball.p.copy(holdPos()).setY(holdPos().y + lift);
+    ballMesh.position.copy(ball.p);
+    camera.position.copy(camBase).setY(camBase.y + lift);
     ev.onPower(charge.p);
+    // held all the way down: it goes up anyway, late
+    if (charge.tau >= 1) release();
   };
 
   const shootForMe = () => {

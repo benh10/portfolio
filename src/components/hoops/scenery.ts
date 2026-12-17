@@ -59,6 +59,8 @@ const HOUSE_COLORS = [
 
 export type Scenery = {
   group: THREE.Group;
+  /** Put the fog where it ends up, without the roll (reduced motion). */
+  settle: () => void;
   /** Drift the fog; t in seconds. */
   update: (t: number) => void;
   ready: Promise<void>;
@@ -139,7 +141,15 @@ export function createScenery(
   group.add(plate);
 
   // --- fog banks rolling over the ridge -------------------------------------
-  const banks: { mesh: THREE.Mesh; speed: number; repeat: number }[] = [];
+  type Bank = {
+    mesh: THREE.Mesh;
+    speed: number;
+    repeat: number;
+    dist: number;
+    /** rolls in from `from` degrees to `to` over `secs` after the court opens */
+    roll?: { from: number; to: number; secs: number };
+  };
+  const banks: Bank[] = [];
   const bank = (
     deg: number,
     dist: number,
@@ -149,6 +159,7 @@ export function createScenery(
     opacity: number,
     speed: number,
     tint: THREE.Color,
+    roll?: Bank["roll"],
   ) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
@@ -165,13 +176,34 @@ export function createScenery(
     m.position.set(p.x, y + h / 2, p.z);
     m.lookAt(0, m.position.y, 0);
     group.add(m);
-    banks.push({ mesh: m, speed, repeat: w / 900 });
+    banks.push({ mesh: m, speed, repeat: w / 900, dist, roll });
+    if (roll) place(m, roll.from, dist);
+  };
+  const place = (m: THREE.Mesh, deg: number, dist: number) => {
+    const p = toward(deg).multiplyScalar(dist);
+    m.position.x = p.x;
+    m.position.z = p.z;
+    m.lookAt(0, m.position.y, 0);
   };
   const fogLit = new THREE.Color("#fff3e6");
   const fogShade = new THREE.Color("#dfe4ea");
   // the big one: fog pouring over the peaks off to the right
-  bank(38, 1500, 60, 1800, 300, 1, 0.0012, fogLit);
-  bank(22, 1650, 10, 1500, 200, 0.95, 0.0018, fogLit);
+  // it rolls in from off to the right over the first couple of minutes
+  bank(38, 1500, 60, 1800, 300, 1, 0.0012, fogLit, {
+    from: 75,
+    to: 38,
+    secs: 100,
+  });
+  bank(22, 1650, 10, 1500, 200, 0.95, 0.0018, fogLit, {
+    from: 62,
+    to: 24,
+    secs: 150,
+  });
+  bank(48, 1150, 40, 900, 170, 0.75, 0.0026, fogShade, {
+    from: 80,
+    to: 46,
+    secs: 75,
+  });
   // a low bank settling over the far side of the city, and thinner wisps
   bank(-16, 1500, -10, 2600, 170, 0.95, 0.0022, fogLit);
   bank(8, 900, -20, 1400, 60, 0.5, 0.0032, fogShade);
@@ -253,7 +285,8 @@ export function createScenery(
         m4.compose(p, q, s);
         houses.setMatrixAt(i, m4);
         // stable pseudo-random color per house
-        const r = Math.abs(Math.sin(i * 12.9898 + B[o] * 0.13) * 43758.5453) % 1;
+        const r =
+          Math.abs(Math.sin(i * 12.9898 + B[o] * 0.13) * 43758.5453) % 1;
         houses.setColorAt(i, HOUSE_COLORS[Math.floor(r * HOUSE_COLORS.length)]);
       }
       houses.instanceMatrix.needsUpdate = true;
@@ -285,15 +318,25 @@ export function createScenery(
     });
 
   const ready = Promise.all([data, plateLoaded, fogLoaded]).then(() => {});
+  let t0 = -1;
   return {
     group,
     ready,
+    settle: () => {
+      for (const b of banks) if (b.roll) place(b.mesh, b.roll.to, b.dist);
+    },
     update: (t) => {
       for (const b of banks) {
         const map = (b.mesh.material as THREE.MeshBasicMaterial).map;
         if (!map) continue;
         map.offset.x = (map.offset.x + b.speed * 0.016) % 1;
         b.mesh.position.y += Math.sin(t * 0.07 + b.speed * 900) * 0.004;
+        if (b.roll) {
+          if (t0 < 0) t0 = t;
+          const k = Math.min(1, (t - t0) / b.roll.secs);
+          const e = 1 - Math.pow(1 - k, 2.2); // slows as it settles
+          place(b.mesh, b.roll.from + (b.roll.to - b.roll.from) * e, b.dist);
+        }
       }
     },
   };

@@ -151,7 +151,7 @@ export function HoopsGame() {
         >
           {touch
             ? "Flick the ball up at the hoop."
-            : "Move the mouse to aim and shape the arc. Hold to power up, let go when the arc lines up with the hoop."}
+            : "Hold to rise into your shot. Let go at the top."}
         </p>
         {call && (
           <p
