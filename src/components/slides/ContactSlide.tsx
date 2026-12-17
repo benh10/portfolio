@@ -40,9 +40,24 @@ export function ContactSlide({ aside }: { aside?: React.ReactNode }) {
               {...(link.href.startsWith("http")
                 ? { target: "_blank", rel: "noreferrer" }
                 : {})}
-              className="font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
+              className="inline-flex items-center gap-[0.35em] font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
             >
               {link.label}
+              {link.href.startsWith("http") && (
+                // Out-link arrow, always shown (Ben Dec 17).
+                <svg
+                  aria-hidden
+                  viewBox="0 0 12 12"
+                  className="ml-[0.15em] size-[0.55em] shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M4 2h6v6M10 2 2 10" />
+                </svg>
+              )}
             </a>
           </li>
         ))}

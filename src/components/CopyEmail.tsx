@@ -42,11 +42,7 @@ export function CopyEmail({
       {arrow && <ReplyArrow />}
       {label ?? email}
       <span
-        className={`ml-[0.15em] inline-flex max-sm:hidden items-center gap-[0.3em] text-[0.7em] font-semibold no-underline transition-opacity ${
-          copied
-            ? "opacity-100"
-            : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-        }`}
+        className="ml-[0.15em] inline-flex items-center gap-[0.3em] text-[0.7em] font-semibold no-underline"
         aria-hidden="true"
       >
         {copied ? (
