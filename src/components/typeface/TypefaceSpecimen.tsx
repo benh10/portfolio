@@ -83,8 +83,8 @@ export function TypefaceSpecimen() {
     <div className="flex flex-col gap-[max(40px,4.4vw)]">
       <Cover />
       <Explainer />
-      <HouseStrip />
       <Inspiration />
+      <Sketches />
       <Final />
       <TypeBento />
       <Alphabet />
@@ -134,7 +134,7 @@ function Cover() {
 /** The houses it comes from, in one strip under the explainer. */
 function HouseStrip() {
   return (
-    <section aria-label="Case Study Houses" className="grid grid-cols-3 gap-(--bm-gap)">
+    <div className="grid grid-cols-3 gap-(--bm-gap)">
       {HOUSES.map((h) => (
         <Image
           key={h.src}
@@ -145,7 +145,7 @@ function HouseStrip() {
           className="aspect-[4/3] h-auto w-full object-cover"
         />
       ))}
-    </section>
+    </div>
   );
 }
 
@@ -198,11 +198,13 @@ const PHOTOS = [
 ];
 
 function Inspiration() {
+  // Ben Dec 17: the house strip and these photos read as one block
   return (
     <section
-      aria-label="Inspiration and sketches"
+      aria-label="Inspiration"
       className="flex flex-col gap-(--bm-gap)"
     >
+      <HouseStrip />
       <div className="grid grid-cols-[1.5fr_1fr] gap-(--bm-gap)">
         {PHOTOS.map((p) => (
           <Image
@@ -215,17 +217,22 @@ function Inspiration() {
           />
         ))}
       </div>
-      {/* Ben's three sketchbook pages, cut into single sketches, inked at
-          one scale and scattered on the deck orange (the same normalizing
-          as the portfolio process slides). */}
-      <Image
-        src="/work/typeface/sketch-field-cream.webp"
-        alt="Dozens of Ben's pen sketches of letters built from walls, roofs and posts, scattered on orange"
-        width={2400}
-        height={1500}
-        className="h-auto w-full"
-      />
     </section>
+  );
+}
+
+/** Ben's three sketchbook pages, cut into single sketches, inked at one
+ * scale and scattered on cream (the same normalizing as the portfolio
+ * process slides). */
+function Sketches() {
+  return (
+    <Image
+      src="/work/typeface/sketch-field-cream.webp"
+      alt="Dozens of Ben's pen sketches of letters built from walls, roofs and posts, scattered on cream"
+      width={2400}
+      height={1500}
+      className="h-auto w-full"
+    />
   );
 }
 
