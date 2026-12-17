@@ -129,82 +129,14 @@ export function createScenery(
     roll?: { from: number; to: number; secs: number };
   };
   const banks: Bank[] = [];
-  // soft ends and a soft base, so a bank never shows its rectangle
-  const bankEdges = (() => {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 64;
-    const g = c.getContext("2d")!;
-    const h = g.createLinearGradient(0, 0, 256, 0);
-    h.addColorStop(0, "#000");
-    h.addColorStop(0.25, "#fff");
-    h.addColorStop(0.75, "#fff");
-    h.addColorStop(1, "#000");
-    g.fillStyle = h;
-    g.fillRect(0, 0, 256, 64);
-    const v = g.createLinearGradient(0, 0, 0, 64);
-    v.addColorStop(0, "rgba(0,0,0,0)");
-    v.addColorStop(0.7, "rgba(0,0,0,0)");
-    v.addColorStop(1, "rgba(0,0,0,1)");
-    g.fillStyle = v;
-    g.fillRect(0, 0, 256, 64);
-    return new THREE.CanvasTexture(c);
-  })();
-  const bank = (
-    deg: number,
-    dist: number,
-    y: number,
-    w: number,
-    h: number,
-    opacity: number,
-    speed: number,
-    tint: THREE.Color,
-    roll?: Bank["roll"],
-  ) => {
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({
-        color: tint,
-        alphaMap: bankEdges,
-        visible: false,
-        transparent: true,
-        opacity,
-        depthWrite: false,
-        fog: false,
-      }),
-    );
-    const p = toward(deg).multiplyScalar(dist);
-    m.position.set(p.x, y + h / 2, p.z);
-    m.lookAt(0, m.position.y, 0);
-    banks.push({ mesh: m, speed, repeat: w / 900, dist, roll });
-    if (roll) place(m, roll.from, dist);
-  };
   const place = (m: THREE.Mesh, deg: number, dist: number) => {
     const p = toward(deg).multiplyScalar(dist);
     m.position.x = p.x;
     m.position.z = p.z;
     m.lookAt(0, m.position.y, 0);
   };
-  const fogLit = new THREE.Color("#fff3e6");
-  const fogShade = new THREE.Color("#dfe4ea");
-  // the big one: fog pouring over the peaks off to the right
-  // it rolls in from off to the right over the first couple of minutes
-  bank(38, 380, 46, 560, 130, 0.95, 0.0016, fogLit, {
-    from: 80,
-    to: 36,
-    secs: 100,
-  });
-  bank(24, 390, 26, 480, 95, 0.85, 0.0022, fogLit, {
-    from: 70,
-    to: 22,
-    secs: 150,
-  });
-  bank(50, 330, 30, 300, 80, 0.7, 0.003, fogShade, {
-    from: 85,
-    to: 48,
-    secs: 75,
-  });
-
+  // (Ben, Dec 16: the drifting fog planes didn't work; the painting's own
+  // fog carries the scene, so no banks are placed for now.)
   const fogLoaded = loader.loadAsync("/hoops/fog.webp").then((tex) => {
     tex.wrapS = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
