@@ -67,16 +67,12 @@ export function HoopsEasterEgg({
           wantFull.current = true;
           show();
         }}
-        // Ben Dec 17: a moving preview with the hoop and court in view, a
-        // 5 s loop recorded from the game itself (public/hoops/peek.mp4)
+        // Ben Dec 17: an HD still from the game, hoop and court in view
         preview={() => (
-          <video
-            src="/hoops/peek.mp4"
-            poster="/hoops/peek.webp"
-            autoPlay
-            muted
-            loop
-            playsInline
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/hoops/peek.webp"
+            alt=""
             aria-hidden="true"
             className="absolute inset-0 size-full object-cover"
           />
