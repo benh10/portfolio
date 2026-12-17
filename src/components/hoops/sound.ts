@@ -213,26 +213,26 @@ export function createSound(muted: boolean): HoopsSound {
       grain(0, "bandpass", 380, 0.9, 0.1 * clamp(power), 0.07, 0.24, 1400),
     swish: (speed) => {
       const v = clamp(speed);
-      const dur = 0.32 + 0.12 * (1 - v);
-      // the body: a soft, airy rush as the ball drops through the cords
-      grain(0, "bandpass", 1800, 0.6, 0.16, 0.02, dur, 3800);
-      grain(0.01, "highpass", 5200, 0.5, 0.07, 0.015, dur * 0.8);
-      // the texture: dozens of tiny cord-on-cord brushes, densest early
-      const n = 34;
+      const dur = 0.42 + 0.14 * (1 - v);
+      // a soft, breathy whoosh as the ball drops through the cords: broad
+      // bands of air that swell in and sweep down, no sharp crackle
+      grain(0, "bandpass", 1500, 0.45, 0.2 + 0.06 * v, 0.05, dur, 700);
+      grain(0.02, "lowpass", 2600, 0.3, 0.12, 0.06, dur * 0.9, 1100);
+      grain(0.03, "bandpass", 3600, 0.5, 0.035, 0.07, dur * 0.7, 2000);
+      // the cords brushing past: a few soft, wide strokes, not ticks
+      const n = 7;
       for (let i = 0; i < n; i++) {
-        const t = Math.pow(Math.random(), 1.7) * dur;
+        const t = Math.pow(Math.random(), 1.4) * dur * 0.8;
         grain(
           t,
           "bandpass",
-          rnd(2400, 7500),
-          rnd(1.5, 4),
-          rnd(0.05, 0.16) * (1 - t / (dur * 1.3)),
-          0.002,
-          rnd(0.012, 0.04),
+          rnd(1100, 2400),
+          rnd(0.7, 1.2),
+          rnd(0.03, 0.06) * (1 - t / (dur * 1.2)),
+          0.02,
+          rnd(0.08, 0.14),
         );
       }
-      // the cords snapping back
-      grain(dur * 0.85, "bandpass", 3200, 2, 0.06, 0.004, 0.06);
     },
     rattle: (amount) => {
       const c = ready();

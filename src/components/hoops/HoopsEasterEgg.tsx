@@ -20,7 +20,19 @@ export function HoopsEasterEgg({
   // after closing, the mouse has to leave the word before hover reopens it
   const armed = useRef(true);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  // a <dialog> can't go full screen itself, so its inner panel does
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
+  // Ben Dec 16: clicking goes full screen. Browsers only allow it from a
+  // click or key press, so a hover-open stays windowed until the first click
+  // inside the court. Phones without element fullscreen (iPhone) just skip it.
+  const wantFull = useRef(false);
+  const goFull = () => {
+    const d = panelRef.current;
+    wantFull.current = false;
+    if (!d || document.fullscreenElement || !d.requestFullscreen) return;
+    d.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  };
   const show = () => setOpen(true);
   const close = () => dialogRef.current?.close();
 
@@ -30,8 +42,12 @@ export function HoopsEasterEgg({
     dialogRef.current = d;
     if (!d) return;
     if (!d.open) d.showModal();
+    if (wantFull.current) goFull();
+    else wantFull.current = true;
     const onClose = () => {
       armed.current = false;
+      wantFull.current = false;
+      if (document.fullscreenElement) void document.exitFullscreen();
       setOpen(false);
     };
     d.addEventListener("close", onClose);
@@ -42,7 +58,10 @@ export function HoopsEasterEgg({
     <>
       <button
         type="button"
-        onClick={show}
+        onClick={() => {
+          wantFull.current = true;
+          show();
+        }}
         onPointerEnter={(e) => {
           if (e.pointerType !== "mouse" || !armed.current) return;
           hover.current = window.setTimeout(show, 350);
@@ -65,12 +84,18 @@ export function HoopsEasterEgg({
           <dialog
             ref={mountDialog}
             aria-label="Shoot around"
+            onPointerDown={() => {
+              if (wantFull.current) goFull();
+            }}
             onClick={(e) => {
               if (e.target === e.currentTarget) close();
             }}
             className="m-auto h-[min(680px,calc(100svh-24px))] w-[min(1120px,calc(100vw-24px))] max-w-none max-h-none overflow-hidden rounded-[6px] border border-hairline bg-page p-[max(16px,1.6vw)] text-ink backdrop:bg-black/60 max-sm:h-[min(540px,calc(100svh-16px))] max-sm:w-[calc(100vw-16px)]"
           >
-            <div className="flex h-full flex-col">
+            <div
+              ref={panelRef}
+              className="flex h-full flex-col bg-page [&:fullscreen]:p-[max(16px,1.6vw)]"
+            >
               <div className="flex items-start justify-between gap-4 pb-2">
                 <h2 className="font-headline text-[clamp(36px,4.4vw,72px)] leading-[0.85] font-extrabold uppercase">
                   Shoot around

@@ -39,10 +39,8 @@ export default function ConnectPage() {
                   renovate and playing sports and video games. I also{" "}
                   <HoopsEasterEgg /> every day; it’s my version of meditation.
                   {/* Ben Dec 16: a basketball game hides behind "shoot hoops"
-                      (hover on desktop, tap on phones), with a cheeky hint. */}
-                  <span className="mt-[0.9em] block text-[0.75em] leading-snug text-ink-tertiary">
-                    Psst… I wasn’t kidding about the hoops.
-                  </span>
+                      (hover on desktop, tap on phones). The "Psst" hint line
+                      was removed at Ben's request. */}
                 </p>
               }
             />

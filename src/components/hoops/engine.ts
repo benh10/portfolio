@@ -609,6 +609,8 @@ export function createHoops(
   let flying = false;
   let shotT = 0;
   let endT = -1;
+  // when a miss became certain (ball under the rim and falling, outside it)
+  let deadT = -1;
   let scored = false;
   let touchedRim = false;
   let touchedBoard = false;
@@ -701,6 +703,7 @@ export function createHoops(
     flying = true;
     shotT = 0;
     endT = -1;
+    deadT = -1;
     scored = touchedRim = touchedBoard = false;
     sound.whoosh(power);
     ev.onShot();
@@ -849,9 +852,24 @@ export function createHoops(
       ballMesh.position.copy(ball.p);
       const resting = ball.p.y <= BALL_R + 1e-3 && ball.v.length() < 0.25;
       const gone = Math.hypot(ball.p.x, ball.p.z) > 14;
+      // a miss is certain once the ball is well under the rim, falling,
+      // and outside it: re-arm a bit sooner, but let the bounce play out
+      if (
+        !scored &&
+        deadT < 0 &&
+        ball.p.y < RIM_Y - 0.35 &&
+        ball.v.y < 0 &&
+        Math.hypot(ball.p.x, ball.p.z) > RIM_R + BALL_R
+      )
+        deadT = shotT;
+      const missDone = deadT >= 0 && shotT - deadT > 0.9;
       if (
         endT < 0 &&
-        (resting || gone || shotT > 4.5 || (scored && shotT > 2.2))
+        (resting ||
+          gone ||
+          missDone ||
+          shotT > 4.5 ||
+          (scored && shotT > 2.2))
       ) {
         endT = 0;
         if (!scored) {
@@ -869,7 +887,7 @@ export function createHoops(
       }
       if (endT >= 0) {
         endT += dt;
-        if (endT > 0.7) newSpot(scored);
+        if (endT > (scored ? 0.7 : 0.45)) newSpot(scored);
       }
     }
     chargeTick(now);
