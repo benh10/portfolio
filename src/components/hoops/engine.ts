@@ -1610,13 +1610,25 @@ export function createHoops(
     touchMode = false;
     hovering = true;
     const r = canvas.getBoundingClientRect();
-    lookX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-    lookY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    const nx = (e.clientX - r.left) / r.width;
+    const ny = (e.clientY - r.top) / r.height;
+    // the edges are for the controls (music player bottom left, buttons top
+    // right): the pointer shows there and the view stops turning, so you can
+    // reach them without swinging your aim (Ben, Dec 17)
+    const edge =
+      nx < 0.1 || nx > 0.9 || ny < 0.1 || ny > 0.86 || (nx < 0.3 && ny > 0.72);
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+    lookX = clamp(((nx - 0.1) / 0.8) * 2 - 1);
+    lookY = clamp(((ny - 0.1) / 0.76) * 2 - 1);
     aimLat = lookX * 0.65;
     sway();
     const overSpeaker = !charge && onSpeakerAt(e);
     speaker.setHover(overSpeaker);
-    canvas.style.cursor = overSpeaker ? "pointer" : "none";
+    canvas.style.cursor = overSpeaker
+      ? "pointer"
+      : edge && !charge
+        ? "default"
+        : "none";
     kick();
   };
   // a slight head turn toward the pointer (about a degree and a half)
