@@ -21,8 +21,9 @@ export default function ConnectPage() {
           aria-label="About"
           className="flex flex-col gap-[max(48px,5vw)]"
         >
-          {/* Ben Dec 16: a big Hello! in place of the bio headline here. */}
-          <h1 className="load-in font-headline text-[clamp(64px,8vw,150px)] leading-[0.9] font-extrabold">
+          {/* Ben Dec 16: a big Hello! in place of the bio headline here; Dec 17:
+              the same size as the project titles. */}
+          <h1 className="load-in font-headline text-[clamp(56px,7vw,132px)] leading-[0.9] font-extrabold">
             Hello!
           </h1>
           <div
