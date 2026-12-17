@@ -31,15 +31,21 @@ export type Audience = {
 export const AUDIENCES: Audience[] = [
   {
     slug: "brand",
-    note: "Engineer on a brand or web team (marketing site, brand system).",
-    lead: "I design and build brands for the web, from the identity to the code.",
+    note: "Brand design engineer: engineer on a brand or web team (marketing site, brand system).",
+    title: "a brand design engineer",
+    lead: "I design & build brands, from the identity to the code, bringing craft and systems thinking to every detail, from the first sketch to the shipped site.",
+    looking:
+      "I’m looking for a design engineer role on a brand or web team starting in early 2027. If that sounds like your team, I’d love to chat.",
     order: ["soccer-fours", "spil-expo", "keen", "positive-space"],
   },
   {
     slug: "product",
-    note: "Design engineer on a product team.",
-    lead: "I design and build products, from the interface to the code.",
-    order: ["soccer-fours", "positive-space", "keen", "spil-expo"],
+    note: "Product design engineer: design engineer on a product team.",
+    title: "a product design engineer",
+    lead: "I design & build products, from the interface to the code, bringing craft and systems thinking to every detail, from the first sketch to the shipped app.",
+    looking:
+      "I’m looking for a design engineer role on a product team starting in early 2027. If that sounds like your team, I’d love to chat.",
+    order: ["positive-space", "soccer-fours", "spil-expo", "keen"],
     experienceFirst: true,
   },
 ];
