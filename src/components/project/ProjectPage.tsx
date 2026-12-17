@@ -87,24 +87,32 @@ function Overview({
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
       <div
-        className={`${cols} gap-[max(32px,3.6vw)] pt-[max(56px,7vw)] pb-[max(56px,6vw)]`}
+        className={`${cols} gap-[20px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(56px,6vw)]`}
       >
         <h1 className="font-headline text-[clamp(56px,7vw,132px)] leading-[0.9] font-extrabold uppercase md:col-span-2">
           {project.title}
         </h1>
         <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
         {brief?.question && (
-          <p className={`${LEAD} text-ink`}>
-            <span className="sr-only">The Challenge: </span>
-            <Highlighted
-              text={brief.question}
-              highlight={brief.highlight}
-              accent={accent}
-            />
-          </p>
+          <div>
+            {/* Labelled on phones only, like The Solution (Ben Dec 17). */}
+            <h2 className="mb-[0.4em] text-[14px] font-medium text-ink-label md:sr-only">
+              The Challenge
+            </h2>
+            <p className={`${LEAD} text-ink`}>
+              <Highlighted
+                text={brief.question}
+                highlight={brief.highlight}
+                accent={accent}
+              />
+            </p>
+          </div>
         )}
       </div>
-      <div className={`load-in imm-px ${GUTTER}`}>
+      {/* Full width on phones, like the rest of the work. */}
+      <div
+        className={`load-in ${GUTTER} md:px-[calc(var(--bm-tx)-var(--bm-px))]`}
+      >
         {project.firstVideo ? (
           <Loop src={project.firstVideo} image={project.first} />
         ) : (
@@ -116,10 +124,10 @@ function Overview({
         // intro grid, the concept name left, its line right.
         <section
           aria-label="The Solution"
-          className={`${cols} gap-[0.6em] py-[max(24px,2.6vw)]`}
+          className={`${cols} gap-[0.5em] pt-[20px] pb-[12px] md:gap-[0.6em] md:py-[max(24px,2.6vw)]`}
         >
           <div>
-            <h2 className="mb-[0.8em] text-[14px] font-medium text-ink-label">
+            <h2 className="mb-[0.4em] text-[14px] font-medium text-ink-label md:mb-[0.8em]">
               The Solution
             </h2>
             <p className={`${LEAD} text-ink`}>{concept.name}</p>
