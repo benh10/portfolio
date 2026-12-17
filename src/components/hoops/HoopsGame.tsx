@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Hoops, Ring } from "./engine";
+import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenery";
 
 /**
  * The court: a three.js canvas (the engine and three.js load only once the
@@ -41,6 +42,9 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const [started, setStarted] = useState(false);
   const mutedRef = useRef(muted);
+  // day, sunset or twilight, by the visitor's own clock; the button cycles
+  const [scene, setScene] = useState<SceneName>(() => sceneForNow());
+  const sceneRef = useRef(scene);
 
   useEffect(() => {
     let alive = true;
@@ -73,7 +77,12 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           },
           onRing: setRing,
         },
-        { muted: mutedRef.current, reduceMotion, sideView: !touch },
+        {
+          muted: mutedRef.current,
+          reduceMotion,
+          sideView: !touch,
+          scene: sceneRef.current,
+        },
       );
       game.current.ready.then(() => {
         if (!alive) return;
@@ -88,6 +97,15 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
     };
   }, [touch]);
 
+  const nextScene = () => {
+    const n =
+      SCENE_NAMES[
+        (SCENE_NAMES.indexOf(sceneRef.current) + 1) % SCENE_NAMES.length
+      ];
+    sceneRef.current = n;
+    setScene(n);
+    game.current?.setScene(n);
+  };
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -160,6 +178,15 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
       <div className="absolute top-[max(16px,1.4vw)] right-[max(16px,1.4vw)] flex gap-2">
         <button
           type="button"
+          onClick={nextScene}
+          aria-label={`Light: ${scene}. Change the time of day`}
+          title="Change the time of day"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm"
+        >
+          <SceneIcon scene={scene} />
+        </button>
+        <button
+          type="button"
           onClick={toggleMute}
           aria-pressed={!muted}
           aria-label={muted ? "Sound off" : "Sound on"}
@@ -226,6 +253,36 @@ function ShotRings({ ring }: { ring: Ring }) {
         strokeOpacity={ring.state === "charging" ? 0.75 : 0.95}
         strokeWidth={ring.state === "charging" ? 2 : 4}
       />
+    </svg>
+  );
+}
+
+function SceneIcon({ scene }: { scene: SceneName }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      className="size-[18px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      {scene === "day" && (
+        <>
+          <circle cx="10" cy="10" r="3.6" />
+          <path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4" />
+        </>
+      )}
+      {scene === "sunset" && (
+        <>
+          <path d="M5.5 13.5a4.5 4.5 0 0 1 9 0" />
+          <path d="M2.5 13.5h15M5 16.5h10M10 4v3M4.2 7.2l1.5 1.5M15.8 7.2l-1.5 1.5" />
+        </>
+      )}
+      {scene === "twilight" && (
+        <path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" />
+      )}
     </svg>
   );
 }

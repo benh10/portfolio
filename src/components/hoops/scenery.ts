@@ -7,8 +7,10 @@ import { paint, PALETTE } from "./paint";
  * golden hour, houses stacked up the hills beyond the fence, fog rolling
  * over the ridge.
  *
- * The hills are a painted backdrop (Midjourney); the sky is a gradient dome
- * with a cloud plate from Ben's own photo of the view from the court.
+ * The hills are a painted backdrop (Midjourney), animated with fog pouring
+ * over the ridge toward the court (Dreamina/Seedance loops, Ben Dec 17), in
+ * three lights: day, sunset and twilight. The sky is a gradient dome tinted
+ * to match whichever loop is playing.
  *
  * Game axes: the hoop is at the origin, the shooter stands at +z and looks
  * toward -z; +x is to the shooter's right. Units are meters.
@@ -28,27 +30,77 @@ export const toward = (deg: number, pitch = 0) => {
 /** Sun low over the hills, ahead and to the right. */
 export const SUN_DIR = toward(66, 9).normalize();
 
-const SKY = {
-  zenith: new THREE.Color("#8a9fbb"),
-  mid: new THREE.Color("#a6b5c8"),
-  horizon: new THREE.Color("#d6d6cc"),
-  glow: new THREE.Color("#f7c99a"),
+export type SceneName = "day" | "sunset" | "twilight";
+export const SCENE_NAMES: SceneName[] = ["day", "sunset", "twilight"];
+
+type Look = {
+  /** the sky dome, matched to the top of the loop */
+  zenith: string;
+  mid: string;
+  horizon: string;
+  glow: string;
+  haze: string;
+  hemi: [sky: string, ground: string, intensity: number];
+  sun: [color: string, intensity: number];
 };
-export const HAZE = new THREE.Color("#d3d3cb");
+
+/** One fog loop per light, plus the lighting that goes with it. */
+export const LOOKS: Record<SceneName, Look> = {
+  day: {
+    zenith: "#a5cde9",
+    mid: "#b4d6ec",
+    horizon: "#dce7ec",
+    glow: "#fff4dc",
+    haze: "#d9e3e8",
+    hemi: ["#cfe2f2", "#6c624f", 1.7],
+    sun: ["#fff3df", 2.6],
+  },
+  sunset: {
+    zenith: "#a5626a",
+    mid: "#b16d66",
+    horizon: "#d18c7f",
+    glow: "#ffd09a",
+    haze: "#e6b393",
+    hemi: ["#e8b49a", "#5e4a44", 1.4],
+    sun: ["#ffb27a", 2.4],
+  },
+  twilight: {
+    zenith: "#355bab",
+    mid: "#6a7bb5",
+    horizon: "#8a8fb8",
+    glow: "#f0b48a",
+    haze: "#6f7aa6",
+    hemi: ["#8a9cd0", "#2c2a3a", 1.1],
+    sun: ["#ffc08a", 0.7],
+  },
+};
+
+/** The light that fits the visitor's own clock. */
+export function sceneForNow(d = new Date()): SceneName {
+  const h = d.getHours() + d.getMinutes() / 60;
+  if (h >= 7 && h < 16.5) return "day";
+  if (h >= 16.5 && h < 19) return "sunset";
+  return "twilight";
+}
 
 export type Scenery = {
   group: THREE.Group;
   face: (yaw: number) => void;
-  /** Put the fog where it ends up, without the roll (reduced motion). */
-  settle: () => void;
-  /** Drift the fog; t in seconds. */
+  /** Swap the loop and sky to another light. */
+  setScene: (name: SceneName) => void;
+  /** Hold the loop on its first frame (reduced motion) or let it play. */
+  setPlaying: (on: boolean) => void;
+  /** Sway the trees, wheel the gulls; t in seconds. */
   update: (t: number) => void;
   ready: Promise<void>;
+  dispose: () => void;
 };
 
 export function createScenery(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
+  initial: SceneName,
+  playing: boolean,
 ): Scenery {
   const group = new THREE.Group();
   scene.add(group);
@@ -57,17 +109,6 @@ export function createScenery(
   const skyGeo = new THREE.SphereGeometry(3800, 48, 24);
   const pos = skyGeo.attributes.position as THREE.BufferAttribute;
   const cols = new Float32Array(pos.count * 3);
-  const v = new THREE.Vector3();
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i).normalize();
-    const h = Math.max(0, v.y);
-    if (h < 0.33) c.copy(SKY.horizon).lerp(SKY.mid, Math.pow(h / 0.33, 0.8));
-    else c.copy(SKY.mid).lerp(SKY.zenith, Math.min(1, (h - 0.33) / 0.6));
-    const sun = Math.max(0, v.dot(SUN_DIR));
-    c.lerp(SKY.glow, Math.pow(sun, 6) * 0.55 * (1 - h));
-    cols.set([c.r, c.g, c.b], i * 3);
-  }
   skyGeo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   const sky = new THREE.Mesh(
     skyGeo,
@@ -80,77 +121,32 @@ export function createScenery(
   );
   sky.renderOrder = -2;
   group.add(sky);
-
-  // an environment map from the sky, so the steel and the ball pick it up
-  const envScene = new THREE.Scene();
-  envScene.add(sky.clone());
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environmentIntensity = 0.8;
-  pmrem.dispose();
-
-  // --- cloud plate: a sunset cumulus, far off, above the ridge ---------------
-  const loader = new THREE.TextureLoader();
-  const plateDist = 2600;
-  const plate = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({
-      transparent: true,
-      depthWrite: false,
-      fog: false,
-      visible: false,
-    }),
-  );
-  plate.renderOrder = -1;
-  const plateLoaded = loader.loadAsync("/hoops/clouds.webp").then((t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
-    const m = plate.material as THREE.MeshBasicMaterial;
-    m.map = t;
-    m.visible = true;
-    m.needsUpdate = true;
-  });
-  {
-    // ~46° wide, just left of the hoop, its base tucked behind the skyline
-    const w = 2 * plateDist * Math.tan(THREE.MathUtils.degToRad(32));
-    const h = w * (1052 / 2048);
-    const dir = toward(-14, 17);
-    plate.position.copy(dir.multiplyScalar(plateDist));
-    plate.scale.set(w, h, 1);
-    plate.lookAt(0, plate.position.y, 0);
-  }
-
-  // --- fog banks rolling over the ridge -------------------------------------
-  type Bank = {
-    mesh: THREE.Mesh;
-    speed: number;
-    repeat: number;
-    dist: number;
-    /** rolls in from `from` degrees to `to` over `secs` after the court opens */
-    roll?: { from: number; to: number; secs: number };
-  };
-  const banks: Bank[] = [];
-  const place = (m: THREE.Mesh, deg: number, dist: number) => {
-    const p = toward(deg).multiplyScalar(dist);
-    m.position.x = p.x;
-    m.position.z = p.z;
-    m.lookAt(0, m.position.y, 0);
-  };
-  // (Ben, Dec 16: the drifting fog planes didn't work; the painting's own
-  // fog carries the scene, so no banks are placed for now.)
-  const fogLoaded = loader.loadAsync("/hoops/fog.webp").then((tex) => {
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    for (const b of banks) {
-      const t = tex.clone();
-      t.repeat.set(b.repeat, 1);
-      t.offset.x = Math.random();
-      t.needsUpdate = true;
-      const m = b.mesh.material as THREE.MeshBasicMaterial;
-      m.map = t;
-      m.visible = true;
-      m.needsUpdate = true;
+  const paintSky = (look: Look) => {
+    const v = new THREE.Vector3();
+    const c = new THREE.Color();
+    const zen = new THREE.Color(look.zenith);
+    const mid = new THREE.Color(look.mid);
+    const hor = new THREE.Color(look.horizon);
+    const glow = new THREE.Color(look.glow);
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).normalize();
+      const h = Math.max(0, v.y);
+      if (h < 0.33) c.copy(hor).lerp(mid, Math.pow(h / 0.33, 0.8));
+      else c.copy(mid).lerp(zen, Math.min(1, (h - 0.33) / 0.6));
+      const sun = Math.max(0, v.dot(SUN_DIR));
+      c.lerp(glow, Math.pow(sun, 6) * 0.55 * (1 - h));
+      cols.set([c.r, c.g, c.b], i * 3);
     }
-  });
+    (skyGeo.attributes.color as THREE.BufferAttribute).needsUpdate = true;
+    // an environment map from the sky, so the steel and the ball pick it up
+    const envScene = new THREE.Scene();
+    envScene.add(sky.clone());
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment?.dispose();
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    scene.environmentIntensity = 0.8;
+    pmrem.dispose();
+  };
 
   // --- the hillside: a painted backdrop (Midjourney, chosen by Ben) --------
   // Hills of pastel houses with fog pouring over the right ridge, on the
@@ -158,7 +154,7 @@ export function createScenery(
   // like a skybox: from up here everything is far enough away for that.
   const R = 400;
   const SPAN = THREE.MathUtils.degToRad(124);
-  const ASPECT = 3; // the painting's width / height
+  const ASPECT = 992 / 396; // the loops' width / height
   const arcLen = R * SPAN;
   const bottom = -R * Math.tan(THREE.MathUtils.degToRad(13));
   const hillsGeo = new THREE.CylinderGeometry(
@@ -177,6 +173,7 @@ export function createScenery(
   const hillsMat = new THREE.MeshBasicMaterial({
     side: THREE.BackSide,
     transparent: true,
+    toneMapped: false,
     depthWrite: false,
     fog: false,
     visible: false,
@@ -196,7 +193,9 @@ export function createScenery(
           cos( uSway * 0.8 + vMapUv.x * 70.0 )
         ) * vec2( 0.0007, 0.0012 ) * leafy * ( 1.0 - vMapUv.y );
         vec4 sampledDiffuseColor = texture2D( map, vMapUv + w );
-        diffuseColor *= sampledDiffuseColor;`,
+        diffuseColor *= sampledDiffuseColor;
+        // the loop's sky melts into the dome at the top edge
+        diffuseColor.a *= smoothstep( 1.0, 0.82, vMapUv.y );`,
       );
   };
   const hills = new THREE.Mesh(hillsGeo, hillsMat);
@@ -204,21 +203,52 @@ export function createScenery(
   hills.renderOrder = -1;
   const backdrop = new THREE.Group();
   backdrop.add(hills);
-  // the clouds and fog turn with it, so the picture holds together
-  backdrop.add(plate);
-  for (const b of banks) backdrop.add(b.mesh);
   group.add(backdrop);
-  const hillsLoaded = loader.loadAsync("/hoops/hills.webp").then((t) => {
+
+  // the loop: a muted, inline video; its first frame (a still) stands in
+  // until it plays, and for reduced motion
+  const video = document.createElement("video");
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.crossOrigin = "anonymous";
+  video.preload = "auto";
+  const vidTex = new THREE.VideoTexture(video);
+  const loader = new THREE.TextureLoader();
+  const flip = (t: THREE.Texture) => {
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
     // the cylinder's inside reads mirrored; flip it back
     t.wrapS = THREE.RepeatWrapping;
     t.repeat.x = -1;
-    const m = hills.material as THREE.MeshBasicMaterial;
-    m.map = t;
-    m.visible = true;
-    m.needsUpdate = true;
-  });
+    return t;
+  };
+  flip(vidTex);
+  let wantPlay = playing;
+  let current: SceneName = initial;
+  const useMap = (t: THREE.Texture) => {
+    hillsMat.map = t;
+    hillsMat.visible = true;
+    hillsMat.needsUpdate = true;
+  };
+  const show = (name: SceneName) => {
+    current = name;
+    paintSky(LOOKS[name]);
+    const still = loader.loadAsync(`/hoops/sky-${name}.webp`).then((t) => {
+      if (current === name && hillsMat.map !== vidTex) useMap(flip(t));
+    });
+    video.pause();
+    video.src = `/hoops/sky-${name}.mp4`;
+    video.oncanplay = () => {
+      if (current !== name || !wantPlay) return;
+      video.play().then(
+        () => current === name && useMap(vidTex),
+        () => {},
+      );
+    };
+    video.load();
+    return still;
+  };
+  const firstStill = show(initial);
 
   // a few gulls, wheeling slowly over the hill
   const gullMat = new THREE.LineBasicMaterial({
@@ -264,40 +294,34 @@ export function createScenery(
   };
   placeGulls(0);
 
-  const ready = Promise.all([hillsLoaded, plateLoaded, fogLoaded]).then(
-    () => {},
-  );
-  let t0 = -1;
   return {
     group,
-    ready,
+    ready: firstStill,
     /** Turn the backdrop to face where the camera looks (yaw, radians). */
     face: (yaw: number) => {
       backdrop.rotation.y = yaw;
     },
-    settle: () => {
-      for (const b of banks) if (b.roll) place(b.mesh, b.roll.to, b.dist);
+    setScene: (name) => {
+      if (name !== current) void show(name);
+    },
+    setPlaying: (on) => {
+      wantPlay = on;
+      if (!on) video.pause();
+      else if (video.readyState >= 2)
+        video.play().then(
+          () => useMap(vidTex),
+          () => {},
+        );
     },
     update: (t) => {
       sway.value = t;
       placeGulls(t);
-      // the cumulus drifts a little left, and back, over minutes
-      plate.position
-        .copy(toward(-14 + Math.sin(t * 0.012) * 6, 17))
-        .multiplyScalar(plateDist);
-      plate.lookAt(0, plate.position.y, 0);
-      for (const b of banks) {
-        const map = (b.mesh.material as THREE.MeshBasicMaterial).map;
-        if (!map) continue;
-        map.offset.x = (map.offset.x + b.speed * 0.016) % 1;
-        b.mesh.position.y += Math.sin(t * 0.07 + b.speed * 900) * 0.004;
-        if (b.roll) {
-          if (t0 < 0) t0 = t;
-          const k = Math.min(1, (t - t0) / b.roll.secs);
-          const e = 1 - Math.pow(1 - k, 2.2); // slows as it settles
-          place(b.mesh, b.roll.from + (b.roll.to - b.roll.from) * e, b.dist);
-        }
-      }
+    },
+    dispose: () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      vidTex.dispose();
     },
   };
 }

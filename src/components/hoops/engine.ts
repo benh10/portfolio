@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
-import { createScenery, loadHoop, HAZE, SUN_DIR } from "./scenery";
+import {
+  createScenery,
+  loadHoop,
+  LOOKS,
+  SUN_DIR,
+  type SceneName,
+} from "./scenery";
 import { paint, outline, PALETTE } from "./paint";
 
 /**
@@ -37,6 +43,8 @@ export type Hoops = {
   ready: Promise<void>;
   shoot: () => void;
   setMuted: (m: boolean) => void;
+  /** Change the light: day, sunset or twilight. */
+  setScene: (name: SceneName) => void;
   redraw: () => void;
   destroy: () => void;
 };
@@ -61,7 +69,12 @@ type V3 = THREE.Vector3;
 export function createHoops(
   canvas: HTMLCanvasElement,
   ev: HoopsEvents,
-  opts: { muted: boolean; reduceMotion: boolean; sideView: boolean },
+  opts: {
+    muted: boolean;
+    reduceMotion: boolean;
+    sideView: boolean;
+    scene: SceneName;
+  },
 ): Hoops {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -78,7 +91,8 @@ export function createHoops(
   const sound = createSound(opts.muted);
 
   // --- lights: low golden-hour sun from ahead-right, cool sky fill ----------
-  scene.add(new THREE.HemisphereLight(0xc9d2de, 0x6c5a4c, 1.5));
+  const hemi = new THREE.HemisphereLight(0xc9d2de, 0x6c5a4c, 1.5);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffd2a0, 2.4);
   sun.position.copy(SUN_DIR).multiplyScalar(30);
   sun.castShadow = true;
@@ -93,9 +107,25 @@ export function createHoops(
   sun.shadow.radius = 3;
   scene.add(sun);
   scene.add(sun.target);
-  scene.fog = new THREE.Fog(HAZE, 120, 1900);
-  const scenery = createScenery(renderer, scene);
-  if (opts.reduceMotion) scenery.settle();
+  const haze = new THREE.Fog(0xd3d3cb, 120, 1900);
+  scene.fog = haze;
+  const scenery = createScenery(
+    renderer,
+    scene,
+    opts.scene,
+    !opts.reduceMotion,
+  );
+  // day, sunset or twilight: the loop, the sky and the light on the court
+  const light = (name: SceneName) => {
+    const l = LOOKS[name];
+    hemi.color.set(l.hemi[0]);
+    hemi.groundColor.set(l.hemi[1]);
+    hemi.intensity = l.hemi[2];
+    sun.color.set(l.sun[0]);
+    sun.intensity = l.sun[1];
+    haze.color.set(l.haze);
+  };
+  light(opts.scene);
 
   const grassSway = { value: 0 };
 
@@ -1190,9 +1220,15 @@ export function createHoops(
     ready: Promise.all([hoopReady, scenery.ready]).then(() => kick()),
     shoot: shootForMe,
     setMuted: (m) => sound.setMuted(m),
+    setScene: (name) => {
+      scenery.setScene(name);
+      light(name);
+      kick();
+    },
     redraw: kick,
     destroy: () => {
       clearTimeout(ringTimer);
+      scenery.dispose();
       cancelAnimationFrame(raf);
       ro.disconnect();
       mo.disconnect();
