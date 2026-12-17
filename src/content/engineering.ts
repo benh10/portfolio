@@ -59,6 +59,24 @@ export const ENG_COMPANIES: EngCompany[] = [
     ],
   },
   {
+    slug: "meta",
+    name: "Meta",
+    years: "2021–2024",
+    role: "Senior Front End Engineer, Messenger and Instagram web",
+    // Inverse of Roblox (Ben Dec 16): white field, Meta blue type.
+    color: "#ffffff",
+    ink: "#0064E0",
+    roleOpacity: 0.55,
+    sections: [
+      { title: "Safer DMs", video: "engineering/meta/safer-dms" },
+      {
+        title: "Encrypted chats, restored with a QR code",
+        video: "engineering/meta/qr-restore",
+      },
+      { title: "Instagram web", video: "engineering/meta/instagram-web" },
+    ],
+  },
+  {
     slug: "oculus",
     name: "Oculus",
     years: "2018–2021",
