@@ -95,20 +95,21 @@ export function TypefaceSpecimen() {
   );
 }
 
-// Ben Dec 17: HD photos (Wikimedia Commons, credited under Inspiration):
-// the Stahl House (Case Study House #22) strip, then the Eames House (#8)
 const HOUSES = [
   {
-    src: "/work/typeface/stahl-01.webp",
-    alt: "The Stahl House's glass corner cantilevered over Los Angeles",
+    src: "/work/typeface/house-1.webp",
+    h: 430,
+    alt: "A Case Study style house behind trees: a glass wall under a flat roof",
   },
   {
-    src: "/work/typeface/stahl-02.webp",
-    alt: "Inside the Stahl House: walls of glass and a flat roof over the city",
+    src: "/work/typeface/house-2.webp",
+    h: 431,
+    alt: "Inside: floor-to-ceiling glass, a stone fireplace and a low flat ceiling",
   },
   {
-    src: "/work/typeface/stahl-03.webp",
-    alt: "The Stahl House pool beside a steel and glass wall",
+    src: "/work/typeface/house-3.webp",
+    h: 453,
+    alt: "A slatted roof on thin steel posts over a terrace",
   },
 ];
 
@@ -141,8 +142,8 @@ function HouseStrip() {
           key={h.src}
           src={h.src}
           alt={h.alt}
-          width={2400}
-          height={1800}
+          width={736}
+          height={h.h}
           className="aspect-[4/3] h-auto w-full object-cover"
         />
       ))}
@@ -183,14 +184,24 @@ function Explainer() {
   );
 }
 
+// Ben Dec 17: his two photos plus two Commons shots (Stahl House #22,
+// Eames House #8), kept small so they sit with the rest
 const PHOTOS = [
+  {
+    src: "house-orange-posts",
+    alt: "Glass house with orange steel posts and a slatted shade roof",
+  },
+  {
+    src: "house-pool",
+    alt: "Brick piers and a flat roof framing a courtyard pool",
+  },
+  {
+    src: "stahl-01",
+    alt: "The Stahl House's glass corner cantilevered over Los Angeles",
+  },
   {
     src: "eames-05",
     alt: "The Eames House: black steel frame with white, blue and red panels",
-  },
-  {
-    src: "eames-03",
-    alt: "The Eames House's long wall of steel-framed glass under eucalyptus",
   },
 ];
 
@@ -199,21 +210,22 @@ function Inspiration() {
   return (
     <section aria-label="Inspiration" className="flex flex-col gap-(--bm-gap)">
       <HouseStrip />
-      <div className="grid grid-cols-2 gap-(--bm-gap)">
+      <div className="grid grid-cols-2 gap-(--bm-gap) md:grid-cols-4">
         {PHOTOS.map((p) => (
           <Image
             key={p.src}
             src={`/work/typeface/${p.src}.webp`}
             alt={p.alt}
-            width={2400}
-            height={1800}
-            className="h-auto w-full"
+            width={960}
+            height={720}
+            sizes="(min-width: 768px) 25vw, 50vw"
+            className="aspect-[4/3] h-auto w-full object-cover"
           />
         ))}
       </div>
       <p className="text-[13px] text-ink/50">
-        Stahl House (Case Study House #22) and Eames House (#8). Photos by Kyle
-        and edward stojakovic, CC BY 2.0, via{" "}
+        Stahl House (Case Study House #22) and Eames House (#8) photos by Kyle,
+        CC BY 2.0, via{" "}
         <a
           className="underline"
           href="https://commons.wikimedia.org/wiki/Category:Case_Study_Houses"
