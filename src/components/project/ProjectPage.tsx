@@ -416,7 +416,7 @@ function SquareLoop({ src, image }: { src: string; image: Img }) {
 
 // End-of-page buttons (Ben Dec 15): Back on the left, the next project on
 // the right, the same size and style.
-const NAV_BUTTON =
+export const NAV_BUTTON =
   "group flex items-center gap-[0.45em] rounded-[6px] bg-ink/[0.05] px-[0.5em] py-[0.4em] font-headline text-(length:--bm-title) leading-none font-extrabold uppercase transition-colors hover:bg-ink/[0.1]";
 
 /**

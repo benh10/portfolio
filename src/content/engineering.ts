@@ -1,0 +1,70 @@
+/**
+ * Past engineering work (Ben Dec 17): one page per company (/roblox, /meta,
+ * /oculus), all behind the NDA lock (src/nda.ts). Each page is a cover on the
+ * company's color, then one silent looping demo per topic. The demos come
+ * through the HD asset pipeline by id (scripts/assets/publish.py, with
+ * "poster": "auto"), never as loose files in public/.
+ *
+ * Copy rules: Ben's words only, no internal codenames, colleague names or
+ * internal metrics.
+ */
+import { asset, assetSrc } from "@/content/assets";
+
+export type EngSection = {
+  title: string;
+  /** Asset id of the video; its poster is "<id>-poster". */
+  video: string;
+  /** Short grey line under the video, e.g. a stand-in warning. */
+  note?: string;
+  /** License credit for art in the video (e.g. CC BY). */
+  credit?: { text: string; href?: string };
+};
+
+export type EngCompany = {
+  slug: string;
+  name: string;
+  years: string;
+  role: string;
+  /** Cover field color and its text color (the deck covers). */
+  color: string;
+  ink: string;
+  /** Role line opacity on the cover (deck: 55% white on Roblox). */
+  roleOpacity?: number;
+  sections: EngSection[];
+};
+
+export const ENG_COMPANIES: EngCompany[] = [
+  {
+    slug: "roblox",
+    name: "Roblox",
+    years: "2025–2026",
+    role: "Senior Front End Engineer, Discovery UX",
+    color: "#335FFF",
+    ink: "#ffffff",
+    roleOpacity: 0.55,
+    sections: [
+      {
+        title: "Server-driven UI",
+        video: "engineering/roblox/server-driven-ui",
+        note: "Stand-in UI: the iPad and TV screens are placeholders, not the shipped layouts.",
+      },
+      {
+        title: "Badges and events",
+        video: "engineering/roblox/badges-events",
+      },
+      {
+        title: "Home and game page videos",
+        video: "engineering/roblox/home-game-videos",
+      },
+    ],
+  },
+];
+
+export function engCompany(slug: string) {
+  return ENG_COMPANIES.find((c) => c.slug === slug);
+}
+
+export function engVideo(id: string) {
+  const v = asset(id);
+  return { src: v.src, poster: assetSrc(`${id}-poster`), w: v.w, h: v.h };
+}
