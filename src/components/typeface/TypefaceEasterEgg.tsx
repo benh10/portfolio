@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { CAP, GLYPHS } from "./glyphs";
 import { TF_ACCENT as ACCENT, TypeWord } from "./TypeWord";
 
 /**
@@ -87,7 +88,7 @@ export function TypefaceEasterEgg({
         onBlur={hide}
         data-track="Easter egg"
         data-track-link="Typeface"
-        className="group inline cursor-pointer text-ink underline decoration-dotted decoration-[0.08em] underline-offset-[0.14em] hover:decoration-solid"
+        className="group inline cursor-pointer whitespace-nowrap text-ink underline decoration-dotted decoration-[0.08em] underline-offset-[0.14em] hover:decoration-solid"
         style={{ textDecorationColor: ACCENT }}
       >
         {children}
@@ -121,26 +122,25 @@ export function TypefaceEasterEgg({
 }
 
 /**
- * The hint: a tiny house in the typeface's own parts (a thick wall, a post
- * and a flat roof). On hover the roof slides out into a cantilever.
+ * The hint: one letter of the typeface, tiny, in the accent color (Ben Dec
+ * 17: "pick another letter for the little icon", was a C-like roof mark).
  */
-function RoofGlyph() {
+function RoofGlyph({ ch = "A" }: { ch?: string }) {
+  const g = GLYPHS[ch];
   return (
     <svg
-      viewBox="0 0 24 16"
-      className="ml-[0.12em] inline-block h-[0.42em] w-[0.63em] -translate-y-[0.6em] align-baseline"
+      viewBox={`0 0 ${g.width} ${CAP}`}
+      className="ml-[0.14em] inline-block h-[0.52em] w-auto -translate-y-[0.6em] align-baseline transition-transform duration-300 group-hover:-translate-y-[0.75em] motion-reduce:transition-none"
       aria-hidden="true"
     >
       <g fill={ACCENT}>
-        <rect x="1" y="3" width="6" height="13" />
-        <rect x="17" y="3" width="1.6" height="13" />
-        <rect
-          x="1"
-          y="2"
-          width="18"
-          height="2"
-          className="origin-left transition-transform duration-300 group-hover:scale-x-[1.28] motion-reduce:transition-none"
-        />
+        {g.parts.map((p, i) =>
+          p.kind === "strut" ? (
+            <polygon key={i} points={p.points.map((q) => q.join(",")).join(" ")} />
+          ) : (
+            <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} />
+          ),
+        )}
       </g>
     </svg>
   );
