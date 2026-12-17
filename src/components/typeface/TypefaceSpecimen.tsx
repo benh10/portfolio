@@ -80,9 +80,10 @@ function Lines({
  */
 export function TypefaceSpecimen() {
   return (
-    <div className="flex flex-col gap-[max(80px,9vw)]">
+    <div className="flex flex-col gap-[max(40px,4.4vw)]">
       <Cover />
       <Explainer />
+      <HouseStrip />
       <Inspiration />
       <Final />
       <TypeBento />
@@ -115,32 +116,35 @@ const HOUSES = [
 function Cover() {
   const [ref, round] = useInView<HTMLElement>();
   const [again, setAgain] = useState(0);
+  // Ben Dec 17: the hero sits on a brand color, letters stay black
   return (
     <section
       ref={ref}
       aria-label="Case Study"
-      className="flex flex-col gap-[max(40px,5vw)]"
+      onClick={() => setAgain((n) => n + 1)}
+      className="px-[max(20px,3.4vw)] py-[max(40px,5vw)] text-[#111]"
+      style={{ background: TF_ORANGE }}
     >
-      <div
-        onClick={() => setAgain((n) => n + 1)}
-        className="min-h-[calc(70svh-80px)] content-center text-ink"
-      >
-        <h1 className="sr-only">Case Study, a typeface</h1>
-        <Lines lines={["CASE", "STUDY"]} replay={`${round}-${again}`} />
-      </div>
-      <div className="grid grid-cols-3 gap-(--bm-gap)">
-        {HOUSES.map((h, i) => (
-          <Image
-            key={h.src}
-            src={h.src}
-            alt={h.alt}
-            width={736}
-            height={h.h}
-            priority={i === 0}
-            className="aspect-[4/3] h-auto w-full object-cover"
-          />
-        ))}
-      </div>
+      <h1 className="sr-only">Case Study, a typeface</h1>
+      <Lines lines={["CASE", "STUDY"]} replay={`${round}-${again}`} />
+    </section>
+  );
+}
+
+/** The houses it comes from, in one strip under the explainer. */
+function HouseStrip() {
+  return (
+    <section aria-label="Case Study Houses" className="grid grid-cols-3 gap-(--bm-gap)">
+      {HOUSES.map((h) => (
+        <Image
+          key={h.src}
+          src={h.src}
+          alt={h.alt}
+          width={736}
+          height={h.h}
+          className="aspect-[4/3] h-auto w-full object-cover"
+        />
+      ))}
     </section>
   );
 }
