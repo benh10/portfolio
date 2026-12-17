@@ -461,7 +461,7 @@ export const PROJECTS: Project[] = [
     title: "Keen Dog Treats",
     blurb: "Packaging and a website for Melbourne dog treats.",
     summary:
-      "Human-grade, organic dog treats baked in Melbourne by a lowbrow artist and baker, who first made them for his rescue dog, Billie.",
+      "Human-grade, organic dog treats baked in Melbourne by an artist and baker, who first made them for his rescue dog, Billie.",
     color: "#e8702a",
     accent: { light: "#e8702a", dark: "#f08a4b" },
     liveSite: {

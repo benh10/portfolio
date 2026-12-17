@@ -86,7 +86,8 @@ function Overview({
 }) {
   // With a challenge-slide opening the question leaves the cards.
   const question = opening ? undefined : brief?.question;
-  const challenge = opening && brief?.question && (
+  const simple = opening === "d" || opening === "e";
+  const challenge = opening && !simple && brief?.question && (
     <Challenge
       project={project}
       question={brief.question}
@@ -119,12 +120,20 @@ function Overview({
           </p>
         </div>
       ) : null}
+      {simple && (
+        <Intro
+          project={project}
+          question={brief?.question}
+          highlight={brief?.highlight}
+          split={opening === "e"}
+        />
+      )}
       {challenge}
       {image}
       <div
-        className={`imm-pad grid gap-(--bm-gap) ${opening === "c" ? "" : question ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+        className={`imm-pad grid gap-(--bm-gap) ${opening === "c" || simple ? "" : question ? "md:grid-cols-3" : "md:grid-cols-2"}`}
       >
-        {opening !== "c" && (
+        {opening !== "c" && !simple && (
           <div
             className={card}
             style={{ "--delay": "0.15s" } as React.CSSProperties}
@@ -184,7 +193,7 @@ function Overview({
   );
 }
 
-type Opening = "a" | "b" | "c";
+type Opening = "a" | "b" | "c" | "d" | "e";
 
 /**
  * The deck's challenge slide on the site: the question set large, its key
@@ -237,6 +246,54 @@ function Challenge({
           </>
         )}
       </h2>
+    </section>
+  );
+}
+
+/**
+ * Simple intro (Ben Dec 16, 11:14 PM: "intro the company then ask the
+ * question in a simple way"): who the client is, then the question, both
+ * plain text at the lead size; the deck's highlight in the brand color.
+ */
+function Intro({
+  project,
+  question,
+  highlight,
+  split,
+}: {
+  project: Project;
+  question?: string;
+  highlight?: string;
+  split: boolean;
+}) {
+  const at = question && highlight ? question.indexOf(highlight) : -1;
+  const acc = (project.accent ?? { dark: project.color }).dark;
+  const LEADS =
+    "text-[clamp(20px,1.9vw,36px)] leading-[1.2] font-medium tracking-[-0.02em]";
+  return (
+    <section
+      aria-label="Introduction"
+      className={`imm-pad load-in grid gap-[max(24px,2.4vw)] py-[max(28px,3.6vw)] ${split ? "md:grid-cols-2 md:gap-x-[max(32px,4vw)]" : ""}`}
+    >
+      <div className="flex max-w-[24em] flex-col gap-[0.3em]">
+        <h1 className={`${LEADS} text-ink`}>{project.title}</h1>
+        <p className={`${LEADS} text-ink-secondary`}>{project.summary}</p>
+      </div>
+      {question && (
+        <p className={`max-w-[24em] ${LEADS} text-ink`}>
+          {at < 0 ? (
+            question
+          ) : (
+            <>
+              {question.slice(0, at)}
+              <span className="font-bold" style={{ color: acc }}>
+                {highlight}
+              </span>
+              {question.slice(at + highlight!.length)}
+            </>
+          )}
+        </p>
+      )}
     </section>
   );
 }
