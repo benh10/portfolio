@@ -163,7 +163,7 @@ export const PROJECTS: Project[] = [
       "Keep It Moving: a flash-lit night shot of one player dribbling, legs and ball trailing light",
     ),
     title: "Soccer Fours",
-    blurb: "A new brand for a San Francisco 4v4 pickup soccer club.",
+    blurb: "A rebrand for a San Francisco 4v4 pickup soccer club.",
     summary:
       "A nonprofit 4v4 pickup soccer organization in San Francisco, established in 2008 due to a lack of night time pickup options in the city.",
     color: "#2f4bff",
