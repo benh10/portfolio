@@ -1,7 +1,8 @@
 /**
  * Hoops sound effects, synthesized with Web Audio (no sound files, so
  * nothing to license): the throw whoosh, net swish, net rattle, rim clank,
- * backboard thud and floor bounce. Each is built the way the real sound is
+ * backboard thud and court bounce, plus a quiet outdoor bed (wind over the
+ * hill and a far-off foghorn now and then). Each is built the way the real sound is
  * made: a swish is many tiny brushes of cord on cord, a rim is a ringing
  * steel hoop with a few inharmonic modes. The audio context starts on the
  * player's first gesture, as browsers require.
@@ -26,6 +27,8 @@ export function createSound(muted: boolean): HoopsSound {
   let isMuted = muted;
   let lastRim = 0;
   let lastRattle = 0;
+  let amb: GainNode | null = null;
+  let hornTimer = 0;
 
   const unlock = () => {
     if (!ctx) {
@@ -45,21 +48,79 @@ export function createSound(muted: boolean): HoopsSound {
       noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      // a small gym: short, bright, decaying noise impulse response
-      const len = Math.floor(ctx.sampleRate * 0.9);
+      // outdoors: a soft, open decay (a little bounce off the houses)
+      const len = Math.floor(ctx.sampleRate * 1.4);
       const ir = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
         const b = ir.getChannelData(ch);
         for (let i = 0; i < len; i++)
-          b[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * 0.5;
+          b[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4.5) * 0.5;
       }
       verb = ctx.createConvolver();
       verb.buffer = ir;
       const wet = ctx.createGain();
-      wet.gain.value = 0.22;
+      wet.gain.value = 0.14;
       verb.connect(wet).connect(comp);
+      startAmbience(ctx, comp);
     }
     if (ctx.state === "suspended") void ctx.resume();
+  };
+
+  /** Wind over the hill, and a foghorn somewhere out past the ridge. */
+  const startAmbience = (c: AudioContext, dest: AudioNode) => {
+    amb = c.createGain();
+    amb.gain.value = isMuted ? 0 : 1;
+    amb.connect(dest);
+    // wind: looped noise, low-passed, its level and color breathing slowly
+    const src = c.createBufferSource();
+    src.buffer = noise;
+    src.loop = true;
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 380;
+    lp.Q.value = 0.4;
+    const level = c.createGain();
+    level.gain.value = 0.035;
+    const lfo = c.createOscillator();
+    lfo.frequency.value = 0.06;
+    const lfoAmt = c.createGain();
+    lfoAmt.gain.value = 0.02;
+    lfo.connect(lfoAmt).connect(level.gain);
+    const lfo2 = c.createOscillator();
+    lfo2.frequency.value = 0.037;
+    const lfo2Amt = c.createGain();
+    lfo2Amt.gain.value = 140;
+    lfo2.connect(lfo2Amt).connect(lp.frequency);
+    src.connect(lp).connect(level).connect(amb);
+    src.start();
+    lfo.start();
+    lfo2.start();
+    // foghorn: a low two-tone call, very far away, every half minute or so
+    const horn = () => {
+      if (!ctx || !amb) return;
+      const t = c.currentTime + 0.05;
+      const call = (f: number, at: number, dur: number) => {
+        const o = c.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = f;
+        const f1 = c.createBiquadFilter();
+        f1.type = "lowpass";
+        f1.frequency.value = 520;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(0.022, at + 0.5);
+        g.gain.setValueAtTime(0.022, at + dur - 0.6);
+        g.gain.linearRampToValueAtTime(0, at + dur + 0.9);
+        o.connect(f1).connect(g).connect(amb!);
+        if (verb) g.connect(verb);
+        o.start(at);
+        o.stop(at + dur + 1);
+      };
+      call(186, t, 1.6);
+      call(148, t + 1.7, 2.2);
+      hornTimer = window.setTimeout(horn, 28000 + Math.random() * 24000);
+    };
+    hornTimer = window.setTimeout(horn, 6000);
   };
 
   const ready = () => (!isMuted && ctx && out && noise ? ctx : null);
@@ -149,6 +210,7 @@ export function createSound(muted: boolean): HoopsSound {
     unlock,
     setMuted: (m) => {
       isMuted = m;
+      if (amb && ctx) amb.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.2);
     },
     whoosh: (power) =>
       grain(0, "bandpass", 380, 0.9, 0.1 * clamp(power), 0.07, 0.24, 1400),
@@ -244,10 +306,11 @@ export function createSound(muted: boolean): HoopsSound {
     bounce: (hit) => {
       const v = clamp(hit);
       ballHit(v);
-      // hardwood under it
+      // the court slab under it
       mode(0, 62, 0.4 * v, 0.12, 0.8);
     },
     close: () => {
+      clearTimeout(hornTimer);
       void ctx?.close();
       ctx = null;
     },

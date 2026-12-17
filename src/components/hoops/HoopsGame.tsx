@@ -75,8 +75,11 @@ export function HoopsGame() {
         },
         { muted: mutedRef.current, reduceMotion, sideView: !touch },
       );
-      setLoaded(true);
-      canvas.focus({ preventScroll: true });
+      game.current.ready.then(() => {
+        if (!alive) return;
+        setLoaded(true);
+        canvas.focus({ preventScroll: true });
+      });
     });
     return () => {
       alive = false;
@@ -144,7 +147,7 @@ export function HoopsGame() {
           </div>
         )}
         <p
-          className={`pointer-events-none absolute top-3 left-3 max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-ink-secondary transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
+          className={`pointer-events-none absolute top-3 left-3 max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
         >
           {touch
             ? "Flick the ball up at the hoop."
@@ -154,7 +157,7 @@ export function HoopsGame() {
           <p
             key={call.n}
             aria-live="polite"
-            className="hoops-call pointer-events-none absolute inset-x-0 top-[12%] text-center font-headline text-[clamp(40px,6vw,96px)] leading-none font-extrabold uppercase"
+            className="hoops-call pointer-events-none absolute inset-x-0 top-[14%] text-center font-headline text-[clamp(28px,3.6vw,56px)] leading-none font-bold text-white uppercase [text-shadow:0_2px_16px_rgba(0,0,0,0.35)]"
           >
             {call.text}
           </p>

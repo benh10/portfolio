@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
+import { createScenery, loadHoop, HAZE, SUN_DIR } from "./scenery";
 
 /**
  * Hoops 3D: a basketball shootaround in three.js, loaded only when the court
@@ -17,6 +18,8 @@ export type HoopsEvents = {
 };
 
 export type Hoops = {
+  /** Resolves once the hoop model and scenery have loaded. */
+  ready: Promise<void>;
   shoot: () => void;
   setMuted: (m: boolean) => void;
   redraw: () => void;
@@ -47,178 +50,164 @@ export function createHoops(
   ev: HoopsEvents,
   opts: { muted: boolean; reduceMotion: boolean; sideView: boolean },
 ): Hoops {
-  const css = (name: string, fb: string) =>
-    getComputedStyle(canvas).getPropertyValue(name).trim() || fb;
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    logarithmicDepthBuffer: true,
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 60);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 8000);
   const sound = createSound(opts.muted);
 
-  // --- lights ---------------------------------------------------------------
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x888070, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.position.set(2.5, 8, 5);
+  // --- lights: low golden-hour sun from ahead-right, cool sky fill ----------
+  scene.add(new THREE.HemisphereLight(0xc4d2e0, 0x5a6052, 1.6));
+  const sun = new THREE.DirectionalLight(0xffcf9c, 2.6);
+  sun.position.copy(SUN_DIR).multiplyScalar(30);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -10;
-  sun.shadow.camera.right = 10;
-  sun.shadow.camera.top = 10;
-  sun.shadow.camera.bottom = -10;
-  sun.shadow.camera.far = 30;
-  sun.shadow.radius = 4;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -14;
+  sun.shadow.camera.right = 14;
+  sun.shadow.camera.top = 14;
+  sun.shadow.camera.bottom = -14;
+  sun.shadow.camera.far = 70;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 3;
   scene.add(sun);
+  scene.add(sun.target);
+  scene.fog = new THREE.Fog(HAZE, 120, 1900);
+  const scenery = createScenery(renderer, scene);
 
-  // --- floor: page color, court lines, a shadow catcher -----------------------
-  // A quiet gym to ground the hoop: maple planks (toned toward the page), a
-  // back wall with tall panels and a padded base, catching the hoop's shadow.
-  const floorMat = new THREE.MeshBasicMaterial({ map: plankTexture() });
-  floorMat.map!.wrapS = floorMat.map!.wrapT = THREE.RepeatWrapping;
-  floorMat.map!.repeat.set(50, 50);
-  const WALL_Z = BOARD_Z - 3.4;
-  const wallMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(200, 14), wallMat);
-  wall.position.set(0, 7, WALL_Z);
-  wall.receiveShadow = true;
-  scene.add(wall);
-  const padMat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(200, 1.5, 0.08), padMat);
-  pad.position.set(0, 0.75, WALL_Z + 0.04);
-  pad.receiveShadow = true;
-  scene.add(pad);
-  const seamMat = new THREE.LineBasicMaterial({ transparent: true });
-  const seamPts: THREE.Vector3[] = [];
-  for (let x = -96; x <= 96; x += 2.4) {
-    seamPts.push(
-      new THREE.Vector3(x, 1.5, WALL_Z + 0.01),
-      new THREE.Vector3(x, 14, WALL_Z + 0.01),
-    );
-  }
-  seamPts.push(
-    new THREE.Vector3(-100, 6.2, WALL_Z + 0.01),
-    new THREE.Vector3(100, 6.2, WALL_Z + 0.01),
+  // --- court: green park asphalt, white lines, a chain-link fence -----------
+  const BASE = BOARD_Z - 1.2; // baseline
+  const COURT_HALF_W = 7.6;
+  const FENCE = { back: BASE - 2.6, side: COURT_HALF_W + 2.2, front: 26 };
+  const surface = new THREE.Mesh(
+    new THREE.PlaneGeometry(FENCE.side * 2 + 1, FENCE.front - FENCE.back + 1),
+    new THREE.MeshStandardMaterial({ map: asphaltTexture(), roughness: 0.92 }),
   );
-  scene.add(
-    new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints(seamPts),
-      seamMat,
-    ),
-  );
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
-  const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(30, 30),
-    new THREE.ShadowMaterial({ opacity: 0.22 }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.002;
-  shadow.receiveShadow = true;
-  scene.add(shadow);
+  surface.material.map!.wrapS = surface.material.map!.wrapT =
+    THREE.RepeatWrapping;
+  surface.material.map!.repeat.set(6, 8);
+  surface.rotation.x = -Math.PI / 2;
+  surface.position.set(0, 0, (FENCE.front + FENCE.back) / 2);
+  surface.receiveShadow = true;
+  scene.add(surface);
 
-  const lineMat = new THREE.LineBasicMaterial({ transparent: true });
-  const courtLines = new THREE.Group();
-  const addLine = (pts: [number, number][]) => {
-    const g = new THREE.BufferGeometry().setFromPoints(
-      pts.map(([x, z]) => new THREE.Vector3(x, 0.004, z)),
-    );
-    courtLines.add(new THREE.Line(g, lineMat));
+  // painted lines as thin flat ribbons (5 cm), so they hold up close
+  const linePaint = new THREE.MeshStandardMaterial({
+    color: "#eeece4",
+    roughness: 0.8,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const ribbon = (pts: [number, number][], w = 0.05) => {
+    const pos: number[] = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, z0] = pts[i];
+      const [x1, z1] = pts[i + 1];
+      const l = Math.hypot(x1 - x0, z1 - z0) || 1;
+      const nx = (-(z1 - z0) / l) * (w / 2);
+      const nz = ((x1 - x0) / l) * (w / 2);
+      pos.push(
+        x0 - nx, 0.003, z0 - nz, x1 - nx, 0.003, z1 - nz, x1 + nx, 0.003, z1 + nz,
+        x0 - nx, 0.003, z0 - nz, x1 + nx, 0.003, z1 + nz, x0 + nx, 0.003, z0 + nz,
+      );
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, linePaint);
+    m.receiveShadow = true;
+    scene.add(m);
   };
-  // lane, free-throw circle, three-point arc, baseline
-  const base = BOARD_Z - 1.2;
-  addLine([
-    [-2.45, base],
-    [-2.45, 4.6],
-    [2.45, 4.6],
-    [2.45, base],
-  ]);
-  const arc = (r: number, cz: number, a0: number, a1: number) => {
+  const arcAt = (r: number, cz: number, a0: number, a1: number) => {
     const pts: [number, number][] = [];
     for (let i = 0; i <= 48; i++) {
       const a = a0 + ((a1 - a0) * i) / 48;
       pts.push([Math.sin(a) * r, cz + Math.cos(a) * r]);
     }
-    addLine(pts);
+    return pts;
   };
-  arc(1.8, 4.6, -Math.PI / 2, Math.PI / 2);
-  arc(6.75, 0, -1.35, 1.35);
-  addLine([
-    [-9, base],
-    [9, base],
+  // lane, free-throw circle, three-point arc, baseline + sidelines
+  ribbon([
+    [-2.45, BASE],
+    [-2.45, 4.6],
+    [2.45, 4.6],
+    [2.45, BASE],
   ]);
-  scene.add(courtLines);
+  ribbon(arcAt(1.8, 4.6, -Math.PI / 2, Math.PI / 2));
+  ribbon([[-6.6, BASE], ...arcAt(6.75, 0, -1.33, 1.33), [6.6, BASE]]);
+  ribbon([
+    [-COURT_HALF_W, 24],
+    [-COURT_HALF_W, BASE],
+    [COURT_HALF_W, BASE],
+    [COURT_HALF_W, 24],
+  ]);
 
-  // --- hoop: pole, backboard, rim --------------------------------------------
-  const inkMat = new THREE.MeshStandardMaterial({ roughness: 0.6 });
-  const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.07, BOARD_BOTTOM + 0.5, 16),
-    inkMat,
-  );
-  pole.position.set(0, (BOARD_BOTTOM + 0.5) / 2, BOARD_Z - 1.0);
-  pole.castShadow = true;
-  scene.add(pole);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.0), inkMat);
-  arm.position.set(0, BOARD_BOTTOM + 0.4, BOARD_Z - 0.53);
-  scene.add(arm);
-
-  const boardMat = new THREE.MeshStandardMaterial({
-    transparent: true,
-    opacity: 0.16,
-    roughness: 0.1,
-    metalness: 0,
+  // chain-link fence: posts, a top rail, and see-through mesh
+  const fenceH = 3.6;
+  const steel = new THREE.MeshStandardMaterial({
+    color: "#5b605c",
+    roughness: 0.5,
+    metalness: 0.7,
   });
-  const board = new THREE.Mesh(
-    new THREE.BoxGeometry(BOARD_W, BOARD_H, 0.03),
-    boardMat,
-  );
-  board.position.set(0, BOARD_BOTTOM + BOARD_H / 2, BOARD_Z - 0.015);
-  scene.add(board);
-  const boardEdgeMat = new THREE.LineBasicMaterial();
-  const boardEdges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(board.geometry),
-    boardEdgeMat,
-  );
-  boardEdges.position.copy(board.position);
-  scene.add(boardEdges);
-  // the shooter's square, as a flat frame on the glass
-  const square = new THREE.Mesh(
-    frameGeometry(0.59, 0.45, 0.05),
-    new THREE.MeshBasicMaterial({ color: ORANGE }),
-  );
-  square.position.set(0, RIM_Y + 0.15 + 0.225, BOARD_Z + 0.002);
-  scene.add(square);
-  // board border, thick
-  const border = new THREE.Mesh(
-    frameGeometry(BOARD_W, BOARD_H, 0.05),
-    new THREE.MeshBasicMaterial(),
-  );
-  border.position.set(0, board.position.y, BOARD_Z + 0.002);
-  scene.add(border);
+  const linkTex = chainLinkTexture();
+  const fenceRun = (x0: number, z0: number, x1: number, z1: number) => {
+    const l = Math.hypot(x1 - x0, z1 - z0);
+    const t = linkTex.clone();
+    t.repeat.set(l / 0.12, fenceH / 0.12);
+    t.needsUpdate = true;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(l, fenceH),
+      new THREE.MeshStandardMaterial({
+        map: t,
+        color: "#8a8f8b",
+        metalness: 0.6,
+        roughness: 0.45,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    mesh.position.set((x0 + x1) / 2, fenceH / 2, (z0 + z1) / 2);
+    mesh.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+    scene.add(mesh);
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.02, 0.02, l, 8),
+      steel,
+    );
+    rail.rotation.z = Math.PI / 2;
+    rail.rotation.y = mesh.rotation.y;
+    rail.position.set(mesh.position.x, fenceH, mesh.position.z);
+    scene.add(rail);
+    const posts = Math.ceil(l / 3);
+    for (let i = 0; i <= posts; i++) {
+      const f = i / posts;
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.032, 0.032, fenceH + 0.05, 10),
+        steel,
+      );
+      post.position.set(x0 + (x1 - x0) * f, fenceH / 2, z0 + (z1 - z0) * f);
+      post.castShadow = true;
+      scene.add(post);
+    }
+  };
+  fenceRun(-FENCE.side, FENCE.front, -FENCE.side, FENCE.back);
+  fenceRun(-FENCE.side, FENCE.back, FENCE.side, FENCE.back);
+  fenceRun(FENCE.side, FENCE.back, FENCE.side, FENCE.front);
 
-  const rimMat = new THREE.MeshStandardMaterial({
-    color: ORANGE,
-    roughness: 0.35,
-    metalness: 0.3,
+  // --- hoop: a model built in Blender (gooseneck pole, steel board, rim) ----
+  // Physics below uses the same numbers the model was built to.
+  const POLE_Z = BOARD_Z - 1.15;
+  const hoopReady = loadHoop().then((h) => {
+    scene.add(h);
   });
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(RIM_R, RIM_TUBE * 1.6, 10, 48),
-    rimMat,
-  );
-  rim.rotation.x = Math.PI / 2;
-  rim.position.set(0, RIM_Y, 0);
-  rim.castShadow = true;
-  scene.add(rim);
-  const bracket = new THREE.Mesh(
-    new THREE.BoxGeometry(0.12, 0.03, -BOARD_Z - RIM_R),
-    rimMat,
-  );
-  bracket.position.set(0, RIM_Y - 0.01, BOARD_Z + (-BOARD_Z - RIM_R) / 2);
-  scene.add(bracket);
 
   // --- net: verlet cloth -----------------------------------------------------
   const netN = NET_STRANDS * NET_ROWS;
@@ -599,13 +588,13 @@ export function createHoops(
     }
     // pole
     const px = ball.p.x;
-    const pz = ball.p.z - pole.position.z;
+    const pz = ball.p.z - POLE_Z;
     const pd = Math.hypot(px, pz);
     if (pd < BALL_R + 0.07 && ball.p.y < BOARD_BOTTOM) {
       const nx = px / pd;
       const nz = pz / pd;
       ball.p.x = nx * (BALL_R + 0.07);
-      ball.p.z = pole.position.z + nz * (BALL_R + 0.07);
+      ball.p.z = POLE_Z + nz * (BALL_R + 0.07);
       const vn = ball.v.x * nx + ball.v.z * nz;
       if (vn < 0) {
         ball.v.x -= 1.5 * vn * nx;
@@ -694,48 +683,24 @@ export function createHoops(
     }
     chargeTick(now);
     writeNet();
+    if (ambient) scenery.update(now / 1000);
     renderer.render(scene, camera);
     updateArc();
-    if (flying || netEnergy > 1e-7 || drag || charge) kick();
+    // the fog keeps drifting while the court is open (not with reduced motion)
+    if (flying || netEnergy > 1e-7 || drag || charge || ambient) kick();
     else last = 0;
   };
+  const ambient = !opts.reduceMotion;
   const kick = () => {
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
   // --- theme + size ----------------------------------------------------------
+  // The court is outdoors in both themes; only the dotted arc and the net
+  // stay plain white like the painted lines.
   const applyTheme = () => {
-    const page = new THREE.Color(css("--color-page", "#0e0e0e"));
-    const ink = new THREE.Color(css("--color-ink", "#f4f1ea"));
-    const dark = page.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
-    scene.background = page;
-    scene.fog = new THREE.Fog(page, 24, 70);
-    const tone = (c: THREE.Color, amt: number) => page.clone().lerp(c, amt);
-    floorMat.color.copy(tone(new THREE.Color("#c98a4b"), dark ? 0.16 : 0.22));
-    wallMat.color.copy(tone(ink, dark ? 0.06 : 0.05));
-    padMat.color.copy(tone(ink, dark ? 0.14 : 0.3));
-    // in light mode, lift the wall back up to paper so it doesn't go grey
-    wallMat.emissive.copy(
-      dark ? new THREE.Color(0) : wallMat.color.clone().multiplyScalar(0.55),
-    );
-    padMat.emissive.copy(
-      dark ? new THREE.Color(0) : padMat.color.clone().multiplyScalar(0.4),
-    );
-    seamMat.color.copy(ink);
-    seamMat.opacity = 0.07;
-    lineMat.color.copy(ink);
-    arcMat.color.copy(ink);
-    lineMat.opacity = 0.18;
-    inkMat.color.copy(ink);
-    boardMat.color.copy(
-      dark ? new THREE.Color("#ffffff") : new THREE.Color("#dfe7ea"),
-    );
-    boardEdgeMat.color.copy(ink);
-    (border.material as THREE.MeshBasicMaterial).color.copy(ink);
-    netMat.color.copy(
-      dark ? new THREE.Color("#f4f1ea") : new THREE.Color("#121212"),
-    );
-    (shadow.material as THREE.ShadowMaterial).opacity = dark ? 0.5 : 0.2;
+    arcMat.color.set("#ffffff");
+    netMat.color.set("#f4f1ea");
   };
   const resize = () => {
     const w = canvas.clientWidth;
@@ -958,6 +923,7 @@ export function createHoops(
   writeNet();
 
   return {
+    ready: Promise.all([hoopReady, scenery.ready]).then(() => kick()),
     shoot: shootForMe,
     setMuted: (m) => sound.setMuted(m),
     redraw: kick,
@@ -985,61 +951,6 @@ export function createHoops(
 
 function pick<T>(a: T[]): T {
   return a[Math.floor(Math.random() * a.length)];
-}
-
-/** A flat rectangular frame of width w, height h and bar thickness t. */
-function frameGeometry(w: number, h: number, t: number) {
-  const s = new THREE.Shape();
-  s.moveTo(-w / 2, -h / 2);
-  s.lineTo(w / 2, -h / 2);
-  s.lineTo(w / 2, h / 2);
-  s.lineTo(-w / 2, h / 2);
-  s.closePath();
-  const hole = new THREE.Path();
-  hole.moveTo(-w / 2 + t, -h / 2 + t);
-  hole.lineTo(-w / 2 + t, h / 2 - t);
-  hole.lineTo(w / 2 - t, h / 2 - t);
-  hole.lineTo(w / 2 - t, -h / 2 + t);
-  hole.closePath();
-  s.holes.push(hole);
-  return new THREE.ShapeGeometry(s);
-}
-
-/** Faint maple planks: long boards with soft grain, mostly white so the
- * floor color shows through. */
-function plankTexture() {
-  const S = 512;
-  const c = document.createElement("canvas");
-  c.width = c.height = S;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#ffffff";
-  g.fillRect(0, 0, S, S);
-  const boards = 8;
-  const bw = S / boards;
-  for (let i = 0; i < boards; i++) {
-    const shade = 242 + Math.floor(Math.random() * 12);
-    g.fillStyle = `rgb(${shade},${shade},${shade})`;
-    g.fillRect(i * bw, 0, bw, S);
-    // grain
-    for (let k = 0; k < 14; k++) {
-      g.strokeStyle = `rgba(0,0,0,${0.02 + Math.random() * 0.03})`;
-      g.lineWidth = 1;
-      g.beginPath();
-      const x = i * bw + Math.random() * bw;
-      g.moveTo(x, 0);
-      g.bezierCurveTo(x + 4, S * 0.3, x - 4, S * 0.6, x + 2, S);
-      g.stroke();
-    }
-    // board joints
-    g.fillStyle = "rgba(0,0,0,0.07)";
-    g.fillRect(i * bw, 0, 1.5, S);
-    const end = Math.random() * S;
-    g.fillRect(i * bw, end, bw, 1.5);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
 }
 
 /**
@@ -1147,4 +1058,60 @@ function ballTextures() {
     return t;
   };
   return { map: tex(cc, true), bump: tex(bc, false), rough: tex(rc, false) };
+}
+
+/** Park court acrylic: deep green with a fine grit and faint wear. */
+function asphaltTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#33463f";
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 9000; i++) {
+    const v = Math.random();
+    g.fillStyle =
+      v < 0.5
+        ? `rgba(20,30,26,${0.25 * Math.random()})`
+        : `rgba(120,140,128,${0.18 * Math.random()})`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 1.2, 1.2);
+  }
+  for (let i = 0; i < 14; i++) {
+    g.fillStyle = `rgba(160,170,160,${0.035 * Math.random()})`;
+    g.beginPath();
+    g.ellipse(
+      Math.random() * 256,
+      Math.random() * 256,
+      20 + Math.random() * 50,
+      10 + Math.random() * 30,
+      Math.random() * 3,
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** One diamond of chain-link wire, tiled across the fence. */
+function chainLinkTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  g.strokeStyle = "#fff";
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(0, 32);
+  g.lineTo(32, 0);
+  g.lineTo(64, 32);
+  g.lineTo(32, 64);
+  g.closePath();
+  g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
 }
