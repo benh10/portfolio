@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Img, Project, ProjectSlide, Tile } from "@/content/projects";
 import { assetSrc } from "@/content/assets";
 import { SiteHeader } from "@/components/SiteHeader";
+import { HomeLink } from "@/components/home/HomeMemory";
 import { SfBadge } from "@/components/project/SfBadge";
 import { PsAppLoop } from "@/components/project/PsAppLoop";
 import { StoriesRibbon } from "@/components/project/StoriesRibbon";
@@ -436,7 +437,7 @@ function NextProject({ project }: { project: Project }) {
       aria-label="Project navigation"
       className="imm-pad mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
     >
-      <Link href="/" aria-label="Back to all work" className={NAV_BUTTON}>
+      <HomeLink aria-label="Back to all work" className={NAV_BUTTON}>
         <svg
           className="h-[0.6em] w-[0.6em] transition-transform group-hover:-translate-x-[0.12em]"
           viewBox="0 0 24 24"
@@ -448,7 +449,7 @@ function NextProject({ project }: { project: Project }) {
           <path d="M15 4l-8 8 8 8" />
         </svg>
         Back
-      </Link>
+      </HomeLink>
       <Link
         href={`/${project.slug}`}
         aria-label={`Next project: ${project.title}`}

@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { NDA_COOKIE, isNdaPath, ndaToken } from "@/nda";
+import {
+  AUDIENCE_COOKIE,
+  AUDIENCE_HEADER,
+  audienceForHost,
+  findAudience,
+} from "@/content/audiences";
 
 /**
  * Password gate (Ben Dec 16): every page asks for the site password once;
@@ -26,6 +32,50 @@ export async function proxy(request: NextRequest) {
     if (!token || request.cookies.get(NDA_COOKIE)?.value !== token) {
       return toUnlock("nda");
     }
+  }
+  return tailor(request);
+}
+
+/**
+ * Role-tailored versions (src/content/audiences.ts). On brand.benholland.io
+ * the home page is /for/brand behind the scenes and every page is told the
+ * audience (a request header), so Connect shows that role's line. Those
+ * hosts are copies of the site, so they stay out of search results. On the
+ * main site a /for/<slug> visit is remembered in a session cookie, and a
+ * visit to the plain home page forgets it.
+ */
+function tailor(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const hosted = audienceForHost(request.headers.get("host"));
+  if (hosted) {
+    const headers = new Headers(request.headers);
+    headers.set(AUDIENCE_HEADER, hosted.slug);
+    let res: NextResponse;
+    if (pathname === "/") {
+      const url = request.nextUrl.clone();
+      url.pathname = `/for/${hosted.slug}`;
+      res = NextResponse.rewrite(url, { request: { headers } });
+    } else {
+      res = NextResponse.next({ request: { headers } });
+    }
+    res.headers.set("X-Robots-Tag", "noindex");
+    return res;
+  }
+  const forSlug = pathname.match(/^\/for\/([^/]+)\/?$/)?.[1];
+  const audience = findAudience(forSlug);
+  if (audience) {
+    const res = NextResponse.next();
+    res.cookies.set(AUDIENCE_COOKIE, audience.slug, {
+      sameSite: "lax",
+      secure: true,
+      path: "/",
+    });
+    return res;
+  }
+  if (pathname === "/" && request.cookies.has(AUDIENCE_COOKIE)) {
+    const res = NextResponse.next();
+    res.cookies.delete(AUDIENCE_COOKIE);
+    return res;
   }
 }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { HomeLink } from "@/components/home/HomeMemory";
 import { LoopVideo } from "@/components/project/LoopVideo";
 import { Reveal } from "@/components/project/Reveal";
 import { NdaLabel } from "@/components/NdaLabel";
@@ -79,7 +80,7 @@ export function EngineeringPage({ company }: { company: EngCompany }) {
           aria-label="Page navigation"
           className="imm-pad mt-[max(12px,1.4vw)] flex items-center justify-between gap-[max(12px,1.1vw)] pt-[max(16px,1.6vw)]"
         >
-          <Link href="/" aria-label="Back to all work" className={NAV_BUTTON}>
+          <HomeLink aria-label="Back to all work" className={NAV_BUTTON}>
             <svg
               className="h-[0.6em] w-[0.6em] transition-transform group-hover:-translate-x-[0.12em]"
               viewBox="0 0 24 24"
@@ -91,7 +92,7 @@ export function EngineeringPage({ company }: { company: EngCompany }) {
               <path d="M15 4l-8 8 8 8" />
             </svg>
             Back
-          </Link>
+          </HomeLink>
           <NdaLabel />
         </nav>
       </main>

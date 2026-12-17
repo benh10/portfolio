@@ -6,6 +6,7 @@ import type { BeforeSendMiddleware as SpeedBeforeSend } from "@vercel/speed-insi
 import { track } from "@vercel/analytics";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { audienceForHost } from "@/content/audiences";
 
 /**
  * Site metrics, sent to Vercel Web Analytics.
@@ -111,7 +112,7 @@ function reportUrl(raw: string): string | null {
     if (localStorage.getItem(NO_TRACK)) return null;
   } catch {}
   const gate = document.querySelector<HTMLElement>("[data-gate]");
-  if (!gate) return raw;
+  if (!gate) return roleUrl(raw);
   const url = new URL(raw);
   // "view" | "wrong" for the site lock, "nda-view" | "nda-wrong" for the
   // engineering pages' NDA lock.
@@ -121,6 +122,18 @@ function reportUrl(raw: string): string | null {
   url.pathname =
     (lock ? "/gate/" + lock : "/gate") + (state === "wrong" ? "/wrong" : "");
   url.search = "";
+  return url.toString();
+}
+
+/**
+ * On a role subdomain (brand.benholland.io) report pages as /for/brand/...
+ * so each role's visits show up on their own in the Pages list.
+ */
+function roleUrl(raw: string): string {
+  const url = new URL(raw);
+  const slug = audienceForHost(url.host)?.slug;
+  if (!slug || url.pathname.startsWith(`/for/${slug}`)) return raw;
+  url.pathname = `/for/${slug}${url.pathname === "/" ? "" : url.pathname}`;
   return url.toString();
 }
 
