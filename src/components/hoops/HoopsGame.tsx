@@ -80,14 +80,84 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   }, [trackUri]);
   const musicToggle = useRef<(() => void) | null>(null);
   useEffect(() => {
+    // M plays or pauses the music; R starts the game over
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "m" && e.key !== "M") return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      musicToggle.current?.();
+      const k = e.key.toLowerCase();
+      if (k === "m") musicToggle.current?.();
+      else if (k === "r") {
+        game.current?.reset();
+        setMade(0);
+        setShots(0);
+        setStreak(0);
+        setCall(null);
+        setRing(null);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  // Ben, Dec 17: notice when someone seems stuck trying to get out, and
+  // show them the way. Signals inside a few seconds: the pointer heading for
+  // the top edge or corners again and again, a fast shake, keys people try
+  // when looking for an exit (Backspace, Q, X, W, Tab), or a long while
+  // without a single shot. Then a hint points at the close button.
+  const [stuck, setStuck] = useState(false);
+  const shownStuck = useRef(0);
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (!loaded || !onClose) return;
+    let hits: number[] = [];
+    let atTop = false;
+    let lastX = 0;
+    let lastDir = 0;
+    let lastT = 0;
+    let hideT = 0;
+    const show = () => {
+      if (shownStuck.current >= 3) return;
+      shownStuck.current++;
+      hits = [];
+      setStuck(true);
+      clearTimeout(hideT);
+      hideT = window.setTimeout(() => setStuck(false), 9000);
+    };
+    const hit = (n = 1) => {
+      const now = performance.now();
+      hits = hits.filter((t) => now - t < 6000);
+      for (let i = 0; i < n; i++) hits.push(now);
+      if (hits.length >= 4) show();
+    };
+    const onMove = (e: PointerEvent) => {
+      const top = e.clientY < window.innerHeight * 0.05;
+      if (top && !atTop) hit();
+      atTop = top;
+      // a quick back-and-forth shake
+      const now = e.timeStamp;
+      const dx = e.clientX - lastX;
+      const dt = Math.max(1, now - lastT);
+      const dir = Math.sign(dx);
+      if (Math.abs(dx) / dt > 3 && dir && lastDir && dir !== lastDir) hit();
+      if (dir) lastDir = dir;
+      lastX = e.clientX;
+      lastT = now;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (["backspace", "q", "x", "w", "tab", "delete"].includes(k)) hit(2);
+    };
+    // a minute in with no shot at all: maybe they just want out
+    const idle = window.setTimeout(() => {
+      if (!startedRef.current) show();
+    }, 60000);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(idle);
+      clearTimeout(hideT);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [loaded, onClose]);
   // first visit: a short how-to-play card until the first shot or "Got it"
   const [nux, setNux] = useState(() => stored(NUX_KEY) !== "1");
   const closeNux = () => {
@@ -125,6 +195,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         canvas,
         {
           onShot: () => {
+            startedRef.current = true;
             setStarted(true);
             setNux(false);
             try {
@@ -288,6 +359,21 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           )}
         </div>
       )}
+      {stuck && onClose && (
+        <p
+          role="status"
+          className="hoops-nux pointer-events-none absolute top-[calc(max(16px,1.4vw)+56px)] right-[max(16px,1.4vw)] rounded-xl bg-black/65 sm:whitespace-nowrap px-3 py-2 text-[14px] text-white shadow-xl backdrop-blur-md max-sm:top-auto max-sm:right-auto max-sm:bottom-[calc(max(20px,env(safe-area-inset-bottom))+72px)] max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:text-center"
+        >
+          <span className="max-sm:hidden">
+            Want to leave? Press{" "}
+            <kbd className="rounded-md bg-white/20 px-1.5 py-0.5 font-sans text-[12px] font-semibold">
+              Esc
+            </kbd>{" "}
+            or click Back to site ↑
+          </span>
+          <span className="sm:hidden">Want to leave? Tap ✕ below</span>
+        </p>
+      )}
       {loaded && nux && !started && (
         <HowToPlay touch={touch} onDone={closeNux} />
       )}
@@ -340,7 +426,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             type="button"
             onClick={onClose}
             aria-label="Back to the site (Esc)"
-            className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white pr-2 pl-4 text-[14px] font-semibold text-black max-sm:hidden"
+            className={`${stuck ? "hoops-exit-pulse" : ""} flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white pr-2 pl-4 text-[14px] font-semibold text-black max-sm:hidden`}
           >
             <span>Back to site</span>
             <kbd className="rounded-md bg-black/10 px-1.5 py-0.5 font-sans text-[12px] font-medium text-black/70">
@@ -357,7 +443,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 grid size-14 -translate-x-1/2 cursor-pointer place-items-center rounded-full bg-white text-black shadow-lg sm:hidden"
+          className={`${stuck ? "hoops-exit-pulse" : ""} absolute bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 grid size-14 -translate-x-1/2 cursor-pointer place-items-center rounded-full bg-white text-black shadow-lg sm:hidden`}
         >
           <CloseIcon />
         </button>
@@ -486,54 +572,41 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
   );
 }
 
-/** First-visit how-to-play card: three short steps, then out of the way. */
+/**
+ * First-visit card (Ben, Dec 17: "vastly simplify"): one line on shooting,
+ * then three big keys: Esc closes, M plays music, R resets.
+ */
 function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
-  const steps = touch
-    ? [
-        ["Drag", "Put your finger on the ball."],
-        [
-          "Flick",
-          "Flick up toward the hoop. Aim left or right with your flick.",
-        ],
-        ["Streak", "Every make moves you farther back."],
-      ]
-    : [
-        ["Hold", "Press and hold on the court to jump."],
-        ["Release", "Let go at the top of your jump, as the ball glints."],
-        ["Aim", "After your first shot, the mouse turns you to aim."],
-      ];
+  const keys: [string, string][] = [
+    ["Esc", "Close"],
+    ["M", "Music"],
+    ["R", "Reset"],
+  ];
   return (
     <div
       role="dialog"
       aria-label="How to play"
-      className="hoops-nux absolute inset-x-0 bottom-[max(72px,9vh)] mx-auto w-[min(92vw,560px)] rounded-2xl bg-black/55 p-[max(16px,1.3vw)] text-white shadow-2xl backdrop-blur-md max-sm:top-[84px] max-sm:bottom-auto"
+      className="hoops-nux absolute inset-x-0 bottom-[max(72px,9vh)] mx-auto w-fit max-w-[92vw] rounded-2xl bg-black/55 p-[max(18px,1.4vw)] text-white shadow-2xl backdrop-blur-md max-sm:top-[84px] max-sm:bottom-auto"
     >
-      <p className="font-headline text-[clamp(18px,1.5vw,24px)] leading-none font-extrabold uppercase">
-        How to play
+      <p className="text-center text-[15px] leading-snug text-white/85">
+        {touch
+          ? "Flick the ball up at the hoop."
+          : "Hold to jump, let go at the top to shoot."}
       </p>
-      <ol className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-4">
-        {steps.map(([head, body], i) => (
-          <li key={head} className="flex gap-2.5 sm:block">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[13px] font-semibold text-black tabular-nums sm:mb-2">
-              {i + 1}
-            </span>
-            <span className="text-[14px] leading-snug">
-              <span className="font-semibold">{head}.</span>{" "}
-              <span className="text-white/80">{body}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-[13px] text-white/70">
-          {touch
-            ? "Tap Play music or the speaker for music."
-            : "Arrow keys walk and dribble. M or the speaker plays music. Esc takes you back to the site."}
-        </span>
+      <div className="mt-4 flex items-end justify-center gap-[max(14px,1.4vw)]">
+        {!touch &&
+          keys.map(([k, label]) => (
+            <div key={k} className="flex flex-col items-center gap-2">
+              <kbd className="grid h-16 min-w-16 place-items-center rounded-xl border border-white/25 bg-white/10 px-3 font-headline text-[26px] leading-none font-extrabold text-white uppercase shadow-[inset_0_-4px_0_rgba(0,0,0,0.35)]">
+                {k}
+              </kbd>
+              <span className="text-[13px] text-white/75">{label}</span>
+            </div>
+          ))}
         <button
           type="button"
           onClick={onDone}
-          className="cursor-pointer rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black"
+          className="mb-7 shrink-0 cursor-pointer rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold whitespace-nowrap text-black max-sm:mb-0"
         >
           Got it
         </button>

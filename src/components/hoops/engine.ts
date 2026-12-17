@@ -47,6 +47,8 @@ export type Hoops = {
   /** Resolves once the hoop model and scenery have loaded. */
   ready: Promise<void>;
   shoot: () => void;
+  /** Start over: streak back to zero, back on the first spot (R key). */
+  reset: () => void;
   setMuted: (m: boolean) => void;
   /** Music is playing on the speaker (animates it, ducks the ambience). */
   setMusic: (playing: boolean) => void;
@@ -1728,6 +1730,18 @@ export function createHoops(
       })
       .then(() => kick()),
     shoot: shootForMe,
+    reset: () => {
+      charge = null;
+      dribbling = false;
+      keys.clear();
+      endT = -1;
+      deadT = -1;
+      streak = 0;
+      spot.set(0, 0, 4.2);
+      ev.onRing(null);
+      resetBall();
+      kick();
+    },
     setMuted: (m) => sound.setMuted(m),
     setMusic: (p) => {
       music = p;
