@@ -228,24 +228,6 @@ export function createHoops(
       scene.add(post);
     }
   };
-  // a low hedge just outside the fence: a straight, dark edge for the court,
-  // with the painted hill rising behind it
-  const hedgeMat = paint(PALETTE.moss);
-  const hedge = (w: number, d: number, x: number, z: number) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.15, d), hedgeMat);
-    m.position.set(x, 0.575, z);
-    m.receiveShadow = true;
-    scene.add(m);
-  };
-  const back = FENCE.back - 0.9;
-  hedge(FENCE.side * 2 + 3.6, 1.2, 0, back);
-  for (const side of [-1, 1])
-    hedge(
-      1.2,
-      FENCE.front - back,
-      side * (FENCE.side + 0.9),
-      (FENCE.front + back) / 2,
-    );
   fenceRun(-FENCE.side, FENCE.front, -FENCE.side, FENCE.back);
   fenceRun(-FENCE.side, FENCE.back, FENCE.side, FENCE.back);
   fenceRun(FENCE.side, FENCE.back, FENCE.side, FENCE.front);
