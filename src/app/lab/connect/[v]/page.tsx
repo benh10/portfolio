@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return ["a", "b", "c", "d"].map((v) => ({ v }));
+  return ["a", "b", "c", "d", "e", "f", "g", "h"].map((v) => ({ v }));
 }
 
 const LEAD =
@@ -73,6 +73,10 @@ export default async function Page({
         {v === "b" && <B />}
         {v === "c" && <C />}
         {v === "d" && <D />}
+        {v === "e" && <E />}
+        {v === "f" && <F />}
+        {v === "g" && <G />}
+        {v === "h" && <H />}
       </main>
     </>
   );
@@ -197,6 +201,114 @@ function D() {
           ))}
         </ul>
       </div>
+    </section>
+  );
+}
+
+/* Typesetting-only options (Ben Dec 16, 10:58 PM: "focus on the
+   typesetting, not the activities"). Same copy, no emoji. */
+
+const ROLE =
+  "I’m looking for a design engineer role on a brand or product team starting in early 2027. If that sounds like your team, I’d love to chat.";
+const LIFE = (
+  <>
+    Away from the screen, you’ll find me walking my dogs, Archie and Wyatt,
+    stalking Zillow for mid&#8209;century houses to renovate and playing sports
+    and video games. I also shoot hoops every day; it’s my version of
+    meditation.
+  </>
+);
+
+function Links({ className = "" }: { className?: string }) {
+  return (
+    <ul className={`flex flex-wrap gap-x-[1.4em] gap-y-[0.4em] ${className}`}>
+      <li>
+        <a className="underline decoration-from-font underline-offset-[0.15em] hover:decoration-transparent">
+          bholland655@gmail.com
+        </a>
+      </li>
+      <li>
+        <a className="underline decoration-from-font underline-offset-[0.15em] hover:decoration-transparent">
+          LinkedIn
+        </a>
+      </li>
+    </ul>
+  );
+}
+
+/** E: the role line IS the headline (big, white); life small and grey. */
+function E() {
+  return (
+    <section className="flex flex-col gap-[max(40px,4vw)]">
+      <Hello />
+      <p className="max-w-[18em] text-[clamp(28px,3.4vw,64px)] leading-[1.05] font-semibold tracking-[-0.035em]">
+        {ROLE}
+      </p>
+      <Links className="text-[clamp(18px,1.4vw,26px)] font-medium" />
+      <p className="max-w-[34em] text-[clamp(15px,1.05vw,19px)] leading-[1.45] text-ink-secondary">
+        {LIFE}
+      </p>
+    </section>
+  );
+}
+
+/** F: one statement, two tones: role white, life grey, run together. */
+function F() {
+  return (
+    <section className="flex flex-col gap-[max(40px,4vw)]">
+      <Hello />
+      <p className={`max-w-[26em] ${LEAD}`}>
+        {ROLE} <span className="text-ink-secondary">{LIFE}</span>
+      </p>
+      <Links className={`${LEAD} font-semibold`} />
+    </section>
+  );
+}
+
+/** G: editorial grid. Small grey labels in a quarter column. */
+function G() {
+  const row =
+    "grid gap-[0.6em] border-t border-ink/15 pt-[max(14px,1.2vw)] md:grid-cols-4 md:gap-x-[max(16px,1.6vw)]";
+  const label = "text-[14px] font-medium text-ink-label";
+  return (
+    <section className="flex flex-col gap-[max(32px,3.2vw)]">
+      <Hello />
+      <div className="flex flex-col gap-[max(28px,2.6vw)]">
+        <div className={row}>
+          <span className={label}>Now</span>
+          <p className={`max-w-[24em] md:col-span-3 ${LEAD}`}>{ROLE}</p>
+        </div>
+        <div className={row}>
+          <span className={label}>Contact</span>
+          <Links className={`md:col-span-3 ${LEAD} font-semibold`} />
+        </div>
+        <div className={row}>
+          <span className={label}>Off screen</span>
+          <p
+            className={`max-w-[24em] text-ink-secondary md:col-span-3 ${LEAD}`}
+          >
+            {LIFE}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** H: Hello! and the role as one headline block; life as a quiet aside. */
+function H() {
+  return (
+    <section className="grid gap-[max(40px,4vw)] md:grid-cols-[1fr_minmax(0,22em)] md:items-end md:gap-x-[max(32px,4vw)]">
+      <div className="flex flex-col gap-[max(20px,2vw)]">
+        <Hello />
+        <p className="max-w-[16em] text-[clamp(26px,2.9vw,56px)] leading-[1.05] font-semibold tracking-[-0.035em]">
+          {ROLE}
+        </p>
+        <Links className="text-[clamp(18px,1.4vw,26px)] font-medium" />
+      </div>
+      <p className="text-[clamp(15px,1.05vw,19px)] leading-[1.45] text-ink-secondary">
+        {LIFE}
+      </p>
     </section>
   );
 }
