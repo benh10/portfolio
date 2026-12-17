@@ -359,12 +359,14 @@ export function loadHoop(): Promise<THREE.Group> {
       const color = HOOP_PAINT[name] ?? PALETTE.stone;
       // the board faces you with the sun behind it, so it sat in shadow and
       // read dark (Ben, Dec 17): give it a soft glow of its own color
-      m.material =
-        name === "board"
-          ? paint(color, { emissive: color, emissiveIntensity: 0.42 })
-          : paint(color);
+      // Ben (Dec 17 10 AM): it still looked dingy, so it's a clean bright
+      // white now and doesn't pick up the fence's mottled shadow
+      const board = name === "board";
+      m.material = board
+        ? paint("#fbf8f1", { emissive: "#fbf8f1", emissiveIntensity: 0.62 })
+        : paint(color);
       m.castShadow = true;
-      m.receiveShadow = true;
+      m.receiveShadow = !board;
     });
     return g.scene;
   });
