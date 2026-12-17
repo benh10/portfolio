@@ -68,7 +68,7 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("projects", -1)}
-          className={`${enter("projects", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(24px,2.4vw,44px)] md:mr-0 leading-none font-extrabold text-ink`}
+          className={`${enter("projects", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(22px,1.9vw,34px)] md:mr-0 leading-none font-extrabold text-ink`}
         >
           {/* No underline; a small link-out arrow marks the link (Ben Dec 16). */}
           <a
@@ -77,19 +77,22 @@ export function WorkList({
             rel="noreferrer"
             className="transition-opacity hover:opacity-60"
           >
-            Shillington Brand Case Studies
-            <svg
-              aria-hidden
-              viewBox="0 0 12 12"
-              className="ml-[0.25em] inline-block size-[0.6em] align-[0.05em]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M4 2h6v6M10 2 2 10" />
-            </svg>
+            Shillington Brand Case{" "}
+            <span className="whitespace-nowrap">
+              Studies
+              <svg
+                aria-hidden
+                viewBox="0 0 12 12"
+                className="ml-[0.25em] inline-block size-[0.6em] align-[0.05em]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 2h6v6M10 2 2 10" />
+              </svg>
+            </span>
           </a>
         </h2>
         <ul className={gridClass}>
@@ -118,7 +121,7 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("engineering", -1)}
-          className={`${enter("engineering", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(24px,2.4vw,44px)] md:mr-0 leading-none font-extrabold text-ink`}
+          className={`${enter("engineering", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(22px,1.9vw,34px)] md:mr-0 leading-none font-extrabold text-ink`}
         >
           Professional Experience
         </h2>
