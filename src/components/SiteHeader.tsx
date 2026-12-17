@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
-import { HOME_KEY } from "@/components/home/HomeMemory";
+import { useHome } from "@/components/home/HomeMemory";
 
 // Work is the home grid; Connect is the bio + contact page (Ben Dec 16).
 const NAV = [
@@ -17,7 +16,7 @@ const NAV = [
  * translucent paper backdrop.
  */
 export function SiteHeader() {
-  const home = useSyncExternalStore(noop, savedHome, () => "/");
+  const home = useHome();
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] text-ink backdrop-blur-md">
       <Link
@@ -96,11 +95,3 @@ function ThemeSwitch() {
 }
 
 export const THEME_KEY = "bh-theme";
-const noop = () => () => {};
-function savedHome() {
-  try {
-    return sessionStorage.getItem(HOME_KEY) || "/";
-  } catch {
-    return "/";
-  }
-}

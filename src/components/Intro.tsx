@@ -4,14 +4,22 @@
  * "engineer" on wider screens; then the one-line lead in Geist Medium at a
  * third of that size, also at 50%.
  */
-export function Intro({ lead, as = "h1" }: { lead?: string; as?: "h1" | "p" }) {
+export function Intro({
+  title = "a design engineer",
+  lead,
+  as = "h1",
+}: {
+  title?: string;
+  lead?: string;
+  as?: "h1" | "p";
+}) {
   const Head = as;
   return (
     <div className="flex flex-col gap-[max(16px,2vw)]">
       <Head className="load-in font-headline text-[clamp(44px,4.8vw,92px)] leading-none font-extrabold">
         I’m Ben,{" "}
         <span className="text-ink-secondary">
-          a design engineer <br className="hidden md:inline" />
+          {title} <br className="hidden md:inline" />
           in San Francisco.
         </span>
       </Head>

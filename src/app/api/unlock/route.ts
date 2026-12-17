@@ -29,6 +29,11 @@ export async function POST(request: NextRequest) {
     secure: true,
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
+    // Shared by www and the role subdomains (brand.benholland.io etc.), so
+    // one unlock covers them all.
+    ...(new URL(request.url).hostname.endsWith("benholland.io")
+      ? { domain: ".benholland.io" }
+      : {}),
   });
   return res;
 }

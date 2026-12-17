@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { cookies, headers } from "next/headers";
+import {
+  AUDIENCE_COOKIE,
+  AUDIENCE_HEADER,
+  findAudience,
+} from "@/content/audiences";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ContactSlide } from "@/components/slides/ContactSlide";
+import { ContactSlide, LOOKING } from "@/components/slides/ContactSlide";
 import { HoopsEasterEgg } from "@/components/hoops/HoopsEasterEgg";
 
 export const metadata: Metadata = {
@@ -11,6 +18,16 @@ export const metadata: Metadata = {
 // Connect (Ben Dec 16: About and Contact as one page). Hierarchy (Ben Dec
 // 16, option M): Hello!, then what I'm looking for in white, the personal
 // line in grey under it, then the links in a row. /about redirects here.
+// A role version (brand.benholland.io, or a /for/<slug> visit earlier in
+// this session) gets its own "I'm looking for" line.
+async function RoleLooking() {
+  const audience = findAudience(
+    (await headers()).get(AUDIENCE_HEADER) ??
+      (await cookies()).get(AUDIENCE_COOKIE)?.value,
+  );
+  return audience?.looking ?? LOOKING;
+}
+
 export default function ConnectPage() {
   return (
     <>
@@ -33,6 +50,11 @@ export default function ConnectPage() {
           >
             {/* Ben's own words (Dec 16), grey under the white role line. */}
             <ContactSlide
+              looking={
+                <Suspense fallback={LOOKING}>
+                  <RoleLooking />
+                </Suspense>
+              }
               aside={
                 <div className="text-ink-secondary">
                   <p>

@@ -21,7 +21,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
           aria-label="Intro"
           className="imm-px pt-[max(16px,2vw)] pb-[max(48px,5vw)]"
         >
-          <Intro lead={audience?.lead} />
+          <Intro title={audience?.title} lead={audience?.lead} />
         </section>
         <section id="work" aria-label="Work" className="scroll-mt-6">
           <span id="index" />
