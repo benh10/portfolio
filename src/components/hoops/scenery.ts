@@ -427,7 +427,7 @@ function clearBoardAndGooseneck() {
   bar(t * 0.7, byT - byB, -bx / 2, (byB + byT) / 2);
   bar(t * 0.7, byT - byB, bx / 2, (byB + byT) / 2);
   // gooseneck: a round post that stands behind and curves over to the board
-  const PZ = face - 1.15;
+  const PZ = face - 1.3;
   const curve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, PZ),
     new THREE.Vector3(0, 2.2, PZ),
@@ -456,7 +456,7 @@ export function loadHoop(): Promise<THREE.Group> {
       if (!m.isMesh) return;
       const name = (m.material as THREE.Material).name;
       // the old painted board, its trim and the square post go
-      if (name === "board" || name === "trim" || name === "pole" || name === "bolt") {
+      if (name === "board" || name === "trim" || name === "pole" || name === "bolt" || name === "footing") {
         drop.push(m);
         return;
       }
