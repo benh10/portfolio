@@ -28,10 +28,10 @@ export const metadata: Metadata = {
     "Ben Holland is a design engineer in San Francisco who designs and builds digital products, from the brand to the code.",
 };
 
-// iPhone status bar / browser chrome follows the page (Ben Dec 17: the
-// strip above the header showed light paper on the dark site). Light mode
-// swaps the meta from the head script and the theme switch.
-export const viewport: Viewport = { themeColor: "#0e0e0e" };
+// Ben Dec 17: let the see-through header run up under the iPhone status
+// bar (cover + safe-area padding on SiteHeader) instead of a solid tint.
+// (A theme-color meta would make Safari paint that strip solid.)
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
