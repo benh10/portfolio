@@ -22,9 +22,12 @@ import { SceneLink, type SceneLinkSpec } from "@/components/project/SceneLink";
 export function ProjectPage({
   project,
   next,
+  space,
 }: {
   project: Project;
   next: Project;
+  /** Lab only: phone spacing options. */
+  space?: Space;
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -44,7 +47,7 @@ export function ProjectPage({
         data-bleed
         className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]"
       >
-        <Overview project={project} brief={brief} jolt={jolt} />
+        <Overview project={project} brief={brief} jolt={jolt} space={space} />
         <Reveal />
 
         {project.slides.map((slide, i) => {
@@ -70,11 +73,14 @@ function Overview({
   project,
   brief,
   jolt,
+  space = "a",
 }: {
   project: Project;
   brief?: Extract<ProjectSlide, { kind: "brief" }>;
   jolt?: Img;
+  space?: Space;
 }) {
+  const sp = SPACE[space];
   const concept = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
       s.kind === "concept",
@@ -87,9 +93,11 @@ function Overview({
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
       <div
-        className={`${cols} gap-[20px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(56px,6vw)]`}
+        className={`${cols} ${sp.intro} md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(56px,6vw)]`}
       >
-        <h1 className="font-headline text-[clamp(56px,7vw,132px)] leading-[0.9] font-extrabold uppercase md:col-span-2">
+        <h1
+          className={`${sp.title} font-headline text-[clamp(56px,7vw,132px)] leading-[0.9] font-extrabold uppercase md:col-span-2 md:mb-0`}
+        >
           {project.title}
         </h1>
         <p className={`${LEAD} text-ink-secondary`}>{project.summary}</p>
@@ -111,7 +119,7 @@ function Overview({
       </div>
       {/* Full width on phones, like the rest of the work. */}
       <div
-        className={`load-in ${GUTTER} md:px-[calc(var(--bm-tx)-var(--bm-px))]`}
+        className={`load-in ${GUTTER} ${sp.img} md:px-[calc(var(--bm-tx)-var(--bm-px))]`}
       >
         {project.firstVideo ? (
           <Loop src={project.firstVideo} image={project.first} />
@@ -124,7 +132,7 @@ function Overview({
         // intro grid, the concept name left, its line right.
         <section
           aria-label="The Solution"
-          className={`${cols} gap-[0.5em] pt-[20px] pb-[12px] md:gap-[0.6em] md:py-[max(24px,2.6vw)]`}
+          className={`${cols} ${sp.sol} md:gap-[0.6em] md:py-[max(24px,2.6vw)]`}
         >
           <div>
             <h2 className="mb-[0.4em] text-[14px] font-medium text-ink-label md:mb-[0.8em]">
@@ -168,6 +176,43 @@ function Overview({
     </section>
   );
 }
+
+/** Phone spacing options (Ben Dec 17, 12:36 AM: "try some different spacings"). */
+export type Space = "a" | "b" | "c" | "d";
+const INSET = "px-[calc(var(--bm-tx)-var(--bm-px))]";
+const SPACE: Record<
+  Space,
+  { intro: string; title: string; img: string; sol: string }
+> = {
+  // a: live (tight)
+  a: {
+    intro: "gap-[20px] pt-[28px] pb-[20px]",
+    title: "",
+    img: "",
+    sol: "gap-[0.5em] pt-[20px] pb-[12px]",
+  },
+  // b: even rhythm: 8 label / 48 blocks / 64 around the image
+  b: {
+    intro: "gap-[48px] pt-[48px] pb-[64px]",
+    title: "",
+    img: "",
+    sol: "gap-[0.5em] pt-[64px] pb-[48px]",
+  },
+  // c: grouped: name hugs summary, bigger break before the question
+  c: {
+    intro: "gap-[36px] pt-[40px] pb-[36px]",
+    title: "-mb-[22px]",
+    img: "",
+    sol: "gap-[0.5em] pt-[32px] pb-[28px]",
+  },
+  // d: c with the first image inset to the text edge
+  d: {
+    intro: "gap-[36px] pt-[40px] pb-[36px]",
+    title: "-mb-[22px]",
+    img: INSET,
+    sol: "gap-[0.5em] pt-[32px] pb-[28px]",
+  },
+};
 
 /** Wide side gutters for the opening (desktop only). */
 const GUTTER = "md:mx-[12%]";
