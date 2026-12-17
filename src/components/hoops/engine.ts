@@ -701,12 +701,14 @@ export function createHoops(
   };
 
   const newSpot = (madeIt: boolean) => {
-    // after a make, a new spot (farther as the streak grows); after a miss,
-    // try again from somewhere close
-    const far = madeIt ? Math.min(1, 0.25 + streak * 0.12) : 0.2;
-    const dist = 3.4 + far * 3 * Math.random() + far;
-    const ang = (Math.random() - 0.5) * 1.6;
-    spot.set(Math.sin(ang) * dist, 0, Math.cos(ang) * dist);
+    // after a miss you stay put and try again; after a make you move, a bit
+    // farther and wider each time (out past the three-point line by 6)
+    if (madeIt) {
+      const far = Math.min(1, 0.15 + streak * 0.17);
+      const dist = 3.6 + far * (2.2 + 1.4 * Math.random());
+      const ang = (Math.random() - 0.5) * (1.2 + far * 1.4);
+      spot.set(Math.sin(ang) * dist, 0, Math.cos(ang) * dist);
+    }
     resetBall();
   };
 
@@ -1048,9 +1050,12 @@ export function createHoops(
   let hovering = false;
   let charge: { t0: number; p: number; tau: number } | null = null;
   let camBase = new THREE.Vector3();
-  const releasePower = (tau: number) => 1 + (tau - 0.5) * 0.26;
-  // the release window around the top of the jump, wider with focus
-  const releaseWindow = () => 0.045 + 0.012 * Math.min(streak, 5);
+  const releasePower = (tau: number) => 1 + (tau - 0.5) * 0.4;
+  // the release window around the top of the jump: tight, a touch wider with
+  // focus, tighter the farther out you stand
+  const releaseWindow = () =>
+    (0.026 + 0.004 * Math.min(streak, 5)) *
+    Math.min(1, Math.max(0.75, 4.2 / Math.hypot(spot.x, spot.z)));
   const rimScreen = () => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -1170,7 +1175,12 @@ export function createHoops(
     showRing(tau, good ? "good" : tau < 0.5 ? "early" : "late");
     clearTimeout(ringTimer);
     ringTimer = window.setTimeout(() => ev.onRing(null), 650);
-    launch(0, good ? 1 : releasePower(tau));
+    // a mistimed release also pulls the ball off line a little
+    const off = good
+      ? 0
+      : (Math.random() < 0.5 ? -1 : 1) *
+        Math.min(0.05, Math.abs(tau - 0.5) * 0.25);
+    launch(off, good ? 1 : releasePower(tau));
   };
   const onMouseUp = (e: PointerEvent) => release(e.type === "pointercancel");
   const chargeTick = (now: number) => {
