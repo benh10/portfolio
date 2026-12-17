@@ -244,19 +244,21 @@ function SectionBody({
       return (
         <section
           aria-label={slide.step}
-          className="grid gap-[4.125%] px-[6.25%] py-[6.25%] md:grid-cols-3"
+          className="trio grid gap-[4.125%] px-[6.25%] py-[6.25%] md:grid-cols-3"
           style={{ backgroundColor: slide.background }}
         >
-          {slide.items.map((item) =>
+          {slide.items.map((item, i) =>
             item.video ? (
               <SquareLoop
                 key={item.video}
                 src={item.video}
                 image={item.image}
+                index={i}
               />
             ) : (
               <Image
                 key={item.image.src}
+                style={{ "--i": i } as React.CSSProperties}
                 src={item.image.src}
                 alt={item.image.alt}
                 width={item.image.w}
@@ -401,9 +403,18 @@ function Loop({
 }
 
 /** A square silent loop with its poster frame (Ben Dec 16: PS motion). */
-function SquareLoop({ src, image }: { src: string; image: Img }) {
+function SquareLoop({
+  src,
+  image,
+  index,
+}: {
+  src: string;
+  image: Img;
+  index: number;
+}) {
   return (
     <LoopVideo
+      style={{ "--i": index } as React.CSSProperties}
       src={src}
       poster={image.src}
       width={image.w}
