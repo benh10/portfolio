@@ -27,7 +27,6 @@ function stored(key: string) {
 
 export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const handsRef = useRef<HTMLImageElement>(null);
   const game = useRef<Hoops | null>(null);
   const [made, setMade] = useState(0);
   const [shots, setShots] = useState(0);
@@ -109,7 +108,6 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         {
           muted: mutedRef.current,
           reduceMotion,
-          hands: handsRef.current,
           sideView: !touch,
           scene: sceneRef.current,
         },
@@ -161,16 +159,6 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           }
         }}
         className="absolute inset-0 size-full touch-none outline-none select-none"
-      />
-      {/* painted gloved hands on the ball (desktop); the engine places it */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={handsRef}
-        src="/hoops/hands.webp"
-        alt=""
-        aria-hidden
-        draggable={false}
-        className="pointer-events-none absolute top-0 left-0 max-w-none opacity-0 select-none"
       />
       {!loaded && (
         <p className="absolute inset-0 grid place-items-center text-white/60">

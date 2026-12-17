@@ -10,6 +10,7 @@ import {
   type SceneName,
 } from "./scenery";
 import { paint, outline, PALETTE } from "./paint";
+import { loadGhostHands, lerpPose, POSES } from "./ghostHands";
 
 /**
  * Hoops 3D: a basketball shootaround in three.js, loaded only when the court
@@ -93,9 +94,6 @@ function starCanvas() {
   return c;
 }
 
-/** Ball center and radius in the hands image's own pixels. */
-const HANDS_IMG = { bx: 705, by: 344, br: 268 };
-
 export function createHoops(
   canvas: HTMLCanvasElement,
   ev: HoopsEvents,
@@ -104,8 +102,6 @@ export function createHoops(
     reduceMotion: boolean;
     sideView: boolean;
     scene: SceneName;
-    /** the painted hands overlay (an <img> over the canvas) */
-    hands?: HTMLElement | null;
   },
 ): Hoops {
   const renderer = new THREE.WebGLRenderer({
@@ -493,39 +489,105 @@ export function createHoops(
   speaker.group.rotation.y = 0.2;
   scene.add(speaker.group);
   let music = false;
-  // first-person hands on the ball (desktop): translucent "ghost" hands,
-  // like headset hand tracking, pinned to the real ball on screen. They tilt
-  // a touch with the aim and fade out as the ball leaves them.
-  const handsEl = opts.hands ?? null;
-  const handsV = new THREE.Vector3();
-  const handsAt = new THREE.Vector3();
-  let handsGone = 0;
+  // first-person ghost hands (desktop), posed like a real jump shot: ball on
+  // the shooting hand's finger pads, under and behind it with the wrist
+  // cocked, guide hand on the side; at release the arm reaches up toward
+  // the rim and the wrist snaps through into the gooseneck, the guide hand
+  // comes off sideways, and both hold until the ball lands. See ghostHands.ts.
+  let disposed = false;
+  let hands: Awaited<ReturnType<typeof loadGhostHands>> | null = null;
+  if (opts.sideView)
+    loadGhostHands()
+      .then((h) => {
+        if (disposed) return;
+        hands = h;
+        scene.add(h.right.root, h.left.root);
+      })
+      .catch(() => {});
+  const hv = {
+    f: new THREE.Vector3(),
+    r: new THREE.Vector3(),
+    up: new THREE.Vector3(0, 1, 0),
+    n: new THREE.Vector3(),
+    fing: new THREE.Vector3(),
+    at: new THREE.Vector3(),
+    c: new THREE.Vector3(),
+    shot: new THREE.Vector3(),
+  };
+  let handsShown = 0;
+  let relT = -1;
+  const handVec = (x: number, y: number, back: number, out: THREE.Vector3) =>
+    out
+      .copy(hv.r)
+      .multiplyScalar(x)
+      .addScaledVector(hv.up, y)
+      .addScaledVector(hv.f, -back)
+      .normalize();
+  const tangentUp = (n: THREE.Vector3, lean: number, out: THREE.Vector3) => {
+    out.copy(hv.up).addScaledVector(hv.f, lean);
+    return out.addScaledVector(n, -out.dot(n)).normalize();
+  };
+  const smooth = (x: number) => {
+    const t = Math.min(1, Math.max(0, x));
+    return t * t * (3 - 2 * t);
+  };
   const updateHands = (dt = 0) => {
-    if (!handsEl) return;
-    if (!opts.sideView || touchMode || dribbling) {
-      handsEl.style.opacity = "0";
+    if (!hands) return;
+    const { right, left } = hands;
+    const off = !opts.sideView || touchMode || dribbling;
+    if (flying) relT = relT < 0 ? 0 : relT + dt;
+    else relT = -1;
+    // in while you hold the ball; after the shot, hold the follow-through
+    // until the ball has had time to land, then fade
+    const want = off ? 0 : flying ? (relT < 0.95 ? 1 : 0) : 1;
+    handsShown += (want - handsShown) * Math.min(1, dt / (want ? 0.12 : 0.22));
+    if (handsShown < 0.01 && want === 0) {
+      right.setOpacity(0);
+      left.setOpacity(0);
       return;
     }
-    handsGone = flying
-      ? Math.min(1, handsGone + dt / 0.18)
-      : Math.max(0, handsGone - dt / 0.3);
-    // hold where the ball left them while they fade
-    if (!flying) handsAt.copy(ball.p);
-    else if (handsGone >= 1) return void (handsEl.style.opacity = "0");
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    handsV.copy(handsAt).project(camera);
-    const x = ((handsV.x + 1) / 2) * w;
-    const y = ((1 - handsV.y) / 2) * h;
-    const dist = camera.position.distanceTo(handsAt);
-    const rPx =
-      (BALL_R / dist) * (h / 2 / Math.tan((camera.fov * Math.PI) / 360));
-    const { bx, by, br } = HANDS_IMG;
-    const k = rPx / br;
-    const lean = Math.max(-1, Math.min(1, aimYaw() * 6));
-    handsEl.style.transformOrigin = `${bx}px ${by}px`;
-    handsEl.style.transform = `translate(${x - bx}px, ${y - by + handsGone * rPx * 0.6}px) rotate(${lean * 0.08}rad) scale(${k})`;
-    handsEl.style.opacity = String(1 - handsGone);
+    right.setOpacity(handsShown);
+    left.setOpacity(handsShown);
+    // the shooter's frame: facing the way the camera looks, level
+    camera.getWorldDirection(hv.f).setY(0).normalize();
+    hv.r.crossVectors(hv.f, hv.up).normalize();
+    const R = BALL_R;
+    if (relT < 0) hv.at.copy(ball.p);
+    // the jump: the wrist loads back a little more toward the top
+    const load = charge ? Math.sin(Math.PI * Math.min(1, charge.tau * 1.4)) : 0;
+    // release: arm extension (0-0.16 s), wrist snap (0.04-0.16 s)
+    const ext = relT < 0 ? 0 : smooth(relT / 0.16);
+    const snap = relT < 0 ? 0 : smooth((relT - 0.04) / 0.12);
+    // shooting hand behind the ball (the side you see), low and a touch to
+    // the right, fingers spread up its back
+    handVec(0.2, -0.42, 0.88, hv.n);
+    hv.c.copy(hv.at).addScaledVector(hv.n, R + 0.012);
+    if (relT >= 0) {
+      // the hand chases the ball up toward the rim as the arm straightens
+      hv.shot.copy(hv.f).multiplyScalar(0.55).addScaledVector(hv.up, 0.84);
+      hv.c.addScaledVector(hv.shot, 0.32 * ext);
+    }
+    tangentUp(hv.n, 0, hv.fing);
+    right.shape(
+      snap < 0.5
+        ? lerpPose(POSES.shootHold, POSES.shootFlick, snap * 2)
+        : lerpPose(POSES.shootFlick, POSES.shootFollow, snap * 2 - 1),
+    );
+    right.place(
+      hv.c,
+      hv.n.clone().negate(),
+      hv.fing,
+      -0.18 * load + 1.75 * snap,
+    );
+    // guide hand on the left side, fingers up; peels off sideways
+    handVec(-0.96, -0.06, 0.16, hv.n);
+    hv.c
+      .copy(hv.at)
+      .addScaledVector(hv.n, R + 0.01 + 0.05 * ext)
+      .addScaledVector(hv.up, 0.06 * ext);
+    tangentUp(hv.n, 0.25, hv.fing);
+    left.shape(lerpPose(POSES.guideHold, POSES.guideOff, ext));
+    left.place(hv.c, hv.n.clone().negate(), hv.fing);
   };
   let speakerBusy = false;
   const speakerRay = new THREE.Raycaster();
@@ -1603,6 +1665,7 @@ export function createHoops(
     },
     redraw: kick,
     destroy: () => {
+      disposed = true;
       clearTimeout(ringTimer);
       scenery.dispose();
       cancelAnimationFrame(raf);
