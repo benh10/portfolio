@@ -2,16 +2,18 @@ import * as THREE from "three";
 import { createSound } from "./sound";
 
 /**
- * Hoops 3D: a flick-to-shoot basketball game in three.js, loaded only when
- * the court opens. One hoop seen from behind the ball; flick (or drag with a
- * mouse) up toward the rim. The net is a small cloth simulation, so it whips
- * on a make and rattles off the rim. Units are meters.
+ * Hoops 3D: a basketball shootaround in three.js, loaded only when the court
+ * opens. One hoop seen from behind the ball. Phones flick the ball up at the
+ * rim; desktop aims with the mouse and times a swinging power meter. The net
+ * is a small cloth simulation, so it whips on a make and rattles off the
+ * rim. Units are meters.
  */
 
 export type HoopsEvents = {
   onShot: () => void;
   onResult: (r: { made: boolean; kind: string; streak: number }) => void;
-  onWind: (w: number) => void;
+  /** Desktop power meter: 0-1 while charging, null otherwise. */
+  onPower: (p: number | null) => void;
 };
 
 export type Hoops = {
@@ -33,8 +35,8 @@ const G = 9.8;
 const ORANGE = "#ef6a2a";
 const SEAM = "#1a1410";
 
-const NET_STRANDS = 14;
-const NET_ROWS = 7;
+const NET_STRANDS = 16;
+const NET_ROWS = 8;
 const NET_LEN = 0.44;
 const NET_BOTTOM_R = 0.6;
 
@@ -43,7 +45,7 @@ type V3 = THREE.Vector3;
 export function createHoops(
   canvas: HTMLCanvasElement,
   ev: HoopsEvents,
-  opts: { muted: boolean; reduceMotion: boolean },
+  opts: { muted: boolean; reduceMotion: boolean; sideView: boolean },
 ): Hoops {
   const css = (name: string, fb: string) =>
     getComputedStyle(canvas).getPropertyValue(name).trim() || fb;
@@ -64,17 +66,50 @@ export function createHoops(
   sun.position.set(2.5, 8, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -6;
-  sun.shadow.camera.right = 6;
-  sun.shadow.camera.top = 6;
-  sun.shadow.camera.bottom = -6;
-  sun.shadow.camera.far = 20;
+  sun.shadow.camera.left = -10;
+  sun.shadow.camera.right = 10;
+  sun.shadow.camera.top = 10;
+  sun.shadow.camera.bottom = -10;
+  sun.shadow.camera.far = 30;
   sun.shadow.radius = 4;
   scene.add(sun);
 
   // --- floor: page color, court lines, a shadow catcher -----------------------
-  const floorMat = new THREE.MeshBasicMaterial();
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat);
+  // A quiet gym to ground the hoop: maple planks (toned toward the page), a
+  // back wall with tall panels and a padded base, catching the hoop's shadow.
+  const floorMat = new THREE.MeshBasicMaterial({ map: plankTexture() });
+  floorMat.map!.wrapS = floorMat.map!.wrapT = THREE.RepeatWrapping;
+  floorMat.map!.repeat.set(50, 50);
+  const WALL_Z = BOARD_Z - 3.4;
+  const wallMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(200, 14), wallMat);
+  wall.position.set(0, 7, WALL_Z);
+  wall.receiveShadow = true;
+  scene.add(wall);
+  const padMat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(200, 1.5, 0.08), padMat);
+  pad.position.set(0, 0.75, WALL_Z + 0.04);
+  pad.receiveShadow = true;
+  scene.add(pad);
+  const seamMat = new THREE.LineBasicMaterial({ transparent: true });
+  const seamPts: THREE.Vector3[] = [];
+  for (let x = -96; x <= 96; x += 2.4) {
+    seamPts.push(
+      new THREE.Vector3(x, 1.5, WALL_Z + 0.01),
+      new THREE.Vector3(x, 14, WALL_Z + 0.01),
+    );
+  }
+  seamPts.push(
+    new THREE.Vector3(-100, 6.2, WALL_Z + 0.01),
+    new THREE.Vector3(100, 6.2, WALL_Z + 0.01),
+  );
+  scene.add(
+    new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(seamPts),
+      seamMat,
+    ),
+  );
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), floorMat);
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
   const shadow = new THREE.Mesh(
@@ -236,8 +271,27 @@ export function createHoops(
   const netGeo = new THREE.BufferGeometry();
   const netPos = new Float32Array(netSegs.length * 6);
   netGeo.setAttribute("position", new THREE.BufferAttribute(netPos, 3));
-  const netMat = new THREE.LineBasicMaterial();
-  const net = new THREE.LineSegments(netGeo, netMat);
+  // Cords are thin cylinders and knots small beads, instanced, so the net
+  // has real thickness and catches the light.
+  const netMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+  const CORD_R = 0.0052;
+  const cords = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(CORD_R, CORD_R, 1, 5, 1, true),
+    netMat,
+    netSegs.length,
+  );
+  cords.frustumCulled = false;
+  cords.castShadow = true;
+  scene.add(cords);
+  const knots = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(CORD_R * 1.9, 6, 4),
+    netMat,
+    netN,
+  );
+  knots.frustumCulled = false;
+  scene.add(knots);
+  const net = new THREE.LineSegments(netGeo, new THREE.LineBasicMaterial());
+  net.visible = false;
   net.frustumCulled = false;
   scene.add(net);
   let netEnergy = 0;
@@ -253,6 +307,32 @@ export function createHoops(
       netPos[k++] = np[b * 3 + 2];
     }
     netGeo.attributes.position.needsUpdate = true;
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    const q = new THREE.Quaternion();
+    const m = new THREE.Matrix4();
+    const sc = new THREE.Vector3(1, 1, 1);
+    netSegs.forEach(([ia, ib], i) => {
+      a.fromArray(np, ia * 3);
+      b.fromArray(np, ib * 3);
+      const len = a.distanceTo(b);
+      b.sub(a).normalize();
+      q.setFromUnitVectors(up, b);
+      sc.set(1, len, 1);
+      a.addScaledVector(b, len / 2);
+      m.compose(a, q, sc);
+      cords.setMatrixAt(i, m);
+    });
+    cords.instanceMatrix.needsUpdate = true;
+    q.identity();
+    sc.set(1, 1, 1);
+    for (let i = 0; i < netN; i++) {
+      a.fromArray(np, i * 3);
+      m.compose(a, q, sc);
+      knots.setMatrixAt(i, m);
+    }
+    knots.instanceMatrix.needsUpdate = true;
   };
 
   const netDamp = opts.reduceMotion ? 0.9 : 0.985;
@@ -322,11 +402,17 @@ export function createHoops(
 
   // --- ball ------------------------------------------------------------------
   const ballMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(BALL_R, 40, 28),
-    new THREE.MeshStandardMaterial({
-      map: ballTexture(),
-      roughness: 0.75,
-    }),
+    new THREE.SphereGeometry(BALL_R, 64, 40),
+    (() => {
+      const t = ballTextures();
+      return new THREE.MeshStandardMaterial({
+        map: t.map,
+        bumpMap: t.bump,
+        bumpScale: 2.2,
+        roughnessMap: t.rough,
+        roughness: 1,
+      });
+    })(),
   );
   ballMesh.castShadow = true;
   scene.add(ballMesh);
@@ -345,8 +431,6 @@ export function createHoops(
   let touchedRim = false;
   let touchedBoard = false;
   let streak = 0;
-  let makes = 0;
-  let wind = 0;
   let raf = 0;
   let last = 0;
 
@@ -357,6 +441,21 @@ export function createHoops(
 
   const placeCamera = () => {
     const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
+    if (opts.sideView) {
+      // desktop: from the side, so the arc of the shot reads
+      const side = new THREE.Vector3(-toward.z, 0, toward.x);
+      if (spot.x > 0.3) side.negate(); // stand on the open side
+      const hold = holdPos();
+      const mid = hold.clone().lerp(new THREE.Vector3(0, RIM_Y, 0), 0.5);
+      const d = hold.distanceTo(new THREE.Vector3(0, RIM_Y, 0));
+      camera.position
+        .copy(mid)
+        .addScaledVector(side, 2.6 + d * 0.55)
+        .addScaledVector(toward, -0.6)
+        .setY(1.9);
+      camera.lookAt(mid.setY(mid.y + 0.25));
+      return;
+    }
     const eye = new THREE.Vector3(spot.x, 1.45, spot.z).addScaledVector(
       toward,
       -1.5,
@@ -381,9 +480,6 @@ export function createHoops(
     const dist = 3.4 + far * 3 * Math.random() + far;
     const ang = (Math.random() - 0.5) * 1.6;
     spot.set(Math.sin(ang) * dist, 0, Math.cos(ang) * dist);
-    // a breeze once the player has the hang of it
-    wind = makes >= 3 ? Math.round((Math.random() * 2 - 1) * 1.6 * 10) / 10 : 0;
-    ev.onWind(wind);
     resetBall();
   };
 
@@ -401,16 +497,22 @@ export function createHoops(
     return { dir: flat.normalize(), theta, speed };
   };
 
-  const launch = (yawErr: number, power: number) => {
+  const shotVelocity = (yawErr: number, power: number) => {
     const s = idealShot(ball.p);
     const dir = s.dir
       .clone()
       .applyAxisAngle(new THREE.Vector3(0, 1, 0), yawErr);
     const sp = s.speed * power;
-    ball.v
-      .copy(dir)
+    return dir
       .multiplyScalar(Math.cos(s.theta) * sp)
       .setY(Math.sin(s.theta) * sp);
+  };
+  const launch = (yawErr: number, power: number, v?: V3) => {
+    const s = idealShot(ball.p);
+    const dir = s.dir
+      .clone()
+      .applyAxisAngle(new THREE.Vector3(0, 1, 0), yawErr);
+    ball.v.copy(v ?? shotVelocity(yawErr, power));
     // backspin
     ball.spin
       .crossVectors(new THREE.Vector3(0, 1, 0), dir)
@@ -474,7 +576,6 @@ export function createHoops(
   const step = (dt: number) => {
     const prevY = ball.p.y;
     ball.v.y -= G * dt;
-    ball.v.x += wind * dt;
     ball.p.addScaledVector(ball.v, dt);
     hitRim();
     hitBoard();
@@ -533,7 +634,6 @@ export function createHoops(
       Math.hypot(ball.p.x, ball.p.z) < RIM_R - BALL_R * 0.4
     ) {
       scored = true;
-      makes += 1;
       streak += 1;
       sound.swish(Math.min(1, -ball.v.y / 6));
       if (touchedRim) sound.rattle(0.6);
@@ -591,9 +691,11 @@ export function createHoops(
         if (endT > 0.7) newSpot(scored);
       }
     }
+    chargeTick(now);
     writeNet();
     renderer.render(scene, camera);
-    if (flying || netEnergy > 1e-7 || drag) kick();
+    updateArc();
+    if (flying || netEnergy > 1e-7 || drag || charge) kick();
     else last = 0;
   };
   const kick = () => {
@@ -606,9 +708,22 @@ export function createHoops(
     const ink = new THREE.Color(css("--color-ink", "#f4f1ea"));
     const dark = page.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
     scene.background = page;
-    scene.fog = new THREE.Fog(page, 9, 26);
-    floorMat.color.copy(page);
+    scene.fog = new THREE.Fog(page, 24, 70);
+    const tone = (c: THREE.Color, amt: number) => page.clone().lerp(c, amt);
+    floorMat.color.copy(tone(new THREE.Color("#c98a4b"), dark ? 0.16 : 0.22));
+    wallMat.color.copy(tone(ink, dark ? 0.06 : 0.05));
+    padMat.color.copy(tone(ink, dark ? 0.14 : 0.3));
+    // in light mode, lift the wall back up to paper so it doesn't go grey
+    wallMat.emissive.copy(
+      dark ? new THREE.Color(0) : wallMat.color.clone().multiplyScalar(0.55),
+    );
+    padMat.emissive.copy(
+      dark ? new THREE.Color(0) : padMat.color.clone().multiplyScalar(0.4),
+    );
+    seamMat.color.copy(ink);
+    seamMat.opacity = 0.07;
     lineMat.color.copy(ink);
+    arcMat.color.copy(ink);
     lineMat.opacity = 0.18;
     inkMat.color.copy(ink);
     boardMat.color.copy(
@@ -648,6 +763,8 @@ export function createHoops(
     };
   };
   const onDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") return onMouseDown(e);
+    touchMode = true;
     sound.unlock();
     if (flying || drag) return;
     const p = local(e);
@@ -664,24 +781,15 @@ export function createHoops(
     drag = { id: e.pointerId, pts: [p] };
   };
   const onMove = (e: PointerEvent) => {
-    if (!drag || e.pointerId !== drag.id) {
-      if (e.pointerType === "mouse" && !flying) {
-        const p = local(e);
-        const b = ballOnScreen();
-        canvas.style.cursor =
-          Math.hypot(p.x - b.x, p.y - b.y) <
-          Math.max(70, canvas.clientHeight * 0.16)
-            ? "grab"
-            : "default";
-      }
-      return;
-    }
+    if (e.pointerType === "mouse") return onMouseMove(e);
+    if (!drag || e.pointerId !== drag.id) return;
     const p = local(e);
     drag.pts.push(p);
     while (drag.pts.length > 2 && p.t - drag.pts[0].t > 110) drag.pts.shift();
     canvas.style.cursor = "grabbing";
   };
   const onUp = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") return onMouseUp(e);
     if (!drag || e.pointerId !== drag.id) return;
     const pts = drag.pts;
     drag = null;
@@ -695,7 +803,7 @@ export function createHoops(
     const dt = Math.max(0.016, (b.t - a.t) / 1000);
     const speed = Math.hypot(up, side) / dt;
     // Aim is the skill: the flick's sideways lean (softened) steers the
-    // shot, and the breeze pushes it. Power forgives: any comfortable flick
+    // shot. Power forgives: any comfortable flick
     // carries the ball to the rim; only a lazy flick falls short and a
     // frantic one flies long.
     const yaw = -Math.max(-0.35, Math.min(0.35, Math.atan2(side, up) * 0.4));
@@ -709,11 +817,106 @@ export function createHoops(
     launch(yaw, power);
   };
 
+  // --- input: desktop arc + power ------------------------------------------
+  // Seen from the side. Moving the mouse up and down shapes the arc (a
+  // higher or flatter launch); the dotted path shows most of the flight.
+  // Hold the button and the power meter swings up and down, the path
+  // stretching and shrinking with it; let go when it threads the hoop.
+  let lift = 0.5; // 0..1 from the mouse's height
+  let hovering = false;
+  let charge: { t0: number; p: number } | null = null;
+  const meter = (now: number) => {
+    const ph = ((now - charge!.t0) / 1150) % 2; // 1.15 s up, 1.15 s down
+    return ph < 1 ? ph : 2 - ph;
+  };
+  const mouseVelocity = (p: number) => {
+    const s = idealShot(ball.p);
+    const theta = ((38 + lift * 36) * Math.PI) / 180;
+    const sp = s.speed * (0.78 + 0.4 * p);
+    return s.dir
+      .clone()
+      .multiplyScalar(Math.cos(theta) * sp)
+      .setY(Math.sin(theta) * sp);
+  };
+
+  const arcPts = 26;
+  const arcGeo = new THREE.BufferGeometry();
+  arcGeo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array(arcPts * 3), 3),
+  );
+  const arcMat = new THREE.PointsMaterial({
+    size: 0.045,
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false,
+  });
+  const aimArc = new THREE.Points(arcGeo, arcMat);
+  aimArc.frustumCulled = false;
+  aimArc.visible = false;
+  scene.add(aimArc);
+  const updateArc = () => {
+    aimArc.visible = hovering && !flying && !touchMode;
+    if (!aimArc.visible) return;
+    const p = charge ? charge.p : 0;
+    const v = mouseVelocity(p);
+    // most of the flight, but not quite where it lands
+    const flat = Math.hypot(v.x, v.z);
+    const tRim = Math.hypot(ball.p.x, ball.p.z) / Math.max(0.1, flat);
+    const span = tRim * 0.72;
+    const pos = arcGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < arcPts; i++) {
+      const t = (span * (i + 1)) / arcPts;
+      pos.setXYZ(
+        i,
+        ball.p.x + v.x * t,
+        ball.p.y + v.y * t - 0.5 * G * t * t,
+        ball.p.z + v.z * t,
+      );
+    }
+    pos.needsUpdate = true;
+  };
+  let touchMode = false;
+
+  const onMouseMove = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    touchMode = false;
+    hovering = true;
+    const r = canvas.getBoundingClientRect();
+    lift = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+    kick();
+  };
+  const onMouseLeave = () => {
+    hovering = false;
+    kick();
+  };
+  const onMouseDown = (e: PointerEvent) => {
+    sound.unlock();
+    if (flying || charge) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    charge = { t0: performance.now(), p: 0 };
+    kick();
+  };
+  const onMouseUp = (e: PointerEvent) => {
+    if (!charge) return;
+    const p = charge.p;
+    charge = null;
+    ev.onPower(null);
+    if (e.type === "pointercancel") return kick();
+    launch(0, 0.78 + 0.4 * p, mouseVelocity(p));
+  };
+  const chargeTick = (now: number) => {
+    if (!charge) return;
+    charge.p = meter(now);
+    ev.onPower(charge.p);
+  };
+
   const shootForMe = () => {
     if (flying) return;
     sound.unlock();
-    // aims into the wind, with a little human error
-    const yaw = -wind * 0.03 + (Math.random() - 0.5) * 0.03;
+    // with a little human error
+    const yaw = (Math.random() - 0.5) * 0.03;
     launch(yaw, 1 + (Math.random() - 0.5) * 0.03);
   };
 
@@ -721,6 +924,7 @@ export function createHoops(
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("pointerleave", onMouseLeave);
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   const mo = new MutationObserver(() => {
@@ -734,7 +938,6 @@ export function createHoops(
 
   applyTheme();
   resetBall();
-  ev.onWind(0);
   resize();
   writeNet();
 
@@ -750,6 +953,7 @@ export function createHoops(
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointerleave", onMouseLeave);
       sound.close();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -785,52 +989,146 @@ function frameGeometry(w: number, h: number, t: number) {
   return new THREE.ShapeGeometry(s);
 }
 
-/** Orange ball skin with dark seams, drawn on an equirectangular canvas. */
-function ballTexture() {
-  const W = 1024;
-  const H = 512;
+/** Faint maple planks: long boards with soft grain, mostly white so the
+ * floor color shows through. */
+function plankTexture() {
+  const S = 512;
   const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
+  c.width = c.height = S;
   const g = c.getContext("2d")!;
-  g.fillStyle = ORANGE;
-  g.fillRect(0, 0, W, H);
-  // pebble grain
-  for (let i = 0; i < 9000; i++) {
-    g.fillStyle =
-      Math.random() < 0.5 ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.05)";
-    g.fillRect(Math.random() * W, Math.random() * H, 2, 2);
-  }
-  g.strokeStyle = SEAM;
-  g.lineWidth = 9;
-  g.lineCap = "round";
-  // equator and one great circle through the poles
-  g.beginPath();
-  g.moveTo(0, H / 2);
-  g.lineTo(W, H / 2);
-  for (const u of [W * 0.25, W * 0.75]) {
-    g.moveTo(u, 0);
-    g.lineTo(u, H);
-  }
-  g.stroke();
-  // the two curved panels
-  for (const u0 of [0, W * 0.5]) {
-    for (const side of [-1, 1]) {
-      // drawn twice, a texture-width apart, so the seam wraps cleanly
-      for (const shift of [0, W]) {
-        g.beginPath();
-        for (let i = 0; i <= 64; i++) {
-          const v = (i / 64) * H;
-          const x = shift + u0 + side * W * 0.11 * Math.sin((i / 64) * Math.PI);
-          if (i === 0) g.moveTo(x, v);
-          else g.lineTo(x, v);
-        }
-        g.stroke();
-      }
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, S, S);
+  const boards = 8;
+  const bw = S / boards;
+  for (let i = 0; i < boards; i++) {
+    const shade = 242 + Math.floor(Math.random() * 12);
+    g.fillStyle = `rgb(${shade},${shade},${shade})`;
+    g.fillRect(i * bw, 0, bw, S);
+    // grain
+    for (let k = 0; k < 14; k++) {
+      g.strokeStyle = `rgba(0,0,0,${0.02 + Math.random() * 0.03})`;
+      g.lineWidth = 1;
+      g.beginPath();
+      const x = i * bw + Math.random() * bw;
+      g.moveTo(x, 0);
+      g.bezierCurveTo(x + 4, S * 0.3, x - 4, S * 0.6, x + 2, S);
+      g.stroke();
     }
+    // board joints
+    g.fillStyle = "rgba(0,0,0,0.07)";
+    g.fillRect(i * bw, 0, 1.5, S);
+    const end = Math.random() * S;
+    g.fillRect(i * bw, end, bw, 1.5);
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
+}
+
+/**
+ * The ball's skin, drawn on equirectangular canvases: a color map (orange
+ * with a little tonal variation and dark channel seams), a bump map (the
+ * pebbled grain, with the seams pressed in) and a roughness map (pebbles a
+ * touch shinier on top, seams matte).
+ */
+function ballTextures() {
+  const W = 2048;
+  const H = 1024;
+  const mk = () => {
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    return [c, c.getContext("2d")!] as const;
+  };
+  const [cc, g] = mk();
+  const [bc, bg] = mk();
+  const [rc, rg] = mk();
+
+  // base
+  g.fillStyle = ORANGE;
+  g.fillRect(0, 0, W, H);
+  bg.fillStyle = "#606060";
+  bg.fillRect(0, 0, W, H);
+  rg.fillStyle = "#c8c8c8";
+  rg.fillRect(0, 0, W, H);
+
+  // soft tonal blotches, like leather that's been played with
+  for (let i = 0; i < 70; i++) {
+    const x = Math.random() * W;
+    const y = Math.random() * H;
+    const r = 60 + Math.random() * 180;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    const dark = Math.random() < 0.55;
+    grd.addColorStop(
+      0,
+      dark ? "rgba(120,40,10,0.09)" : "rgba(255,170,110,0.08)",
+    );
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grd;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  // pebbles: a dense field of small domes. Stretch them sideways toward the
+  // poles so they stay round on the sphere.
+  for (let i = 0; i < 70000; i++) {
+    const y = Math.random() * H;
+    const lat = (y / H - 0.5) * Math.PI;
+    const stretch = 1 / Math.max(0.15, Math.cos(lat));
+    if (Math.random() > Math.cos(lat) + 0.1) continue; // fewer near poles
+    const x = Math.random() * W;
+    const r = 2.2 + Math.random() * 1.6;
+    bg.fillStyle = `rgba(255,255,255,${0.35 + Math.random() * 0.3})`;
+    bg.beginPath();
+    bg.ellipse(x, y, r * stretch, r, 0, 0, Math.PI * 2);
+    bg.fill();
+    g.fillStyle =
+      Math.random() < 0.5 ? "rgba(255,190,140,0.10)" : "rgba(90,30,5,0.10)";
+    g.beginPath();
+    g.ellipse(x, y, r * stretch * 0.8, r * 0.8, 0, 0, Math.PI * 2);
+    g.fill();
+    rg.fillStyle = "rgba(150,150,150,0.25)";
+    rg.beginPath();
+    rg.ellipse(x, y, r * stretch * 0.6, r * 0.6, 0, 0, Math.PI * 2);
+    rg.fill();
+  }
+
+  // seams: an equator, a great circle through the poles, two curved panels
+  const seams = (ctx: CanvasRenderingContext2D, color: string, w: number) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, H / 2);
+    ctx.lineTo(W, H / 2);
+    for (const u of [W * 0.25, W * 0.75]) {
+      ctx.moveTo(u, 0);
+      ctx.lineTo(u, H);
+    }
+    ctx.stroke();
+    for (const u0 of [0, W * 0.5])
+      for (const side of [-1, 1])
+        for (const shift of [0, W]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 96; i++) {
+            const v = (i / 96) * H;
+            const x =
+              shift + u0 + side * W * 0.11 * Math.sin((i / 96) * Math.PI);
+            if (i === 0) ctx.moveTo(x, v);
+            else ctx.lineTo(x, v);
+          }
+          ctx.stroke();
+        }
+  };
+  seams(g, SEAM, 16);
+  seams(bg, "#000000", 22); // pressed-in channels, wider than the ink line
+  seams(rg, "#ffffff", 16); // matte rubber
+
+  const tex = (c: HTMLCanvasElement, color: boolean) => {
+    const t = new THREE.CanvasTexture(c);
+    if (color) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return { map: tex(cc, true), bump: tex(bc, false), rough: tex(rc, false) };
 }

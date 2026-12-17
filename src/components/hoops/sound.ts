@@ -130,6 +130,21 @@ export function createSound(muted: boolean): HoopsSound {
   const clamp = (v: number) => Math.max(0.05, Math.min(1, v));
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
+  /**
+   * A basketball's own impact: a pebbled-rubber click, a dull thump, and the
+   * "pang" of the air inside it ringing (the cavity of a 24 cm ball rings
+   * near 950 Hz, with a weaker mode above), which is what makes a
+   * basketball sound like a basketball.
+   */
+  const ballHit = (v: number) => {
+    const f = rnd(0.96, 1.04);
+    grain(0, "highpass", 1800, 0.7, 0.2 * v, 0.0008, 0.018, undefined, false);
+    mode(0, 120, 0.45 * v, 0.09, 0.6);
+    mode(0, 950 * f, 0.2 * v, 0.17);
+    mode(0, 1515 * f, 0.07 * v, 0.1);
+    mode(0, 2080 * f, 0.035 * v, 0.06);
+  };
+
   return {
     unlock,
     setMuted: (m) => {
@@ -182,30 +197,55 @@ export function createSound(muted: boolean): HoopsSound {
       if (!c || c.currentTime - lastRim < 0.05) return;
       lastRim = c.currentTime;
       const v = clamp(hit);
-      // the strike
-      grain(0, "highpass", 2500, 0.7, 0.18 * v, 0.001, 0.025, undefined, false);
-      // a steel ring: inharmonic modes, the low ones ringing longest
-      const f0 = rnd(560, 640);
-      mode(0, f0, 0.2 * v, 0.9);
-      mode(0, f0 * 2.31, 0.11 * v, 0.6);
-      mode(0, f0 * 3.87, 0.07 * v, 0.4);
-      mode(0, f0 * 5.62, 0.04 * v, 0.25);
-      mode(0, f0 * 1.003, 0.1 * v, 0.9); // a slow beat
-      // the bracket and board answer
-      mode(0, 160, 0.12 * v, 0.14, 0.8);
+      // the ball's side of it, lighter than a bounce
+      ballHit(v * 0.6);
+      // a solid steel ring on a bracket: a hard, short "clank", not a bell.
+      // Bright inharmonic modes that die fast over a duller body.
+      const f = rnd(0.97, 1.03);
+      grain(
+        0,
+        "bandpass",
+        2600 * f,
+        1.2,
+        0.22 * v,
+        0.0008,
+        0.03,
+        undefined,
+        false,
+      );
+      mode(0, 1240 * f, 0.16 * v, 0.22);
+      mode(0, 1870 * f, 0.09 * v, 0.16);
+      mode(0, 2960 * f, 0.07 * v, 0.11);
+      mode(0, 4410 * f, 0.04 * v, 0.07);
+      mode(0, 455 * f, 0.13 * v, 0.28);
+      // the bracket and board shudder
+      mode(0, 190, 0.1 * v, 0.12, 0.85);
     },
     board: (hit) => {
       const v = clamp(hit);
-      mode(0, 118, 0.42 * v, 0.2, 0.75);
-      mode(0, 240, 0.14 * v, 0.1, 0.8);
-      grain(0, "lowpass", 1400, 0.7, 0.3 * v, 0.002, 0.1);
+      ballHit(v);
+      // a glass-and-steel board on an arm: a hard slap with a low, boomy
+      // body and a short rattle from the mount
+      grain(0, "bandpass", 850, 0.9, 0.34 * v, 0.0015, 0.06);
+      mode(0, 78, 0.5 * v, 0.32, 0.92);
+      mode(0, 141, 0.22 * v, 0.2, 0.95);
+      mode(0, 233, 0.1 * v, 0.12);
+      for (let i = 0; i < 5; i++)
+        grain(
+          0.02 + i * 0.018 + Math.random() * 0.01,
+          "bandpass",
+          rnd(1800, 3200),
+          3,
+          0.04 * v,
+          0.001,
+          0.012,
+        );
     },
     bounce: (hit) => {
       const v = clamp(hit);
-      // a hollow rubber ball on hardwood
-      mode(0, rnd(150, 170), 0.55 * v, 0.13, 0.55);
-      mode(0, rnd(380, 420), 0.12 * v, 0.06, 0.8);
-      grain(0, "lowpass", 900, 0.8, 0.22 * v, 0.001, 0.05);
+      ballHit(v);
+      // hardwood under it
+      mode(0, 62, 0.4 * v, 0.12, 0.8);
     },
     close: () => {
       void ctx?.close();

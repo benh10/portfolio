@@ -5,10 +5,11 @@ import type { Hoops } from "./engine";
 
 /**
  * The court: a three.js canvas (the engine and three.js load only once the
- * court opens) with the score, breeze and sound switch laid over it.
+ * court opens) with the score, power meter and sound switch laid over it.
  *
- * Flick up from the ball toward the hoop: with a finger on phones, or a
- * quick drag with the mouse. Space or Enter shoots for you.
+ * Phones: flick up from the ball toward the hoop. Desktop: a side view; the
+ * mouse's height shapes the arc (a dotted path shows it), hold to swing the
+ * power meter, let go to shoot. Space or Enter shoots for you.
  */
 
 const BEST_KEY = "bh-hoops-best";
@@ -30,7 +31,12 @@ export function HoopsGame() {
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(() => Number(stored(BEST_KEY)) || 0);
   const [muted, setMuted] = useState(() => stored(MUTE_KEY) === "1");
-  const [wind, setWind] = useState(0);
+  const [power, setPower] = useState<number | null>(null);
+  const [touch] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: none), (pointer: coarse)").matches,
+  );
   const [call, setCall] = useState<{ text: string; n: number } | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [started, setStarted] = useState(false);
@@ -65,9 +71,9 @@ export function HoopsGame() {
               } catch {}
             }
           },
-          onWind: setWind,
+          onPower: setPower,
         },
-        { muted: mutedRef.current, reduceMotion },
+        { muted: mutedRef.current, reduceMotion, sideView: !touch },
       );
       setLoaded(true);
       canvas.focus({ preventScroll: true });
@@ -77,7 +83,7 @@ export function HoopsGame() {
       game.current?.destroy();
       game.current = null;
     };
-  }, []);
+  }, [touch]);
 
   const toggleMute = () => {
     const m = !muted;
@@ -126,15 +132,23 @@ export function HoopsGame() {
             Warming up…
           </p>
         )}
-        {wind !== 0 && (
-          <p className="pointer-events-none absolute top-3 right-3 font-headline text-[clamp(16px,1.3vw,22px)] leading-none font-extrabold uppercase">
-            Breeze {wind < 0 ? "←" : "→"} {Math.abs(wind).toFixed(1)}
-          </p>
+        {power !== null && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 bottom-4 h-[38%] w-3 overflow-hidden rounded-full border border-hairline"
+          >
+            <div
+              className="absolute inset-x-0 bottom-0 bg-[#ef6a2a]"
+              style={{ height: `${power * 100}%` }}
+            />
+          </div>
         )}
         <p
           className={`pointer-events-none absolute top-3 left-3 max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-ink-secondary transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
         >
-          Flick the ball up at the hoop.
+          {touch
+            ? "Flick the ball up at the hoop."
+            : "Move the mouse up or down to shape the arc. Hold to power up, let go when the arc lines up with the hoop."}
         </p>
         {call && (
           <p
