@@ -228,6 +228,58 @@ export function createHoops(
       scene.add(post);
     }
   };
+  // Outside the fence: a flat strip of grass with a footpath along it, then
+  // the grass rolls down off the hill, so the court doesn't end in a drop.
+  // Nothing stands up out of the ground, so the view stays open.
+  {
+    const VERGE = 3.4; // grass beyond the fence
+    const grass = paint("#ffffff", { map: grassTexture() });
+    const flat = new THREE.Mesh(
+      new THREE.PlaneGeometry(
+        (FENCE.side + VERGE) * 2,
+        FENCE.front - FENCE.back + VERGE,
+      ),
+      grass,
+    );
+    flat.rotation.x = -Math.PI / 2;
+    flat.position.set(0, -0.012, (FENCE.front + FENCE.back - VERGE) / 2);
+    flat.receiveShadow = true;
+    scene.add(flat);
+    // the path: packed sand, 1.1 m wide, a meter and a half past the fence
+    const pathMat = paint(PALETTE.sand, {
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    const strip = (w: number, d: number, x: number, z: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, -0.006, z);
+      m.receiveShadow = true;
+      scene.add(m);
+    };
+    const pz = FENCE.back - 1.6;
+    const px = FENCE.side + 1.6;
+    strip(px * 2 + 1.1, 1.1, 0, pz);
+    for (const side of [-1, 1])
+      strip(1.1, FENCE.front - pz, side * px, (FENCE.front + pz) / 2);
+    // the slope down, past the grass's edge
+    const fall = (w: number, x: number, z: number, yaw: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 9), grass);
+      m.rotation.order = "YXZ";
+      m.rotation.y = yaw;
+      m.rotation.x = -Math.PI / 2 + 0.5; // tips down and away
+      m.translateY(-4.5);
+      m.position.x += x;
+      m.position.z += z;
+      m.position.y -= 0.012;
+      scene.add(m);
+    };
+    const edgeZ = FENCE.back - VERGE;
+    const edgeX = FENCE.side + VERGE;
+    fall(edgeX * 2, 0, edgeZ, 0);
+    fall(FENCE.front - edgeZ, -edgeX, (FENCE.front + edgeZ) / 2, Math.PI / 2);
+    fall(FENCE.front - edgeZ, edgeX, (FENCE.front + edgeZ) / 2, -Math.PI / 2);
+  }
   fenceRun(-FENCE.side, FENCE.front, -FENCE.side, FENCE.back);
   fenceRun(-FENCE.side, FENCE.back, FENCE.side, FENCE.back);
   fenceRun(FENCE.side, FENCE.back, FENCE.side, FENCE.front);
@@ -1080,6 +1132,38 @@ function courtTexture() {
   t.anisotropy = 8;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(3, 4);
+  return t;
+}
+
+/** Grass outside the fence, blocked in with short strokes like the hill. */
+function grassTexture() {
+  const S = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#5c7148";
+  g.fillRect(0, 0, S, S);
+  const tones = ["#677d50", "#52663f", "#71864f", "#4b5e3b"];
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = tones[i % tones.length];
+    g.globalAlpha = 0.7;
+    g.beginPath();
+    g.ellipse(
+      Math.random() * S,
+      Math.random() * S,
+      8 + Math.random() * 26,
+      3 + Math.random() * 6,
+      (Math.random() - 0.5) * 0.6,
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(8, 8);
   return t;
 }
 
