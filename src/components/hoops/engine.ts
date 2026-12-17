@@ -1347,32 +1347,13 @@ export function createHoops(
   const releaseWindow = () =>
     (0.026 + 0.004 * Math.min(streak, 5)) *
     Math.min(1, Math.max(0.75, 4.2 / Math.hypot(spot.x, spot.z)));
-  // the release rings (Ben Dec 17: back by request): a fixed ring on the
-  // hoop, and one closing in on it as you jump; let go as they meet
-  const rimScreen = () => {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    const c = new THREE.Vector3(0, RIM_Y, 0).project(camera);
-    // a point on the rim straight to the camera's right, so the size holds
-    // from any angle
-    const right = new THREE.Vector3().setFromMatrixColumn(
-      camera.matrixWorld,
-      0,
-    );
-    const e = new THREE.Vector3(0, RIM_Y, 0)
-      .addScaledVector(right, RIM_R)
-      .project(camera);
-    const x = ((c.x + 1) / 2) * w;
-    const y = ((1 - c.y) / 2) * h;
-    const r = Math.abs(((e.x + 1) / 2) * w - x);
-    return { x, y, inner: Math.max(18, r * 1.35) };
-  };
-  let ringTimer = 0;
+  // Ben, Dec 17: the release rings and the rim light are one thing now.
+  // A gold loop lies on the rim's own plane, 3x the rim at the start of the
+  // jump, closing onto the rim at the top; let go as it lands on the rim.
+  // The rim then flashes green (on time) or coral (early or late).
+  let ringNow: { tau: number; state: Ring["state"]; at: number } | null = null;
   const showRing = (tau: number, state: Ring["state"]) => {
-    const s0 = rimScreen();
-    // 3x the hoop ring at the start, meeting it at the top, then inside it
-    const outer = s0.inner * Math.max(0.2, 1 + 2 * ((0.5 - tau) / 0.5));
-    ev.onRing({ ...s0, outer, state });
+    ringNow = { tau, state, at: performance.now() };
   };
   // --- aiming (Ben, Dec 17: "a little bit of aiming") ----------------------
   // A small reticle sits on the rim's plane under the pointer. It drifts a
@@ -1437,6 +1418,8 @@ export function createHoops(
       uDir: { value: new THREE.Vector2(0, 1) },
       uK: { value: 0 },
       uGlow: { value: 0.6 },
+      uTint: { value: new THREE.Color("#7ee0a0") },
+      uMix: { value: 0 },
     };
     // the renderer uses a logarithmic depth buffer, so custom shaders must
     // write the same depth or the court hides them (why the first version
@@ -1452,6 +1435,7 @@ export function createHoops(
     const head = `#include <logdepthbuf_pars_fragment>
       varying vec2 vP;
       uniform vec2 uDir; uniform float uK; uniform float uGlow;
+      uniform vec3 uTint; uniform float uMix;
       float lit() {
         float side = max(0.0, dot(normalize(vP), uDir));
         return mix(0.75, pow(side, 3.0) * 1.2, uK) * uGlow;
@@ -1469,7 +1453,7 @@ export function createHoops(
             float i = lit();
             if (i < 0.22) discard;
             vec3 c = i > 0.6 ? vec3(1.0, 0.86, 0.42) : vec3(1.0, 0.7, 0.25);
-            gl_FragColor = vec4(c, i > 0.6 ? 1.0 : 0.75);
+            gl_FragColor = vec4(mix(c, uTint, uMix), i > 0.6 ? 1.0 : 0.75);
           }`,
         transparent: true,
         depthWrite: false,
@@ -1484,7 +1468,7 @@ export function createHoops(
         fragmentShader: `${head}
           void main() {
             #include <logdepthbuf_fragment>
-            gl_FragColor = vec4(1.0, 0.78, 0.35, 0.28 * lit());
+            gl_FragColor = vec4(mix(vec3(1.0, 0.78, 0.35), uTint, uMix), 0.28 * lit());
           }`,
         transparent: true,
         depthWrite: false,
@@ -1493,19 +1477,54 @@ export function createHoops(
     );
     band.renderOrder = 7;
     halo.renderOrder = 8;
-    g.add(halo, band);
+    // the timing loop, on the rim's plane
+    const closerMat = new THREE.MeshBasicMaterial({
+      color: "#ffd56a",
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    });
+    const closer = new THREE.Mesh(
+      new THREE.TorusGeometry(RIM_R, RIM_TUBE * 2, 6, 96),
+      closerMat,
+    );
+    closer.renderOrder = 9;
+    closer.visible = false;
+    g.add(halo, band, closer);
     g.rotation.x = -Math.PI / 2;
     g.position.set(0, RIM_Y, 0);
     g.visible = false;
     scene.add(g);
-    return { group: g, u: shared };
+    return { group: g, u: shared, closer, closerMat };
   })();
   const updateReticle = () => {
     reticle.visible = false;
+    const now = performance.now();
+    const flash =
+      ringNow && ringNow.state !== "charging" && now - ringNow.at < 650
+        ? ringNow
+        : null;
     rimLight.group.visible =
-      engaged && hovering && !flying && !touchMode && !dribbling;
+      engaged && !touchMode && !dribbling && ((hovering && !flying) || !!flash);
     if (!rimLight.group.visible) return;
     const u = rimLight.u;
+    // the timing loop: closes in during the jump, gone once you let go
+    const c = rimLight.closer;
+    c.visible = !!charge && !!ringNow;
+    if (c.visible && ringNow) {
+      const k = Math.max(0.2, 1 + 2 * ((0.5 - ringNow.tau) / 0.5));
+      c.scale.set(k, k, 1);
+      rimLight.closerMat.opacity =
+        0.9 * Math.min(1, Math.abs(k - 1) * 3 + 0.35);
+    }
+    if (flash) {
+      u.uTint.value.set(flash.state === "good" ? "#7ee0a0" : "#ff8a6a");
+      u.uMix.value = 1 - Math.max(0, (now - flash.at - 350) / 300);
+      u.uK.value = 0;
+      u.uGlow.value = 1.4;
+      return;
+    }
+    u.uMix.value = 0;
     // where the shot would come down, relative to the rim's center
     const a = aimRight().multiplyScalar(aimOffset());
     const off = Math.hypot(a.x, a.z);
@@ -1638,14 +1657,12 @@ export function createHoops(
     const tau = charge.tau;
     charge = null;
     if (cancel) {
-      ev.onRing(null);
+      ringNow = null;
       resetBall();
       return kick();
     }
     const good = Math.abs(tau - 0.5) <= releaseWindow();
     showRing(tau, good ? "good" : tau < 0.5 ? "early" : "late");
-    clearTimeout(ringTimer);
-    ringTimer = window.setTimeout(() => ev.onRing(null), 650);
     // a mistimed release also pulls the ball off line a little
     const off = good
       ? 0
@@ -1738,7 +1755,7 @@ export function createHoops(
       deadT = -1;
       streak = 0;
       spot.set(0, 0, 4.2);
-      ev.onRing(null);
+      ringNow = null;
       resetBall();
       kick();
     },
@@ -1758,7 +1775,6 @@ export function createHoops(
     redraw: kick,
     destroy: () => {
       disposed = true;
-      clearTimeout(ringTimer);
       scenery.dispose();
       cancelAnimationFrame(raf);
       ro.disconnect();
