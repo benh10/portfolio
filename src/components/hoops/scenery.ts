@@ -356,7 +356,13 @@ export function loadHoop(): Promise<THREE.Group> {
       if (!m.isMesh) return;
       // repaint in the hillside's colors, flat-lit like the painting
       const name = (m.material as THREE.Material).name;
-      m.material = paint(HOOP_PAINT[name] ?? PALETTE.stone);
+      const color = HOOP_PAINT[name] ?? PALETTE.stone;
+      // the board faces you with the sun behind it, so it sat in shadow and
+      // read dark (Ben, Dec 17): give it a soft glow of its own color
+      m.material =
+        name === "board"
+          ? paint(color, { emissive: color, emissiveIntensity: 0.42 })
+          : paint(color);
       m.castShadow = true;
       m.receiveShadow = true;
     });
