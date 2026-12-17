@@ -72,6 +72,7 @@ export function TypefaceSpecimen() {
       <Explainer />
       <Inspiration />
       <Final />
+      <Specimens />
       <Alphabet />
       <Tester />
     </div>
@@ -153,17 +154,6 @@ const PHOTOS = [
     alt: "Brick piers and a flat roof framing a courtyard pool",
   },
 ];
-const SKETCHES = [
-  { src: "sketch-3", alt: "Sketchbook page: numbered I, F, O and R studies" },
-  {
-    src: "sketch-2",
-    alt: "Sketchbook page: blocky letter studies with solid walls",
-  },
-  {
-    src: "sketch-1",
-    alt: "Sketchbook page: A, E and S studies with overhanging roofs",
-  },
-];
 
 function Inspiration() {
   return (
@@ -183,18 +173,16 @@ function Inspiration() {
           />
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-(--bm-gap)">
-        {SKETCHES.map((s) => (
-          <Image
-            key={s.src}
-            src={`/work/typeface/${s.src}.webp`}
-            alt={s.alt}
-            width={1050}
-            height={1400}
-            className="h-auto w-full"
-          />
-        ))}
-      </div>
+      {/* Ben's three sketchbook pages, cut into single sketches, inked at
+          one scale and scattered on the deck orange (the same normalizing
+          as the portfolio process slides). */}
+      <Image
+        src="/work/typeface/sketch-field-orange.webp"
+        alt="Dozens of Ben's pen sketches of letters built from walls, roofs and posts, scattered on orange"
+        width={2400}
+        height={1500}
+        className="h-auto w-full"
+      />
     </section>
   );
 }
@@ -215,6 +203,63 @@ function Final() {
       </div>
       <div className="h-[max(10px,1.1vw)] bg-ink" />
     </section>
+  );
+}
+
+const BLACK = "#111111";
+// Words the 15 letters can set, in the deck's three colors.
+const SPECIMENS: { word: string[]; bg: string; fg: string; wide?: boolean }[] =
+  [
+    { word: ["EAMES"], bg: TF_ORANGE, fg: "#ffffff" },
+    { word: ["STAHL"], bg: BLACK, fg: "#ffffff" },
+    { word: ["FLAT", "ROOF"], bg: "#ffffff", fg: BLACK },
+    { word: ["DREAM", "HOUSE"], bg: BLACK, fg: TF_ORANGE, wide: true },
+    { word: ["SOCAL"], bg: "#ffffff", fg: TF_ORANGE },
+    { word: ["MOTEL"], bg: TF_ORANGE, fg: BLACK },
+    { word: ["STAY", "COOL"], bg: BLACK, fg: "#ffffff" },
+    { word: ["HOME"], bg: TF_ORANGE, fg: "#ffffff" },
+    { word: ["SUMMER"], bg: "#ffffff", fg: BLACK, wide: true },
+    { word: ["CHAIR"], bg: TF_ORANGE, fg: BLACK },
+  ];
+
+/** Example words, each tile building as it scrolls in. */
+function Specimens() {
+  return (
+    <section
+      aria-label="Specimens"
+      className="grid grid-cols-1 gap-(--bm-gap) sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {SPECIMENS.map((t) => (
+        <Tile key={t.word.join(" ")} {...t} />
+      ))}
+    </section>
+  );
+}
+
+function Tile({
+  word,
+  bg,
+  fg,
+  wide,
+}: {
+  word: string[];
+  bg: string;
+  fg: string;
+  wide?: boolean;
+}) {
+  const [ref, round] = useInView<HTMLDivElement>();
+  return (
+    <div
+      ref={ref}
+      className={`flex aspect-[4/3] items-center px-[12%] ring-1 ring-hairline ${
+        wide ? "sm:col-span-2 sm:aspect-[8/3]" : ""
+      }`}
+      style={{ background: bg, color: fg }}
+    >
+      <div className="w-full">
+        <Lines lines={word} replay={round} stagger={80} />
+      </div>
+    </div>
   );
 }
 

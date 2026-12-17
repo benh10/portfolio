@@ -12,11 +12,13 @@ export const metadata: Metadata = {
 
 export default function TypefacePage() {
   return (
-    <>
+    // Ben Dec 17: the page wears his deck's colors (white, black, orange)
+    // in both site themes.
+    <div className="tf-page min-h-dvh bg-page text-ink">
       <SiteHeader />
       <main className="px-(--bm-tx) pt-[max(28px,3.2vw)] pb-[max(48px,5vw)]">
         <TypefaceSpecimen />
       </main>
-    </>
+    </div>
   );
 }
