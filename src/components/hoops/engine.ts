@@ -90,11 +90,11 @@ export function createHoops(
   const FENCE = { back: BASE - 2.6, side: COURT_HALF_W + 2.2, front: 26 };
   const surface = new THREE.Mesh(
     new THREE.PlaneGeometry(FENCE.side * 2 + 1, FENCE.front - FENCE.back + 1),
-    new THREE.MeshStandardMaterial({ map: asphaltTexture(), roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ map: courtTexture(), roughness: 0.92 }),
   );
   surface.material.map!.wrapS = surface.material.map!.wrapT =
     THREE.RepeatWrapping;
-  surface.material.map!.repeat.set(6, 8);
+  surface.material.map!.repeat.set(7, 10);
   surface.rotation.x = -Math.PI / 2;
   surface.position.set(0, 0, (FENCE.front + FENCE.back) / 2);
   surface.receiveShadow = true;
@@ -116,8 +116,24 @@ export function createHoops(
       const nx = (-(z1 - z0) / l) * (w / 2);
       const nz = ((x1 - x0) / l) * (w / 2);
       pos.push(
-        x0 - nx, 0.003, z0 - nz, x1 - nx, 0.003, z1 - nz, x1 + nx, 0.003, z1 + nz,
-        x0 - nx, 0.003, z0 - nz, x1 + nx, 0.003, z1 + nz, x0 + nx, 0.003, z0 + nz,
+        x0 - nx,
+        0.003,
+        z0 - nz,
+        x1 - nx,
+        0.003,
+        z1 - nz,
+        x1 + nx,
+        0.003,
+        z1 + nz,
+        x0 - nx,
+        0.003,
+        z0 - nz,
+        x1 + nx,
+        0.003,
+        z1 + nz,
+        x0 + nx,
+        0.003,
+        z0 + nz,
       );
     }
     const g = new THREE.BufferGeometry();
@@ -430,6 +446,7 @@ export function createHoops(
     );
 
   const placeCamera = () => {
+    scenery.face(Math.atan2(spot.x, spot.z));
     const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
     if (opts.sideView) {
       // desktop: first person, eyes just behind the ball, looking up at the
@@ -440,10 +457,7 @@ export function createHoops(
         .addScaledVector(toward, -0.3)
         .addScaledVector(left, 0.2);
       camera.position.copy(eye);
-      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(
-        holdPos(),
-        0.56,
-      );
+      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.56);
       camera.lookAt(look);
       return;
     }
@@ -1072,36 +1086,9 @@ function ballTextures() {
   return { map: tex(cc, true), bump: tex(bc, false), rough: tex(rc, false) };
 }
 
-/** Park court acrylic: deep green with a fine grit and faint wear. */
-function asphaltTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#33463f";
-  g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 9000; i++) {
-    const v = Math.random();
-    g.fillStyle =
-      v < 0.5
-        ? `rgba(20,30,26,${0.25 * Math.random()})`
-        : `rgba(120,140,128,${0.18 * Math.random()})`;
-    g.fillRect(Math.random() * 256, Math.random() * 256, 1.2, 1.2);
-  }
-  for (let i = 0; i < 14; i++) {
-    g.fillStyle = `rgba(160,170,160,${0.035 * Math.random()})`;
-    g.beginPath();
-    g.ellipse(
-      Math.random() * 256,
-      Math.random() * 256,
-      20 + Math.random() * 50,
-      10 + Math.random() * 30,
-      Math.random() * 3,
-      0,
-      Math.PI * 2,
-    );
-    g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
+/** Park court acrylic: a tileable texture painted in Midjourney. */
+function courtTexture() {
+  const t = new THREE.TextureLoader().load("/hoops/court.webp");
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;

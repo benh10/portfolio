@@ -6,20 +6,12 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
  * golden hour, houses stacked up the hills beyond the fence, fog rolling
  * over the ridge.
  *
- * The hills and houses come from public map data around a real court
- * (terrain from the AWS Terrain Tiles, building footprints and heights from
- * Overture Maps), packed by a build script into /hoops/corona.bin as boxes.
- * It's there for the feel, not as a survey: the houses are simple boxes in a
- * pastel palette and the sky is a painted gradient with a cloud plate.
+ * The hills are a painted backdrop (Midjourney); the sky is a gradient dome
+ * with a cloud plate from Ben's own photo of the view from the court.
  *
  * Game axes: the hoop is at the origin, the shooter stands at +z and looks
  * toward -z; +x is to the shooter's right. Units are meters.
  */
-
-// packed by the prep script (see corona.bin): terrain grid, buildings, trees
-const GRID = { step: 20, x0: -1600, z0: -1700, nx: 161, nz: 89 };
-const N_BUILDINGS = 8743;
-const N_TREES = 134;
 
 /** Direction for a compass-ish angle: 0 = straight past the hoop, + = right. */
 export const toward = (deg: number, pitch = 0) => {
@@ -43,22 +35,9 @@ const SKY = {
 };
 export const HAZE = new THREE.Color("#d3d3cb");
 
-const HOUSE_COLORS = [
-  "#e8e3d8",
-  "#e4ddcd",
-  "#d9d0bd",
-  "#eeeae2",
-  "#c9ccc9",
-  "#bcc5cc",
-  "#d8c3b4",
-  "#c5d0c2",
-  "#d7cfb0",
-  "#a9adb0",
-  "#e9d9c9",
-].map((c) => new THREE.Color(c));
-
 export type Scenery = {
   group: THREE.Group;
+  face: (yaw: number) => void;
   /** Put the fog where it ends up, without the roll (reduced motion). */
   settle: () => void;
   /** Drift the fog; t in seconds. */
@@ -138,7 +117,6 @@ export function createScenery(
     plate.scale.set(w, h, 1);
     plate.lookAt(0, plate.position.y, 0);
   }
-  group.add(plate);
 
   // --- fog banks rolling over the ridge -------------------------------------
   type Bank = {
@@ -150,6 +128,27 @@ export function createScenery(
     roll?: { from: number; to: number; secs: number };
   };
   const banks: Bank[] = [];
+  // soft ends and a soft base, so a bank never shows its rectangle
+  const bankEdges = (() => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 64;
+    const g = c.getContext("2d")!;
+    const h = g.createLinearGradient(0, 0, 256, 0);
+    h.addColorStop(0, "#000");
+    h.addColorStop(0.25, "#fff");
+    h.addColorStop(0.75, "#fff");
+    h.addColorStop(1, "#000");
+    g.fillStyle = h;
+    g.fillRect(0, 0, 256, 64);
+    const v = g.createLinearGradient(0, 0, 0, 64);
+    v.addColorStop(0, "rgba(0,0,0,0)");
+    v.addColorStop(0.7, "rgba(0,0,0,0)");
+    v.addColorStop(1, "rgba(0,0,0,1)");
+    g.fillStyle = v;
+    g.fillRect(0, 0, 256, 64);
+    return new THREE.CanvasTexture(c);
+  })();
   const bank = (
     deg: number,
     dist: number,
@@ -165,6 +164,7 @@ export function createScenery(
       new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({
         color: tint,
+        alphaMap: bankEdges,
         visible: false,
         transparent: true,
         opacity,
@@ -175,7 +175,6 @@ export function createScenery(
     const p = toward(deg).multiplyScalar(dist);
     m.position.set(p.x, y + h / 2, p.z);
     m.lookAt(0, m.position.y, 0);
-    group.add(m);
     banks.push({ mesh: m, speed, repeat: w / 900, dist, roll });
     if (roll) place(m, roll.from, dist);
   };
@@ -189,25 +188,21 @@ export function createScenery(
   const fogShade = new THREE.Color("#dfe4ea");
   // the big one: fog pouring over the peaks off to the right
   // it rolls in from off to the right over the first couple of minutes
-  bank(38, 1500, 60, 1800, 300, 1, 0.0012, fogLit, {
-    from: 75,
-    to: 38,
+  bank(38, 380, 46, 560, 130, 0.95, 0.0016, fogLit, {
+    from: 80,
+    to: 36,
     secs: 100,
   });
-  bank(22, 1650, 10, 1500, 200, 0.95, 0.0018, fogLit, {
-    from: 62,
-    to: 24,
+  bank(24, 390, 26, 480, 95, 0.85, 0.0022, fogLit, {
+    from: 70,
+    to: 22,
     secs: 150,
   });
-  bank(48, 1150, 40, 900, 170, 0.75, 0.0026, fogShade, {
-    from: 80,
-    to: 46,
+  bank(50, 330, 30, 300, 80, 0.7, 0.003, fogShade, {
+    from: 85,
+    to: 48,
     secs: 75,
   });
-  // a low bank settling over the far side of the city, and thinner wisps
-  bank(-16, 1500, -10, 2600, 170, 0.95, 0.0022, fogLit);
-  bank(8, 900, -20, 1400, 60, 0.5, 0.0032, fogShade);
-  bank(-34, 700, -26, 1100, 50, 0.4, 0.004, fogShade);
 
   const fogLoaded = loader.loadAsync("/hoops/fog.webp").then((tex) => {
     tex.wrapS = THREE.RepeatWrapping;
@@ -224,104 +219,75 @@ export function createScenery(
     }
   });
 
-  // --- terrain + houses + trees from the packed map data ---------------------
-  const data = fetch("/hoops/corona.bin")
-    .then((r) => r.arrayBuffer())
-    .then((buf) => {
-      const nGrid = GRID.nx * GRID.nz;
-      const H = new Int16Array(buf, 0, nGrid);
-      const B = new Int16Array(buf, nGrid * 2, N_BUILDINGS * 7);
-      const T = new Int16Array(buf, nGrid * 2 + N_BUILDINGS * 14, N_TREES * 3);
+  // --- the hillside: a painted backdrop (Midjourney, chosen by Ben) --------
+  // Hills of pastel houses with fog pouring over the right ridge, on the
+  // inside of a wide cylinder. It turns with the view so it always fills it,
+  // like a skybox: from up here everything is far enough away for that.
+  const R = 400;
+  const SPAN = THREE.MathUtils.degToRad(124);
+  const ASPECT = 3; // the painting's width / height
+  const arcLen = R * SPAN;
+  const bottom = -R * Math.tan(THREE.MathUtils.degToRad(13));
+  const hillsGeo = new THREE.CylinderGeometry(
+    R,
+    R,
+    arcLen / ASPECT,
+    64,
+    1,
+    true,
+    Math.PI - SPAN / 2,
+    SPAN,
+  );
+  const hills = new THREE.Mesh(
+    hillsGeo,
+    new THREE.MeshBasicMaterial({
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+      visible: false,
+    }),
+  );
+  hills.position.y = bottom + arcLen / ASPECT / 2;
+  hills.renderOrder = -1;
+  const backdrop = new THREE.Group();
+  backdrop.add(hills);
+  // the clouds and fog turn with it, so the picture holds together
+  backdrop.add(plate);
+  for (const b of banks) backdrop.add(b.mesh);
+  group.add(backdrop);
+  const hillsLoaded = loader.loadAsync("/hoops/hills.webp").then((t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    // the cylinder's inside reads mirrored; flip it back
+    t.wrapS = THREE.RepeatWrapping;
+    t.repeat.x = -1;
+    const m = hills.material as THREE.MeshBasicMaterial;
+    m.map = t;
+    m.visible = true;
+    m.needsUpdate = true;
+  });
 
-      // terrain: a height grid, toned from dry grass to dark scrub
-      const tg = new THREE.PlaneGeometry(
-        (GRID.nx - 1) * GRID.step,
-        (GRID.nz - 1) * GRID.step,
-        GRID.nx - 1,
-        GRID.nz - 1,
-      );
-      tg.rotateX(-Math.PI / 2);
-      const tp = tg.attributes.position as THREE.BufferAttribute;
-      const tc = new Float32Array(tp.count * 3);
-      const ground = new THREE.Color("#7d806b");
-      const scrub = new THREE.Color("#4f5a48");
-      for (let j = 0; j < GRID.nz; j++)
-        for (let i = 0; i < GRID.nx; i++) {
-          const k = j * GRID.nx + i;
-          const x = GRID.x0 + i * GRID.step;
-          const z = GRID.z0 + j * GRID.step;
-          const y = H[k] / 10;
-          tp.setXYZ(k, x, y, z);
-          c.copy(ground).lerp(scrub, THREE.MathUtils.clamp(y / 90, 0, 1));
-          tc.set([c.r, c.g, c.b], k * 3);
-        }
-      tg.setAttribute("color", new THREE.BufferAttribute(tc, 3));
-      tg.computeVertexNormals();
-      const terrain = new THREE.Mesh(
-        tg,
-        new THREE.MeshLambertMaterial({ vertexColors: true }),
-      );
-      terrain.position.y = -0.4; // tuck the court pad edge under our floor
-      group.add(terrain);
+  // ground beyond the fence, falling away off the hill
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(16, 48),
+    new THREE.MeshLambertMaterial({ color: "#4c5845" }),
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.05;
+  group.add(ground);
 
-      // houses: one instanced box each, pastel, shaded by the low sun
-      const box = new THREE.BoxGeometry(1, 1, 1);
-      box.translate(0, 0.5, 0);
-      const houses = new THREE.InstancedMesh(
-        box,
-        new THREE.MeshLambertMaterial(),
-        N_BUILDINGS,
-      );
-      const m4 = new THREE.Matrix4();
-      const q = new THREE.Quaternion();
-      const up = new THREE.Vector3(0, 1, 0);
-      const s = new THREE.Vector3();
-      const p = new THREE.Vector3();
-      for (let i = 0; i < N_BUILDINGS; i++) {
-        const o = i * 7;
-        p.set(B[o] / 4, B[o + 5] / 10 - 0.4, B[o + 1] / 4);
-        q.setFromAxisAngle(up, -B[o + 4] / 1e4);
-        s.set(B[o + 2] / 10, B[o + 6] / 10, B[o + 3] / 10);
-        m4.compose(p, q, s);
-        houses.setMatrixAt(i, m4);
-        // stable pseudo-random color per house
-        const r =
-          Math.abs(Math.sin(i * 12.9898 + B[o] * 0.13) * 43758.5453) % 1;
-        houses.setColorAt(i, HOUSE_COLORS[Math.floor(r * HOUSE_COLORS.length)]);
-      }
-      houses.instanceMatrix.needsUpdate = true;
-      group.add(houses);
-
-      // trees: soft dark blobs (mapped street trees)
-      const pts: [number, number, number][] = [];
-      for (let i = 0; i < N_TREES; i++)
-        pts.push([T[i * 3] / 4, T[i * 3 + 1] / 4, T[i * 3 + 2] / 4]);
-      const blob = new THREE.IcosahedronGeometry(1, 2);
-      const trees = new THREE.InstancedMesh(
-        blob,
-        new THREE.MeshLambertMaterial({ color: "#3c4a38" }),
-        pts.length * 2,
-      );
-      let n = 0;
-      pts.forEach(([x, z, y], i) => {
-        const r = 4 + (i % 4);
-        // trunk-less canopy, two lumps so it doesn't read as a ball
-        p.set(x, y + r * 1.3, z);
-        s.set(r, r * 0.9, r);
-        trees.setMatrixAt(n++, m4.compose(p, q.identity(), s));
-        p.set(x + r * 0.5, y + r * 1.8, z - r * 0.2);
-        s.set(r * 0.7, r * 0.65, r * 0.7);
-        trees.setMatrixAt(n++, m4.compose(p, q.identity(), s));
-      });
-      trees.castShadow = true;
-      group.add(trees);
-    });
-
-  const ready = Promise.all([data, plateLoaded, fogLoaded]).then(() => {});
+  const ready = Promise.all([hillsLoaded, plateLoaded, fogLoaded]).then(
+    () => {},
+  );
   let t0 = -1;
   return {
     group,
     ready,
+    /** Turn the backdrop to face where the camera looks (yaw, radians). */
+    face: (yaw: number) => {
+      backdrop.rotation.y = yaw;
+    },
     settle: () => {
       for (const b of banks) if (b.roll) place(b.mesh, b.roll.to, b.dist);
     },

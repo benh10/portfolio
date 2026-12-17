@@ -153,6 +153,11 @@ export function HoopsGame() {
             ? "Flick the ball up at the hoop."
             : "Hold to rise into your shot. Let go at the top."}
         </p>
+        {/* Ben's note on the setting */}
+        <p className="pointer-events-none absolute bottom-3 left-3 max-w-[22em] max-sm:max-w-[38%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
+          This is the States St basketball court in San Francisco, which is
+          lovely.
+        </p>
         {call && (
           <p
             key={call.n}
