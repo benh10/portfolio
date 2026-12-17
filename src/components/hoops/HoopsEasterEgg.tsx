@@ -62,16 +62,22 @@ export function HoopsEasterEgg({
       <PeekTrigger
         color="#ef6a2a"
         track="Hoops"
-        label="Shoot around"
+        label="Shoot around 🏀"
         onExpand={() => {
           wantFull.current = true;
           show();
         }}
+        // Ben Dec 17: a moving preview with the hoop and court in view, a
+        // 5 s loop recorded from the game itself (public/hoops/peek.mp4)
         preview={() => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src="/hoops/sky-twilight.webp"
-            alt=""
+          <video
+            src="/hoops/peek.mp4"
+            poster="/hoops/peek.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
             className="absolute inset-0 size-full object-cover"
           />
         )}
@@ -82,7 +88,7 @@ export function HoopsEasterEgg({
         createPortal(
           <dialog
             ref={mountDialog}
-            aria-label="Shoot around"
+            aria-label="Shoot around 🏀"
             onPointerDown={() => {
               if (wantFull.current) goFull();
             }}
