@@ -156,7 +156,7 @@ export function createScenery(
   // narrower and lower than the old painting so the hills read as far off
   // across the valley (Ben Dec 17: the backdrop felt too close)
   const SPAN = THREE.MathUtils.degToRad(100);
-  const ASPECT = 992 / 396; // the loops' width / height
+  const ASPECT = 992 / 396; // the loops' width / height (twilight is 2560x1020, same ratio)
   const arcLen = R * SPAN;
   const bottom = -R * Math.tan(THREE.MathUtils.degToRad(15));
   const hillsGeo = new THREE.CylinderGeometry(
