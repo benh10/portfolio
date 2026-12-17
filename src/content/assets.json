@@ -9,6 +9,26 @@
     "w": 1112,
     "h": 626
   },
+  "engineering/oculus/quill-adventurers": {
+    "src": "/work/engineering/oculus/quill-adventurers.b50de184.mp4",
+    "w": 1920,
+    "h": 1080
+  },
+  "engineering/oculus/quill-adventurers-poster": {
+    "src": "/work/engineering/oculus/quill-adventurers-poster.43315c65.webp",
+    "w": 1920,
+    "h": 1080
+  },
+  "engineering/oculus/venice-360": {
+    "src": "/work/engineering/oculus/venice-360.fb438db3.mp4",
+    "w": 1920,
+    "h": 1080
+  },
+  "engineering/oculus/venice-360-poster": {
+    "src": "/work/engineering/oculus/venice-360-poster.95a1b775.webp",
+    "w": 1920,
+    "h": 1080
+  },
   "engineering/roblox": {
     "src": "/work/engineering/roblox.071e9d39.webp",
     "w": 1112,
