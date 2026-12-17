@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// The password page every gated request lands on (see src/proxy.ts).
+// The NDA password page the engineering pages land on (see src/proxy.ts).
 type Params = Promise<{ next?: string; wrong?: string; gate?: string }>;
 
 export default function Unlock({ searchParams }: { searchParams: Params }) {
@@ -21,31 +21,31 @@ export default function Unlock({ searchParams }: { searchParams: Params }) {
 }
 
 async function Gate({ searchParams }: { searchParams: Params }) {
-  const { next = "/", wrong, gate } = await searchParams;
-  // The NDA lock (src/nda.ts) for the engineering pages has its own password.
-  const nda = gate === "nda";
+  const { next = "/", wrong } = await searchParams;
+  // Only the NDA lock (src/nda.ts) for the engineering pages is left; the
+  // site-wide gate was removed (Ben Dec 17).
   return (
     <form
       action="/api/unlock"
       method="post"
-      data-gate={`${nda ? "nda-" : ""}${wrong ? "wrong" : "view"}`}
+      data-gate={`nda-${wrong ? "wrong" : "view"}`}
       className="flex w-full max-w-[22rem] flex-col gap-[14px]"
     >
       <h1 className="font-headline text-[40px] leading-none font-extrabold uppercase">
         Ben Holland
       </h1>
-      {nda ? <NdaLabel /> : null}
+      <NdaLabel />
       <label htmlFor="password" className="text-ink-secondary">
         Password
       </label>
       <input type="hidden" name="next" value={next} />
-      {nda ? <input type="hidden" name="gate" value="nda" /> : null}
+      <input type="hidden" name="gate" value="nda" />
       <div className="flex gap-[8px]">
         <input
           id="password"
           name="password"
           type="password"
-          inputMode={nda ? "text" : "numeric"}
+          inputMode="text"
           autoComplete="current-password"
           autoFocus
           required
