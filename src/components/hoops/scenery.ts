@@ -30,8 +30,8 @@ export const toward = (deg: number, pitch = 0) => {
 /** Sun low over the hills, ahead and to the right. */
 export const SUN_DIR = toward(66, 9).normalize();
 
-export type SceneName = "day" | "sunset" | "twilight";
-export const SCENE_NAMES: SceneName[] = ["day", "sunset", "twilight"];
+import type { SceneName } from "./scenes";
+export { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
 type Look = {
   /** the sky dome, matched to the top of the loop */
@@ -74,14 +74,6 @@ export const LOOKS: Record<SceneName, Look> = {
     sun: ["#ffc08a", 0.7],
   },
 };
-
-/** The light that fits the visitor's own clock. */
-export function sceneForNow(d = new Date()): SceneName {
-  const h = d.getHours() + d.getMinutes() / 60;
-  if (h >= 7 && h < 16.5) return "day";
-  if (h >= 16.5 && h < 19) return "sunset";
-  return "twilight";
-}
 
 export type Scenery = {
   group: THREE.Group;

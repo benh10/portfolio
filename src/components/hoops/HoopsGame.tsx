@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Hoops, Ring } from "./engine";
-import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenery";
+import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
 /**
  * The court: a three.js canvas (the engine and three.js load only once the
@@ -158,7 +158,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             game.current?.shoot();
           }
         }}
-        className="absolute inset-0 size-full touch-none outline-none select-none"
+        className={`absolute inset-0 size-full touch-none transition-opacity duration-500 outline-none select-none motion-reduce:transition-none ${loaded ? "opacity-100" : "opacity-0"}`}
       />
       {!loaded && (
         <p className="absolute inset-0 grid place-items-center text-white/60">

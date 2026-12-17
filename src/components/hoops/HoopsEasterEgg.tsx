@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HoopsGame } from "./HoopsGame";
+import { prefetchHoops } from "./prefetch";
 
 /**
  * "shoot hoops" in Ben's Connect line, with a hidden basketball game
@@ -30,6 +31,14 @@ export function HoopsEasterEgg({
     d.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
   };
   const show = () => setOpen(true);
+  // warm the court once the page is idle (code + models), and the sky loop
+  // too as soon as someone reaches for the words
+  useEffect(() => {
+    const idle =
+      window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
+    const id = idle(() => prefetchHoops(false));
+    return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
+  }, []);
   const close = () => dialogRef.current?.close();
 
   // The dialog lives in <body> (the word sits inside a <p>) and only exists
@@ -57,6 +66,9 @@ export function HoopsEasterEgg({
           wantFull.current = true;
           show();
         }}
+        onPointerEnter={() => prefetchHoops()}
+        onFocus={() => prefetchHoops()}
+        onTouchStart={() => prefetchHoops()}
         data-track="Easter egg"
         data-track-link="Hoops"
         aria-haspopup="dialog"

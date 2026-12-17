@@ -496,14 +496,15 @@ export function createHoops(
   // comes off sideways, and both hold until the ball lands. See ghostHands.ts.
   let disposed = false;
   let hands: Awaited<ReturnType<typeof loadGhostHands>> | null = null;
-  if (opts.sideView)
-    loadGhostHands()
-      .then((h) => {
-        if (disposed) return;
-        hands = h;
-        scene.add(h.right.root, h.left.root);
-      })
-      .catch(() => {});
+  const handsReady = opts.sideView
+    ? loadGhostHands()
+        .then((h) => {
+          if (disposed) return;
+          hands = h;
+          scene.add(h.right.root, h.left.root);
+        })
+        .catch(() => {})
+    : Promise.resolve();
   const hv = {
     f: new THREE.Vector3(),
     r: new THREE.Vector3(),
@@ -1102,6 +1103,7 @@ export function createHoops(
     updateReticle();
     speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
+    adapt(dt);
     updateTrail(now);
     // the fog keeps drifting while the court is open (not with reduced motion)
     if (
@@ -1130,6 +1132,32 @@ export function createHoops(
   const applyTheme = () => {
     arcMat.color.set("#ffffff");
     netMat.color.set(PALETTE.cream);
+  };
+  // adaptive resolution: if frames run slow for a moment, draw a few fewer
+  // pixels (down to 1x); speed back up when there's room again
+  const maxRatio = Math.min(window.devicePixelRatio || 1, 2);
+  let ratio = maxRatio;
+  let slow = 0;
+  let fast = 0;
+  const adapt = (dt: number) => {
+    if (dt > 1 / 40) {
+      slow++;
+      fast = 0;
+    } else if (dt < 1 / 58) {
+      fast++;
+      slow = 0;
+    }
+    if (slow > 45 && ratio > 1) {
+      ratio = Math.max(1, ratio - 0.25);
+      slow = 0;
+      renderer.setPixelRatio(ratio);
+      resize();
+    } else if (fast > 600 && ratio < maxRatio) {
+      ratio = Math.min(maxRatio, ratio + 0.25);
+      fast = 0;
+      renderer.setPixelRatio(ratio);
+      resize();
+    }
   };
   const resize = () => {
     const w = canvas.clientWidth;
@@ -1679,7 +1707,26 @@ export function createHoops(
   writeNet();
 
   return {
-    ready: Promise.all([hoopReady, scenery.ready]).then(() => kick()),
+    // everything loaded, then every shader compiled and every texture on the
+    // GPU before the court shows, so the first seconds don't stutter
+    ready: Promise.all([hoopReady, scenery.ready, handsReady])
+      .then(async () => {
+        if (disposed) return;
+        resize();
+        resetBall();
+        updateHands(0);
+        scene.traverse((o) => {
+          const m = (o as THREE.Mesh).material as
+            | THREE.MeshBasicMaterial
+            | THREE.MeshBasicMaterial[]
+            | undefined;
+          for (const x of Array.isArray(m) ? m : m ? [m] : [])
+            if (x.map) renderer.initTexture(x.map);
+        });
+        await renderer.compileAsync(scene, camera).catch(() => {});
+        if (!disposed) renderer.render(scene, camera);
+      })
+      .then(() => kick()),
     shoot: shootForMe,
     setMuted: (m) => sound.setMuted(m),
     setMusic: (p) => {
