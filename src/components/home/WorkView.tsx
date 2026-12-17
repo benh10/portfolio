@@ -12,7 +12,25 @@ const KEY = "bh-work-view";
  * (Ben Dec 15: the index view was removed.)
  * The choice is kept for the visit; switching animates (Ben Dec 15).
  */
-export function WorkView({ children }: { children: React.ReactNode }) {
+/** Lab only (Ben Dec 17): view-icon placement options. */
+export type IconPlace = "a" | "b" | "c";
+const PLACE: Record<IconPlace | "live", string> = {
+  live: "top-[-10px]",
+  // A: centered on the header block (title + subtitle).
+  a: "top-[6px] md:top-[clamp(8px,0.7vw,12px)]",
+  // B: sitting on the subtitle line, just above the rule.
+  b: "top-[17px] md:top-[clamp(21px,1.6vw,30px)]",
+  // C: smaller buttons centered on the title line.
+  c: "top-[-4px] md:top-[-2px] [&_button]:size-8 [&_svg]:size-[18px]",
+};
+
+export function WorkView({
+  children,
+  place,
+}: {
+  children: React.ReactNode;
+  place?: IconPlace;
+}) {
   const [view, setView] = useState<View>("slides");
   useEffect(() => {
     try {
@@ -39,7 +57,7 @@ export function WorkView({ children }: { children: React.ReactNode }) {
       <div
         role="group"
         aria-label="Layout"
-        className="absolute top-[-10px] right-0 z-10 flex gap-[4px]"
+        className={`absolute right-0 z-10 flex gap-[4px] ${PLACE[place ?? "live"]}`}
       >
         <ViewButton
           label="Slides"

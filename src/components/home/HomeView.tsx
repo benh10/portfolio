@@ -4,13 +4,19 @@ import { Reveal } from "@/components/project/Reveal";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HomeMemory } from "./HomeMemory";
 import { WorkList } from "./WorkList";
-import { WorkView } from "./WorkView";
+import { WorkView, type IconPlace } from "./WorkView";
 
 // The home page (also used, tailored, by /for/<audience>), Beaumont style:
 // a short intro set large, then the work as a two-column grid of large
 // images with small captions. About and contact live on the Connect page
 // (/connect). #index is kept for old links.
-export function HomeView({ audience }: { audience?: Audience }) {
+export function HomeView({
+  audience,
+  iconPlace,
+}: {
+  audience?: Audience;
+  iconPlace?: IconPlace;
+}) {
   return (
     <>
       <HomeMemory path={audience ? `/for/${audience.slug}` : "/"} />
@@ -25,7 +31,7 @@ export function HomeView({ audience }: { audience?: Audience }) {
         </section>
         <section id="work" aria-label="Work" className="scroll-mt-6">
           <span id="index" />
-          <WorkView>
+          <WorkView place={iconPlace}>
             <WorkList
               order={audience?.order}
               experienceFirst={audience?.experienceFirst}
