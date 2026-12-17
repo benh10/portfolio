@@ -1259,13 +1259,6 @@ export function createHoops(
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp };
   };
-  const ballOnScreen = () => {
-    const v = ball.p.clone().project(camera);
-    return {
-      x: ((v.x + 1) / 2) * canvas.clientWidth,
-      y: ((1 - v.y) / 2) * canvas.clientHeight,
-    };
-  };
   const onDown = (e: PointerEvent) => {
     if (!flying && !charge && !drag && onSpeakerAt(e)) {
       sound.unlock();
@@ -1276,16 +1269,12 @@ export function createHoops(
     if (e.pointerType === "mouse") return onMouseDown(e);
     touchMode = true;
     sound.unlock();
-    if (flying || drag) return;
+    if (flying) return;
+    // a touch that never got its up/cancel (iOS can drop one) must not
+    // block every flick after it: a new touch simply starts a new flick
     const p = local(e);
-    const b = ballOnScreen();
-    const reach = Math.max(70, canvas.clientHeight * 0.16);
-    // grab near the ball, or anywhere in the lower part of the court
-    if (
-      Math.hypot(p.x - b.x, p.y - b.y) > reach &&
-      p.y < canvas.clientHeight * 0.55
-    )
-      return;
+    // Ben, Dec 17 ("mobile flicking isn't working"): a flick can start
+    // anywhere on the court, not only on the ball or the lower half
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, pts: [p] };
@@ -1295,7 +1284,6 @@ export function createHoops(
     if (!drag || e.pointerId !== drag.id) return;
     const p = local(e);
     drag.pts.push(p);
-    while (drag.pts.length > 2 && p.t - drag.pts[0].t > 110) drag.pts.shift();
     canvas.style.cursor = "grabbing";
   };
   const onUp = (e: PointerEvent) => {
@@ -1304,14 +1292,25 @@ export function createHoops(
     const pts = drag.pts;
     drag = null;
     canvas.style.cursor = "default";
-    if (e.type === "pointercancel" || pts.length < 2) return;
+    // iOS sometimes cancels a fast swipe (the system claims the gesture);
+    // if it was already a clear upward flick, shoot it anyway
+    if (pts.length < 2) return;
+    // Real thumbs often stop for a beat before lifting, so judge the flick
+    // by its fastest stretch (any 110 ms window), not by the last moment,
+    // and its direction by the whole stroke from touch down to its top.
     const a = pts[0];
-    const b = pts[pts.length - 1];
-    const up = a.y - b.y;
-    const side = b.x - a.x;
+    let top = a;
+    for (const q of pts) if (q.y < top.y) top = q;
+    const up = a.y - top.y;
+    const side = top.x - a.x;
     if (up < 12) return; // a flick goes up
-    const dt = Math.max(0.016, (b.t - a.t) / 1000);
-    const speed = Math.hypot(up, side) / dt;
+    let speed = 0;
+    for (let j = 1, i = 0; j < pts.length; j++) {
+      while (i < j - 1 && pts[j].t - pts[i].t > 110) i++;
+      const dt = Math.max(0.016, (pts[j].t - pts[i].t) / 1000);
+      const d = Math.hypot(pts[j].x - pts[i].x, pts[i].y - pts[j].y);
+      if (pts[i].y > pts[j].y) speed = Math.max(speed, d / dt);
+    }
     // Aim is the skill: the flick's sideways lean (softened) steers the
     // shot. Power forgives: any comfortable flick
     // carries the ball to the rim; only a lazy flick falls short and a
