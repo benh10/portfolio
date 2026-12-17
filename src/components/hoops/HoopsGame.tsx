@@ -155,11 +155,6 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
       {loaded && nux && !started && (
         <HowToPlay touch={touch} onDone={closeNux} />
       )}
-      {/* Ben's note on the setting */}
-      <p className="pointer-events-none absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] max-w-[22em] max-sm:bottom-[88px] max-sm:max-w-[60%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
-        This is the States St basketball court in San Francisco, which is
-        lovely.
-      </p>
       {call && (
         <p
           key={call.n}
