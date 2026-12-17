@@ -84,9 +84,9 @@ function Overview({
   jolt?: Img;
   opening?: Opening;
 }) {
+  const simple = opening === "d" || opening === "e";
   // With a challenge-slide opening the question leaves the cards.
   const question = opening ? undefined : brief?.question;
-  const simple = opening === "d" || opening === "e";
   const challenge = opening && !simple && brief?.question && (
     <Challenge
       project={project}
@@ -96,7 +96,9 @@ function Overview({
     />
   );
   const image = (
-    <div className="load-in">
+    // Simple intro (Ben Dec 16, 11:16 PM): the first image shrinks to two
+    // thirds, on the text's left edge; full width on phones.
+    <div className={`load-in ${simple ? "imm-pad md:w-2/3" : ""}`}>
       {project.firstVideo ? (
         <Loop src={project.firstVideo} image={project.first} />
       ) : (
@@ -269,13 +271,13 @@ function Intro({
   const at = question && highlight ? question.indexOf(highlight) : -1;
   const acc = (project.accent ?? { dark: project.color }).dark;
   const LEADS =
-    "text-[clamp(20px,1.9vw,36px)] leading-[1.2] font-medium tracking-[-0.02em]";
+    "text-[clamp(20px,1.9vw,36px)] leading-[1.25] font-medium tracking-[-0.02em]";
   return (
     <section
       aria-label="Introduction"
-      className={`imm-pad load-in grid gap-[max(24px,2.4vw)] py-[max(28px,3.6vw)] ${split ? "md:grid-cols-2 md:gap-x-[max(32px,4vw)]" : ""}`}
+      className={`imm-pad load-in grid gap-[max(48px,6vw)] pt-[max(56px,7vw)] pb-[max(64px,8vw)] ${split ? "md:grid-cols-2 md:gap-x-[max(32px,4vw)]" : ""}`}
     >
-      <div className="flex max-w-[24em] flex-col gap-[0.3em]">
+      <div className="flex max-w-[24em] flex-col gap-[0.5em]">
         <h1 className={`${LEADS} text-ink`}>{project.title}</h1>
         <p className={`${LEADS} text-ink-secondary`}>{project.summary}</p>
       </div>
