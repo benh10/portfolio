@@ -86,7 +86,7 @@ function Overview({
 }) {
   const simple = opening === "d" || opening === "e";
   // Centered with wide gutters, 2 or 3 columns (Ben Dec 17, 12:00 AM).
-  const centered = opening === "f" || opening === "g";
+  const centered = ["f", "g", "h", "i", "j", "k"].includes(opening ?? "");
   const concept3 = opening === "g";
   // With a challenge-slide opening the question leaves the cards.
   const question = opening ? undefined : brief?.question;
@@ -133,6 +133,7 @@ function Overview({
           question={brief?.question}
           highlight={brief?.highlight}
           concept={concept3 ? concept : undefined}
+          type={opening}
         />
       )}
       {simple && (
@@ -146,7 +147,7 @@ function Overview({
       {challenge}
       {image}
       <div
-        className={`imm-pad grid gap-(--bm-gap) ${centered ? GUTTER : ""} ${opening === "c" || simple || centered ? "" : question ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+        className={`imm-pad grid gap-(--bm-gap) ${centered ? "hidden" : ""} ${opening === "c" || simple || centered ? "" : question ? "md:grid-cols-3" : "md:grid-cols-2"}`}
       >
         {opening !== "c" && !simple && !centered && (
           <div
@@ -166,7 +167,7 @@ function Overview({
             <p className={`${BODY} text-ink-secondary`}>{question}</p>
           </div>
         )}
-        {concept && !concept3 && (
+        {concept && !concept3 && !centered && (
           <div
             className={card}
             style={{ "--delay": "0.35s" } as React.CSSProperties}
@@ -178,6 +179,26 @@ function Overview({
           </div>
         )}
       </div>
+      {centered && !concept3 && concept && (
+        // No box around the solution (Ben Dec 17, 12:08 AM): it mirrors the
+        // intro grid, the concept name left, its line right.
+        <section
+          aria-label="The Solution"
+          className={`imm-px load-in ${GUTTER} grid gap-[0.6em] py-[max(24px,2.6vw)] md:grid-cols-2 md:gap-x-[max(32px,4vw)]`}
+        >
+          <div>
+            <h2 className="mb-[0.8em] text-[14px] font-medium text-ink-label">
+              The Solution
+            </h2>
+            <p className="text-[clamp(18px,1.45vw,28px)] leading-[1.3] font-medium tracking-[-0.015em] text-ink">
+              {concept.name}
+            </p>
+          </div>
+          <p className="text-[clamp(18px,1.45vw,28px)] leading-[1.3] font-medium tracking-[-0.015em] text-ink-secondary md:pt-[calc(14px*1.5+0.8em)]">
+            {concept.text}
+          </p>
+        </section>
+      )}
       {jolt && (
         <div
           className="load-in"
@@ -208,7 +229,7 @@ function Overview({
   );
 }
 
-type Opening = "a" | "b" | "c" | "d" | "e" | "f" | "g";
+type Opening = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k";
 
 /**
  * The deck's challenge slide on the site: the question set large, its key
@@ -347,13 +368,25 @@ function Centered({
   question,
   highlight,
   concept,
+  type,
 }: {
   project: Project;
   question?: string;
   highlight?: string;
   concept?: Extract<ProjectSlide, { kind: "concept" }>;
+  type?: Opening;
 }) {
   const acc = (project.accent ?? { dark: project.color }).dark;
+  if (type && "hijk".includes(type))
+    return (
+      <Typeset
+        project={project}
+        question={question}
+        highlight={highlight}
+        acc={acc}
+        type={type}
+      />
+    );
   const three = !!concept;
   const T = three
     ? "text-[clamp(17px,1.35vw,26px)] leading-[1.3] font-medium tracking-[-0.015em]"
@@ -382,6 +415,101 @@ function Centered({
           <p className={`${T} text-ink-secondary`}>
             <span className="text-ink">{concept.name}.</span> {concept.text}
           </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * F with stronger hierarchy (Ben Dec 17, 12:07 AM: "do f and experiment
+ * with typesetting for better hierarchy"). Same grid as F.
+ *  h: brand name in Big Shoulders caps, the question at lead size.
+ *  i: name and question as two headlines (Geist semibold), grey support.
+ *  j: the question is the headline; the company is a small caption.
+ *  k: the name spans the top in Big Shoulders; summary | question below.
+ */
+function Typeset({
+  project,
+  question,
+  highlight,
+  acc,
+  type,
+}: {
+  project: Project;
+  question?: string;
+  highlight?: string;
+  acc: string;
+  type: Opening;
+}) {
+  const label = "mb-[0.8em] text-[14px] font-medium text-ink-label";
+  const lead =
+    "text-[clamp(18px,1.45vw,28px)] leading-[1.3] font-medium tracking-[-0.015em]";
+  const big =
+    "text-[clamp(24px,2.4vw,46px)] leading-[1.12] font-semibold tracking-[-0.03em]";
+  const bs = "font-headline font-extrabold uppercase leading-[0.9]";
+  const q = question && (
+    <Highlighted text={question} highlight={highlight} color={acc} />
+  );
+  const wrap = `imm-px load-in ${GUTTER} grid gap-[max(32px,3.6vw)] pt-[max(56px,7vw)] pb-[max(56px,6vw)] md:grid-cols-2 md:gap-x-[max(32px,4vw)]`;
+
+  if (type === "k")
+    return (
+      <section aria-label="Introduction" className={wrap}>
+        <h1 className={`${bs} text-[clamp(56px,7vw,132px)] md:col-span-2`}>
+          {project.title}
+        </h1>
+        <p className={`${lead} text-ink-secondary`}>{project.summary}</p>
+        {q && <p className={`${lead} text-ink`}>{q}</p>}
+      </section>
+    );
+  if (type === "j")
+    return (
+      <section aria-label="Introduction" className={wrap}>
+        <div>
+          <h1 className="mb-[0.4em] text-(length:--bm-body) font-medium text-ink">
+            {project.title}
+          </h1>
+          <p className="max-w-[26em] text-(length:--bm-body) leading-[1.55] text-ink-secondary">
+            {project.summary}
+          </p>
+        </div>
+        {q && (
+          <div>
+            <h2 className={label}>The Challenge</h2>
+            <p className={`${big} text-ink`}>{q}</p>
+          </div>
+        )}
+      </section>
+    );
+  if (type === "i")
+    return (
+      <section aria-label="Introduction" className={wrap}>
+        <div>
+          <h1 className={`${big} mb-[0.5em] text-ink`}>{project.title}</h1>
+          <p className={`${lead} text-ink-secondary`}>{project.summary}</p>
+        </div>
+        {q && (
+          <div>
+            <h2 className={`${big} mb-[0.5em] text-ink`}>The Challenge</h2>
+            <p className={`${lead} text-ink-secondary`}>{q}</p>
+          </div>
+        )}
+      </section>
+    );
+  // h
+  return (
+    <section aria-label="Introduction" className={wrap}>
+      <div>
+        <h1 className={`${bs} mb-[0.35em] text-[clamp(40px,4.4vw,84px)]`}>
+          {project.title}
+        </h1>
+        <p className={`${lead} text-ink-secondary`}>{project.summary}</p>
+      </div>
+      {q && (
+        <div className="md:pt-[max(8px,0.9vw)]">
+          <h2 className={label}>The Challenge</h2>
+          <p className={`${lead} text-ink`}>{q}</p>
         </div>
       )}
     </section>
