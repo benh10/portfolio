@@ -1,18 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  RADIO_MARK,
-  RADIO_VIEWBOX,
-} from "@/components/project/sfRadioMarkPaths";
 
 /**
  * A real object in a photo that is also a link (Ben Dec 17: the phone in
  * the SoccerFours House Rules scene opens the playlist). No button is drawn
- * on top: on hover the object itself lifts off the ground (a clipped copy of
- * the loop, kept in time with it). A "now listening" pill at the top of the
- * scene, with a moving waveform, says what it is and links there too, so it
- * still reads as a link on touch screens (Ben Dec 17).
+ * on top: on hover the object itself is picked up (a clipped copy of the
+ * loop, kept in time with it): it rises, turns square to you and grows,
+ * while rings in the playing cover's color pulse out from under it like
+ * sound from a speaker (Ben Dec 17: no pill, animate the phone).
  *
  * The box is in percent of the full 16:9 frame. On phones the frame is
  * cropped to 4:3 around its center, so the layer that holds the box is
@@ -20,15 +16,10 @@ import {
  */
 export type SceneLinkSpec = {
   href: string;
-  /** Shown after the name on the pill when there are no parts. */
-  title?: string;
+  /** Color of the ripples while it's lifted, when there are no parts. */
   color?: string;
   /** What the link does, for screen readers and the tooltip. */
   label: string;
-  /** The pill at the top left: a small lead-in, then the name, drawn as
-   *  its brandmark when there is one (Ben Dec 17: the SoccerFours Radio
-   *  mark from the playlist covers). */
-  pill: { lead: string; name: string; mark?: "soccer-fours-radio" };
   /** The object's box in % of the frame: left, top, width, height. */
   box: [number, number, number, number];
   /** The object's turn in the photo, in degrees. */
@@ -46,9 +37,7 @@ type Part = {
   until: number;
   href: string;
   label: string;
-  /** Shown after the name on the pill, e.g. the playlist on screen. */
-  title?: string;
-  /** Color of the pill's waveform while this part shows. */
+  /** Color of the ripples while this part shows (the cover's color). */
   color?: string;
 };
 
@@ -74,7 +63,7 @@ export function SceneLink({
       ?.querySelector<HTMLVideoElement>("video:not(.scene-copy)");
 
   // What's on screen now: follows the loop's clock (the phone cycles three
-  // playlists), so the pill and both links point at the one showing.
+  // playlists), so the link and the ripples follow the one showing.
   const at = (t: number): Part =>
     link.parts?.find((p) => t < p.until) ??
     link.parts?.[0] ?? { ...link, until: Infinity };
@@ -93,70 +82,31 @@ export function SceneLink({
     e.currentTarget.href = now.href;
   };
 
-  // Start the copy where the loop is, only when it's about to show.
+  // Start the copy where the loop is, only when it's about to show. A copy
+  // that hasn't loaded yet takes the loop's time once it knows its length,
+  // and keeps matching it while it shows, so the covers never disagree.
   const sync = (e: React.SyntheticEvent<HTMLAnchorElement>) => {
     aim(e);
     const copy = lift.current;
     const loop = main();
     if (!video || !copy || !loop) return;
-    if (!copy.src) copy.src = video;
-    copy.currentTime = loop.currentTime;
-    if (!loop.paused) copy.play().catch(() => {});
+    const match = () => {
+      if (Math.abs(copy.currentTime - loop.currentTime) > 0.25)
+        copy.currentTime = loop.currentTime;
+      if (!loop.paused) copy.play().catch(() => {});
+    };
+    if (!copy.src) {
+      copy.src = video;
+      copy.addEventListener("loadedmetadata", match, { once: true });
+    } else if (copy.readyState >= 1) match();
+    loop.addEventListener("timeupdate", match);
+    const stop = () => loop.removeEventListener("timeupdate", match);
+    e.currentTarget.addEventListener("pointerleave", stop, { once: true });
+    e.currentTarget.addEventListener("blur", stop, { once: true });
   };
 
   return (
     <div ref={root} className="contents">
-      <a
-        href={part.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={part.label}
-        onPointerDown={aim}
-        className="scene-pill absolute top-[4%] left-[3%] z-10 flex items-center gap-[0.7em] rounded-full py-[0.55em] pr-[1em] pl-[0.8em] text-[clamp(12px,1.15vw,18px)] leading-none whitespace-nowrap text-[#F5F0E6]"
-      >
-        <span
-          aria-hidden
-          className="scene-wave flex h-[1em] items-center gap-[0.14em]"
-          style={{ color: part.color }}
-        >
-          {[0.55, 1, 0.7, 0.9, 0.45].map((h, i) => (
-            <i
-              key={i}
-              style={{ height: `${h * 100}%`, animationDelay: `${-i * 0.23}s` }}
-            />
-          ))}
-        </span>
-        <span>
-          <span className="opacity-70">{link.pill.lead} </span>
-          {link.pill.mark === "soccer-fours-radio" ? (
-            <svg
-              role="img"
-              aria-label={link.pill.name}
-              viewBox={RADIO_VIEWBOX}
-              className="inline-block h-[1.15em] w-auto align-[-0.28em]"
-            >
-              {RADIO_MARK.map(([fill, d]) => (
-                <path key={d.slice(0, 24)} d={d} fill={fill} />
-              ))}
-            </svg>
-          ) : (
-            <span className="font-semibold">{link.pill.name}</span>
-          )}
-          {part.title && (
-            <span className="opacity-70 max-md:hidden"> – {part.title}</span>
-          )}
-        </span>
-        <svg
-          aria-hidden
-          viewBox="0 0 12 10"
-          className="h-[0.75em] w-auto opacity-80"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-        >
-          <path d="M0 5h10M6.5 1.5 10 5l-3.5 3.5" />
-        </svg>
-      </a>
       <div
         className={`pointer-events-none absolute inset-y-0 ${
           cropped
@@ -180,8 +130,23 @@ export function SceneLink({
             width: `${w}%`,
             height: `${h}%`,
             transform: `rotate(${link.rotate}deg)`,
+            // Lifted, it turns square to the viewer.
+            ["--scene-unturn" as string]: `${-link.rotate}deg`,
           }}
         >
+          {/* Rings pulsing out from under the phone while it's lifted. */}
+          <span aria-hidden className="scene-rings absolute inset-0">
+            {[0, 1, 2].map((i) => (
+              <i
+                key={i}
+                style={{
+                  borderColor: part.color,
+                  borderRadius: `${link.radius}% / ${link.radius * ratio}%`,
+                  animationDelay: `${i * 0.5}s`,
+                }}
+              />
+            ))}
+          </span>
           {/* The lifted copy: the whole frame, turned back square and moved so
             the object sits exactly over itself, clipped to the object. */}
           <span

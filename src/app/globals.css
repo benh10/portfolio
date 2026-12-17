@@ -433,82 +433,76 @@
 }
 
 /* A photographed object that is a link (SceneLink): on hover a copy of it
-   lifts off the turf, growing a little with a deeper shadow under it.
-   The sticker leans like the SoccerFours bars (slant 0.211 ~ 12deg). */
+   is picked up off the turf (rises, grows and turns square to you, with a
+   deep shadow) while rings in the cover's color pulse out from under it. */
 .scene-link .scene-lift {
   opacity: 0;
   transition:
     opacity 120ms linear,
-    scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    translate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
   box-shadow: 0 0 0 rgb(0 0 0 / 0);
 }
 .scene-link:hover .scene-lift,
 .scene-link:focus-visible .scene-lift {
   opacity: 1;
-  scale: 1.06;
-  translate: 0 -2.5%;
-  box-shadow: 0 1.6vw 2.2vw -0.4vw rgb(0 0 0 / 0.6);
+  scale: 1.12;
+  translate: 0 -4%;
+  rotate: var(--scene-unturn, 0deg);
+  box-shadow:
+    0 2.4vw 3vw -0.6vw rgb(0 0 0 / 0.7),
+    0 0.6vw 1vw rgb(0 0 0 / 0.35);
 }
 .scene-link:focus-visible {
-  outline: 2px solid #f5f0e6;
-  outline-offset: 3px;
-}
-/* The "now listening" pill at the top of the scene: dark glass, like a
-   phone's now-playing pill, with a waveform in the playlist's color. */
-.scene-pill {
-  background: rgb(13 13 13 / 0.62);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow:
-    inset 0 0 0 1px rgb(245 240 230 / 0.14),
-    0 0.4vw 1.4vw rgb(0 0 0 / 0.35);
-  transition:
-    background-color 200ms ease,
-    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.scene-pill:hover,
-.scene-pill:focus-visible {
-  background: rgb(13 13 13 / 0.8);
-  scale: 1.04;
   outline: none;
 }
-.scene-pill:focus-visible {
-  box-shadow:
-    inset 0 0 0 2px #f5f0e6,
-    0 0.4vw 1.4vw rgb(0 0 0 / 0.35);
+.scene-rings {
+  transition: rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.scene-wave {
-  transition: color 300ms ease;
+.scene-link:hover .scene-rings,
+.scene-link:focus-visible .scene-rings {
+  rotate: var(--scene-unturn, 0deg);
 }
-.scene-wave i {
-  display: block;
-  width: 0.16em;
-  border-radius: 1em;
-  background: currentColor;
-  transform-origin: center;
-  animation: scene-wave 0.9s ease-in-out infinite alternate;
+.scene-rings i {
+  position: absolute;
+  inset: 0;
+  border: 0.18vw solid #f5f0e6;
+  opacity: 0;
+  transition: border-color 300ms ease;
 }
-@keyframes scene-wave {
+.scene-link:hover .scene-rings i,
+.scene-link:focus-visible .scene-rings i {
+  animation: scene-ring 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@keyframes scene-ring {
   from {
-    scale: 1 0.35;
+    scale: 1.05;
+    opacity: 0.85;
   }
   to {
-    scale: 1 1;
+    scale: 1.55;
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-link .scene-lift,
-  .scene-pill {
+  .scene-rings {
     transition: none;
   }
-  .scene-wave i {
-    animation: none;
+  .scene-link:hover .scene-rings,
+  .scene-link:focus-visible .scene-rings {
+    rotate: 0deg;
   }
   .scene-link:hover .scene-lift,
   .scene-link:focus-visible .scene-lift {
     scale: 1;
     translate: 0 0;
+    rotate: 0deg;
+  }
+  .scene-link:hover .scene-rings i,
+  .scene-link:focus-visible .scene-rings i {
+    animation: none;
   }
 }

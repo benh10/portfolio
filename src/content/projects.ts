@@ -237,41 +237,31 @@ export const PROJECTS: Project[] = [
         link: {
           href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
           label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
-          title: "Warm Up",
           color: "#FF5A1F",
-          pill: {
-            lead: "Now listening to",
-            name: "SoccerFours Radio",
-            mark: "soccer-fours-radio",
-          },
           parts: [
             {
               until: 1.8,
               href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
               label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
-              title: "Warm Up",
               color: "#FF5A1F",
             },
             {
               until: 3.95,
               href: "https://open.spotify.com/playlist/0HrvLGIq5Mw24V0YBUCPce",
               label: "Listen to the Soccer Fours Game On playlist on Spotify",
-              title: "Game On",
-              // Stage blue, lifted a little so it reads on the dark pill.
+              // Stage blue, lifted a little so it reads on the dark turf.
               color: "#5C74FF",
             },
             {
               until: 6,
               href: "https://open.spotify.com/playlist/0HrvLGIq5Mw24V0YBUCPce",
               label: "Listen to the Soccer Fours Cool Down playlist on Spotify",
-              title: "Cool Down",
               color: "#B98CFF",
             },
             {
               until: Infinity,
               href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
               label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
-              title: "Warm Up",
               color: "#FF5A1F",
             },
           ],
