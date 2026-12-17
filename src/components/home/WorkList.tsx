@@ -65,7 +65,7 @@ export function WorkList({
     <div
       className={`flex gap-(--bm-gy) ${experienceFirst ? "flex-col-reverse" : "flex-col"}`}
     >
-      <div className="flex flex-col gap-[max(12px,1.1vw)]">
+      <div className="flex flex-col gap-[max(20px,1.8vw)]">
         <h2
           {...enter("projects", -1)}
           className={`${enter("projects", -1).className ?? ""} imm-px mr-[88px] font-headline text-[24px] md:mr-0 md:text-[28px] leading-none font-extrabold text-ink`}
@@ -118,7 +118,7 @@ export function WorkList({
           ))}
         </ul>
       </div>
-      <div className="flex flex-col gap-[max(12px,1.1vw)]">
+      <div className="flex flex-col gap-[max(20px,1.8vw)]">
         <h2
           {...enter("engineering", -1)}
           className={`${enter("engineering", -1).className ?? ""} imm-px mr-[88px] font-headline text-[24px] md:mr-0 md:text-[28px] leading-none font-extrabold text-ink`}
