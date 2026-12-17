@@ -2,8 +2,10 @@
 
 import { CAP, layout, type Part } from "./glyphs";
 
-// Palm Springs turquoise: the typeface's accent on the site.
+// Palm Springs turquoise: the Connect easter egg's hint color.
 export const TF_ACCENT = "#3fb8ae";
+// The orange from Ben's Case Study deck (final design slide).
+export const TF_ORANGE = "#f85a00";
 
 /**
  * A word set in Ben's Case Study typeface. Each letter builds from its
@@ -125,7 +127,7 @@ function Grid({ letters }: { letters: ReturnType<typeof layout>["letters"] }) {
                 y={0}
                 width={10}
                 height={CAP}
-                fill={TF_ACCENT}
+                fill={TF_ORANGE}
                 opacity={0.22}
               />
             ))}
@@ -135,7 +137,7 @@ function Grid({ letters }: { letters: ReturnType<typeof layout>["letters"] }) {
               width={w}
               height={CAP}
               fill="none"
-              stroke={TF_ACCENT}
+              stroke={TF_ORANGE}
               strokeOpacity={0.5}
               strokeWidth={1.5}
             />
@@ -146,7 +148,7 @@ function Grid({ letters }: { letters: ReturnType<typeof layout>["letters"] }) {
                 x2={w}
                 y1={y}
                 y2={y}
-                stroke={TF_ACCENT}
+                stroke={TF_ORANGE}
                 strokeOpacity={0.5}
                 strokeWidth={1.5}
                 strokeDasharray="6 6"

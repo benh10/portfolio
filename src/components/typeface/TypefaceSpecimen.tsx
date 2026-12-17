@@ -1,16 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { GLYPHS, layout } from "./glyphs";
-import { TF_ACCENT, TypeWord } from "./TypeWord";
+import { TF_ORANGE, TypeWord } from "./TypeWord";
 
 const ALPHABET = Object.keys(GLYPHS).sort();
-const DEMO = ["A", "M", "S", "R", "Y", "T"];
-const ROW1 = ALPHABET.slice(0, 8).join("");
-const ROW2 = ALPHABET.slice(8).join("");
-const ROW_SPAN = Math.max(layout(ROW1).width, layout(ROW2).width);
+const DEMO = ["C", "A", "S", "E", "M", "Y"];
 
-/** Replays its child's build each time it scrolls into view. */
+/** Bumps a counter each time the element scrolls into view, to replay. */
 function useInView<T extends Element>() {
   const ref = useRef<T | null>(null);
   const [round, setRound] = useState(0);
@@ -27,78 +25,106 @@ function useInView<T extends Element>() {
   return [ref, round] as const;
 }
 
-/** Copy Ben still has to write (Ben's rule: his own words only). */
-function Slot({ children }: { children: React.ReactNode }) {
+/** Several lines of the typeface, all at one letter size, building in turn. */
+function Lines({
+  lines,
+  replay,
+  gap = "max(14px,1.6vw)",
+  stagger = 110,
+}: {
+  lines: string[];
+  replay: string | number;
+  gap?: string;
+  stagger?: number;
+}) {
+  const span = Math.max(...lines.map((l) => layout(l).width));
+  // each line starts once the one above has finished
+  const starts = lines.map((_, i) =>
+    lines
+      .slice(0, i)
+      .reduce((t, l) => t + layout(l).letters.length * stagger + 200, 0),
+  );
   return (
-    <p className="rounded-md border border-dashed border-ink-tertiary px-4 py-3 text-(length:--bm-body) text-ink-tertiary">
-      [Ben: {children}]
-    </p>
+    <div className="flex flex-col" style={{ gap }} aria-label={lines.join(" ")}>
+      {lines.map((l, i) => {
+        return (
+          <TypeWord
+            key={`${i}-${replay}`}
+            word={l}
+            span={span}
+            delay={starts[i]}
+            stagger={stagger}
+          />
+        );
+      })}
+    </div>
   );
 }
 
+/**
+ * The page follows Ben's DF15 deck (Figma working doc, Oct 2026): cover,
+ * explainer, inspiration, final design. Copy is his, from that deck.
+ */
 export function TypefaceSpecimen() {
   return (
-    <div className="flex flex-col gap-[max(72px,8vw)]">
-      <Hero />
-      <Slot>one or two lines on the idea behind the typeface</Slot>
-      <KitOfParts />
+    <div className="flex flex-col gap-[max(80px,9vw)]">
+      <Cover />
+      <Explainer />
+      <Inspiration />
+      <Final />
       <Alphabet />
       <Tester />
     </div>
   );
 }
 
-function Hero() {
-  const [ref, round] = useInView<HTMLDivElement>();
+function Cover() {
+  const [ref, round] = useInView<HTMLElement>();
   const [again, setAgain] = useState(0);
-  const k = `${round}-${again}`;
   return (
     <section
-      aria-label="The typeface"
       ref={ref}
-      className="flex flex-col gap-[max(20px,2vw)]"
+      aria-label="Case Study"
+      className="grid items-center gap-[max(24px,3vw)] md:grid-cols-[minmax(0,0.55fr)_minmax(0,1fr)]"
     >
-      <h1 className="font-headline text-[clamp(44px,4.8vw,92px)] leading-none font-extrabold">
-        [Typeface name]
-      </h1>
-      {/* a click builds the alphabet again */}
+      <Image
+        src="/work/typeface/house-strip.webp"
+        alt="A Case Study style house: glass walls, a flat roof and thin steel posts"
+        width={736}
+        height={1331}
+        priority
+        className="order-2 h-auto w-full md:order-1"
+      />
       <div
         onClick={() => setAgain((n) => n + 1)}
-        className="flex flex-col gap-[max(18px,2vw)] text-ink"
+        className="order-1 text-ink md:order-2"
       >
-        <TypeWord key={`a${k}`} word={ROW1} span={ROW_SPAN} stagger={120} />
-        <TypeWord
-          key={`b${k}`}
-          word={ROW2}
-          span={ROW_SPAN}
-          stagger={120}
-          delay={600}
-        />
+        <h1 className="sr-only">Case Study, a typeface</h1>
+        <Lines lines={["CASE", "STUDY"]} replay={`${round}-${again}`} />
       </div>
     </section>
   );
 }
 
-/** One letter at a time, big, on its grid, building from its parts. */
-function KitOfParts() {
+/** Ben's line, then one letter at a time on its grid, building from parts. */
+function Explainer() {
   const [i, setI] = useState(0);
-  const [ref, round] = useInView<HTMLDivElement>();
+  const [ref, round] = useInView<HTMLElement>();
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % DEMO.length), 2600);
     return () => clearInterval(t);
   }, []);
   return (
     <section
-      aria-label="Kit of parts"
       ref={ref}
-      className="grid gap-[max(24px,3vw)] md:grid-cols-[1fr_1.4fr] md:items-center"
+      aria-label="The idea"
+      className="grid gap-[max(32px,4vw)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center"
     >
-      <div className="flex flex-col gap-4">
-        <h2 className="font-headline text-(length:--bm-title) leading-none font-extrabold">
-          One kit of parts
-        </h2>
-        <Slot>how the grid and the walls, roofs and posts work</Slot>
-      </div>
+      <p className="max-w-[30ch] text-(length:--bm-bio) leading-[1.25] text-ink">
+        A typeface built from the Case Study Houses of postwar Los Angeles: thin
+        steel posts, flat roof planes and walls of glass, each letter assembled
+        from the same set of standard parts.
+      </p>
       <div className="text-ink">
         <TypeWord
           key={`${DEMO[i]}${round}`}
@@ -113,6 +139,85 @@ function KitOfParts() {
   );
 }
 
+const PHOTOS = [
+  {
+    src: "house-orange-posts",
+    w: 700,
+    h: 466,
+    alt: "Glass house with orange steel posts and a slatted shade roof",
+  },
+  {
+    src: "house-pool",
+    w: 554,
+    h: 554,
+    alt: "Brick piers and a flat roof framing a courtyard pool",
+  },
+];
+const SKETCHES = [
+  { src: "sketch-3", alt: "Sketchbook page: numbered I, F, O and R studies" },
+  {
+    src: "sketch-2",
+    alt: "Sketchbook page: blocky letter studies with solid walls",
+  },
+  {
+    src: "sketch-1",
+    alt: "Sketchbook page: A, E and S studies with overhanging roofs",
+  },
+];
+
+function Inspiration() {
+  return (
+    <section
+      aria-label="Inspiration and sketches"
+      className="flex flex-col gap-(--bm-gap)"
+    >
+      <div className="grid grid-cols-[1.5fr_1fr] gap-(--bm-gap)">
+        {PHOTOS.map((p) => (
+          <Image
+            key={p.src}
+            src={`/work/typeface/${p.src}.webp`}
+            alt={p.alt}
+            width={p.w}
+            height={p.h}
+            className="h-auto w-full"
+          />
+        ))}
+      </div>
+      <div className="grid grid-cols-3 gap-(--bm-gap)">
+        {SKETCHES.map((s) => (
+          <Image
+            key={s.src}
+            src={`/work/typeface/${s.src}.webp`}
+            alt={s.alt}
+            width={1050}
+            height={1400}
+            className="h-auto w-full"
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Ben's final slide: HEY, then CALI HOUSE on an orange panel. */
+function Final() {
+  const [ref, round] = useInView<HTMLElement>();
+  return (
+    <section ref={ref} aria-label="Final design" className="flex flex-col">
+      <div className="w-[min(100%,420px)] pb-[max(32px,4vw)] text-ink">
+        <TypeWord key={`hey${round}`} word="HEY" />
+      </div>
+      <div
+        className="w-[min(100%,820px)] px-[max(28px,4vw)] py-[max(40px,5vw)] text-white"
+        style={{ background: TF_ORANGE }}
+      >
+        <Lines lines={["CALI", "HOUSE"]} replay={`ch${round}`} stagger={90} />
+      </div>
+      <div className="h-[max(10px,1.1vw)] bg-ink" />
+    </section>
+  );
+}
+
 /** Every letter so far; hovering or tapping one builds it again. */
 function Alphabet() {
   return (
@@ -120,9 +225,6 @@ function Alphabet() {
       aria-label="Alphabet"
       className="flex flex-col gap-[max(20px,2vw)]"
     >
-      <h2 className="font-headline text-(length:--bm-title) leading-none font-extrabold">
-        Alphabet
-      </h2>
       <ul className="grid grid-cols-3 gap-px overflow-hidden rounded-md bg-hairline sm:grid-cols-5">
         {ALPHABET.map((ch) => (
           <Cell key={ch} ch={ch} />
@@ -146,23 +248,19 @@ function Cell({ ch }: { ch: string }) {
 }
 
 function Tester() {
-  const [text, setText] = useState("CASE STUDY");
+  const [text, setText] = useState("MID MOD");
   return (
     <section aria-label="Try it" className="flex flex-col gap-[max(20px,2vw)]">
-      <h2 className="font-headline text-(length:--bm-title) leading-none font-extrabold">
-        Try it
-      </h2>
       <input
         value={text}
         onChange={(e) => setText(e.target.value.slice(0, 14))}
-        aria-label="Type a word"
+        aria-label="Type a word in Case Study"
         className="w-full max-w-[28ch] border-b border-hairline bg-transparent pb-2 text-(length:--bm-bio) text-ink uppercase outline-none focus:border-ink"
-        style={{ caretColor: TF_ACCENT }}
+        style={{ caretColor: TF_ORANGE }}
       />
       <div className="text-ink">
         <TypeWord word={text || " "} build={false} missing />
       </div>
-      <Slot>a short note that dashed boxes are letters not drawn yet</Slot>
     </section>
   );
 }

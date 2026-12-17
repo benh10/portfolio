@@ -6,7 +6,7 @@ import { TypefaceSpecimen } from "@/components/typeface/TypefaceSpecimen";
 // with the letters building from their parts. Draft: not indexed or linked
 // until Ben signs off on the copy.
 export const metadata: Metadata = {
-  title: "Typeface · Ben Holland",
+  title: "Case Study typeface · Ben Holland",
   robots: { index: false },
 };
 
