@@ -792,10 +792,7 @@ export function createHoops(
 
   // --- ball ------------------------------------------------------------------
   const ballGeo = new THREE.SphereGeometry(BALL_R, 64, 40);
-  const ballMesh = new THREE.Mesh(
-    ballGeo,
-    paint("#ffffff", { map: ballTexture() }),
-  );
+  const ballMesh = new THREE.Mesh(ballGeo, paint("#ffffff", ballSkin()));
   ballMesh.castShadow = true;
   ballMesh.add(outline(ballGeo, 1.045));
   scene.add(ballMesh);
@@ -1804,66 +1801,21 @@ function pick<T>(a: T[]): T {
 }
 
 /**
- * The ball's skin, painted like the hillside: flat orange with a few broad,
- * soft-edged strokes of warmer and deeper orange, and clean dark seams.
+ * The ball's skin (Ben, Dec 17: "more accurate"): a real 8-panel ball, two
+ * great-circle seams at right angles plus the two curved seams that bow
+ * out across the equator, over a fine pebble grain, still in the painting's
+ * flat oranges. Baked by scripts/hoops/bake-ball.py; the bump map sinks the
+ * seams into channels and raises the pebbles so the toon light breaks up a
+ * little across them.
  */
-function ballTexture() {
-  const W = 2048;
-  const H = 1024;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  g.fillStyle = PALETTE.orange;
-  g.fillRect(0, 0, W, H);
-  // broad brush strokes, a couple of tones either side of the base
-  const tones = ["#e98447", "#d96a32", "#ec8d50", "#d3632e"];
-  for (let i = 0; i < 26; i++) {
-    g.fillStyle = tones[i % tones.length];
-    g.globalAlpha = 0.55;
-    const x = Math.random() * W;
-    const y = H * 0.15 + Math.random() * H * 0.7;
-    g.beginPath();
-    g.ellipse(
-      x,
-      y,
-      90 + Math.random() * 220,
-      30 + Math.random() * 60,
-      (Math.random() - 0.5) * 0.5,
-      0,
-      Math.PI * 2,
-    );
-    g.fill();
-  }
-  g.globalAlpha = 1;
-  // seams: an equator, a great circle through the poles, two curved panels
-  g.strokeStyle = PALETTE.seam;
-  g.lineWidth = 11;
-  g.lineCap = "round";
-  g.beginPath();
-  g.moveTo(0, H / 2);
-  g.lineTo(W, H / 2);
-  for (const u of [W * 0.25, W * 0.75]) {
-    g.moveTo(u, 0);
-    g.lineTo(u, H);
-  }
-  g.stroke();
-  for (const u0 of [0, W * 0.5])
-    for (const side of [-1, 1])
-      for (const shift of [0, W]) {
-        g.beginPath();
-        for (let i = 0; i <= 96; i++) {
-          const v = (i / 96) * H;
-          const x = shift + u0 + side * W * 0.11 * Math.sin((i / 96) * Math.PI);
-          if (i === 0) g.moveTo(x, v);
-          else g.lineTo(x, v);
-        }
-        g.stroke();
-      }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
+function ballSkin(): THREE.MeshToonMaterialParameters {
+  const loader = new THREE.TextureLoader();
+  const map = loader.load("/hoops/ball.webp");
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const bumpMap = loader.load("/hoops/ball-bump.webp");
+  bumpMap.anisotropy = 8;
+  return { map, bumpMap, bumpScale: 1.2 };
 }
 
 /**
