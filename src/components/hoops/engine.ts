@@ -302,17 +302,17 @@ export function createHoops(
       const v = new THREE.Vector3();
       const sc = new THREE.Vector3();
       const add = (x: number, z: number) => {
-        const h = 0.45 + Math.random() * 0.4;
+        const h = 0.22 + Math.random() * 0.08;
         q.setFromEuler(e.set(0, Math.random() * Math.PI, 0));
         sc.set(
-          h * (1.2 + Math.random() * 0.6),
+          h * (2.4 + Math.random() * 0.4),
           h,
-          h * (1.2 + Math.random() * 0.6),
+          h * (2.4 + Math.random() * 0.4),
         );
         spots.push(new THREE.Matrix4().compose(v.set(x, -0.02, z), q, sc));
       };
       const bandOK = (d: number) => d > 0.35 && (d < 1.0 || d > 2.25);
-      for (let i = 0; i < 900; i++) {
+      for (let i = 0; i < 4200; i++) {
         const d = Math.random() * VERGE; // distance past the fence
         if (!bandOK(d)) continue;
         const r = Math.random();
@@ -1234,10 +1234,10 @@ function tuftTexture() {
   const g = c.getContext("2d")!;
   const base = ["#3f5236", "#4b5e3b", "#56693f", "#5f7148"];
   const lit = ["#b4845f", "#c99a5e", "#e4b688", "#8f8a4e"];
-  for (let i = 0; i < 46; i++) {
-    const x0 = W * (0.3 + Math.random() * 0.4);
-    const lean = (Math.random() - 0.5) * W * 0.7;
-    const h = H * (0.55 + Math.random() * 0.43);
+  for (let i = 0; i < 70; i++) {
+    const x0 = W * (0.06 + Math.random() * 0.88);
+    const lean = (Math.random() - 0.5) * W * 0.25;
+    const h = H * (0.7 + Math.random() * 0.28);
     const w = 5 + Math.random() * 6;
     const grd = g.createLinearGradient(0, H, 0, H - h);
     const b = base[i % base.length];
@@ -1272,7 +1272,7 @@ function grassTexture() {
   const g = c.getContext("2d")!;
   g.fillStyle = "#5c7148";
   g.fillRect(0, 0, S, S);
-  const tones = ["#677d50", "#52663f", "#71864f", "#4b5e3b"];
+  const tones = ["#607549", "#596e45", "#62774b", "#576b43"];
   for (let i = 0; i < 260; i++) {
     g.fillStyle = tones[i % tones.length];
     g.globalAlpha = 0.7;
