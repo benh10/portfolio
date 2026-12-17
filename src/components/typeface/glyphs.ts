@@ -142,19 +142,26 @@ export const GLYPHS: Record<string, Glyph> = {
   },
 };
 
-/** Lay a word out left to right; letters it doesn't have are skipped. */
-export function layout(word: string) {
+/** Lay a word out left to right. Letters it doesn't have are skipped, or
+ * with `missing` kept as empty boxes (`gaps`) so a tester shows them. */
+export function layout(word: string, missing = false) {
   let x = 0;
   const letters: { ch: string; x: number; glyph: Glyph }[] = [];
+  const gaps: { ch: string; x: number; width: number }[] = [];
   for (const ch of word.toUpperCase()) {
     if (ch === " ") {
       x += 240;
       continue;
     }
     const glyph = GLYPHS[ch];
-    if (!glyph) continue;
+    if (!glyph) {
+      if (!missing) continue;
+      gaps.push({ ch, x, width: 340 });
+      x += 340 + TRACK;
+      continue;
+    }
     letters.push({ ch, x, glyph });
     x += glyph.width + TRACK;
   }
-  return { letters, width: Math.max(0, x - TRACK) };
+  return { letters, gaps, width: Math.max(0, x - TRACK) };
 }

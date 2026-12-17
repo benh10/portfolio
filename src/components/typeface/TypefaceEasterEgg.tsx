@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { CAP, layout, type Part } from "./glyphs";
-
-// Palm Springs turquoise, so this egg reads apart from the orange hoops one.
-const ACCENT = "#3fb8ae";
+import { TF_ACCENT as ACCENT, TypeWord } from "./TypeWord";
 
 /**
  * "mid-century houses" in Ben's Connect line, with his Shillington display
@@ -94,7 +91,7 @@ export function TypefaceEasterEgg({
           role="tooltip"
           className="tf-card pointer-events-none absolute bottom-[calc(100%+0.7em)] left-0 z-20 block w-[min(19em,calc(100vw-2*var(--bm-tx)))] rounded-[0.35em] bg-[#f4f1ea] px-[1.1em] pt-[1.2em] pb-[0.9em] text-[#121212] shadow-[0_0.6em_2em_-0.6em_rgba(0,0,0,0.55)]"
         >
-          <Word key={round} word={word} />
+          <TypeWord key={round} word={word} />
           {caption && (
             <span className="mt-[0.8em] block text-[0.62em] leading-[1.35] text-[#121212a8]">
               {caption}
@@ -103,62 +100,6 @@ export function TypefaceEasterEgg({
         </span>
       )}
     </span>
-  );
-}
-
-/** The word, set in the typeface, each part timed to build in order. */
-function Word({ word }: { word: string }) {
-  const { letters, width } = layout(word);
-  const pad = 12;
-  return (
-    <svg
-      viewBox={`${-pad} ${-pad} ${width + pad * 2} ${CAP + pad * 2}`}
-      className="block h-auto w-full overflow-visible"
-      role="img"
-      aria-label={word}
-    >
-      {letters.map(({ ch, x, glyph }, li) => {
-        // walls go up first, then the struts, then roofs and floors go on
-        const order = [...glyph.parts].sort((a, b) => rank(a) - rank(b));
-        return (
-          <g key={li} transform={`translate(${x} 0)`} data-letter={ch}>
-            {order.map((p, pi) => {
-              const delay = `${li * 90 + pi * 70}ms`;
-              return <Piece key={pi} part={p} delay={delay} />;
-            })}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-const rank = (p: Part) => (p.kind === "wall" ? 0 : p.kind === "strut" ? 1 : 2);
-
-function Piece({ part, delay }: { part: Part; delay: string }) {
-  const style = { animationDelay: delay } as React.CSSProperties;
-  if (part.kind === "strut")
-    return (
-      <polygon
-        className="tf-strut"
-        style={style}
-        points={part.points.map((p) => p.join(",")).join(" ")}
-        fill="currentColor"
-      />
-    );
-  return (
-    <rect
-      className={part.kind === "wall" ? "tf-wall" : "tf-plane"}
-      style={{
-        ...style,
-        transformOrigin: `${part.x}px ${part.y + part.h}px`,
-      }}
-      x={part.x}
-      y={part.y}
-      width={part.w}
-      height={part.h}
-      fill="currentColor"
-    />
   );
 }
 
