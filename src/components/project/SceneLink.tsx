@@ -124,9 +124,7 @@ export function SceneLink({
           <span className="opacity-70">{link.pill.lead} </span>
           <span className="font-semibold">{link.pill.name}</span>
           {part.title && (
-            <span className="ml-[0.5em] opacity-70 max-md:hidden">
-              {part.title}
-            </span>
+            <span className="opacity-70 max-md:hidden"> – {part.title}</span>
           )}
         </span>
         <svg
