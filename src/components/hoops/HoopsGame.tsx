@@ -260,9 +260,32 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
     } catch {}
   };
 
+  const media = (
+    <>
+      <button
+        type="button"
+        onClick={nextScene}
+        aria-label={`Light: ${scene}. Change the time of day`}
+        title="Change the time of day"
+        className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm"
+      >
+        <SceneIcon scene={scene} />
+      </button>
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-pressed={!muted}
+        aria-label={muted ? "Sound off" : "Sound on"}
+        className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm"
+      >
+        <SpeakerIcon muted={muted} />
+      </button>
+    </>
+  );
   return (
     // Ben Dec 17: the court fills the screen, with the score and buttons
-    // laid over it. Close sits top right on desktop, bottom center on phones.
+    // laid over it. Close sits top right; on phones the media controls sit
+    // top left and the score bottom left.
     <div className="relative size-full overflow-hidden bg-black">
       <canvas
         ref={canvasRef}
@@ -296,73 +319,78 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           onTrack={(uri) => setSong({ uri })}
         />
       )}
-      {loaded && radio !== "open" && (
-        <div className="absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => musicToggle.current?.()}
-            aria-pressed={musicOn}
-            aria-label={
-              musicOn
-                ? `Pause music${song?.title ? `: ${song.title}` : ""}`
-                : "Play music"
-            }
-            className="flex h-11 max-w-[min(70vw,340px)] cursor-pointer items-center gap-2 rounded-full bg-black/45 pr-3 pl-2 text-left text-[14px] font-semibold text-white shadow-lg backdrop-blur-md"
-          >
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-black">
-              {musicOn ? <PauseIcon /> : <PlayIcon />}
-            </span>
-            {song ? (
-              <>
-                {song.art && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={song.art}
-                    alt=""
-                    className="size-7 shrink-0 rounded-[5px] object-cover"
-                  />
-                )}
-                <span className="min-w-0 leading-tight">
-                  <span className="block text-[11px] font-medium text-white/60 uppercase">
-                    {musicOn ? "Now playing" : "Paused"}
-                  </span>
-                  <span className="block truncate">
-                    {song.title ?? "Ben\u2019s court playlist"}
-                  </span>
-                </span>
-                <span
-                  className={`hoops-eq ${musicOn ? "" : "hoops-eq-off"}`}
-                  aria-hidden="true"
-                >
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              </>
-            ) : (
-              <>
-                Play music
-                <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 font-sans text-[12px] font-medium text-white/75 max-sm:hidden">
-                  M
-                </kbd>
-              </>
-            )}
-          </button>
-          {musicOn && (
+      <div className="absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] flex items-center gap-1.5 max-sm:top-[max(16px,env(safe-area-inset-top))] max-sm:bottom-auto">
+        {/* Ben, Dec 17: on phones all the media controls sit together at
+              the top left (light, sound, music); score goes bottom left */}
+        <span className="flex gap-1.5 sm:hidden">{media}</span>
+        {loaded && radio !== "open" && (
+          <>
             <button
               type="button"
-              onClick={() => setRadio("open")}
-              className="h-11 cursor-pointer rounded-full bg-black/45 px-3 text-[13px] text-white/85 backdrop-blur-md max-sm:hidden"
+              onClick={() => musicToggle.current?.()}
+              aria-pressed={musicOn}
+              aria-label={
+                musicOn
+                  ? `Pause music${song?.title ? `: ${song.title}` : ""}`
+                  : "Play music"
+              }
+              className="flex h-11 max-w-[min(70vw,340px)] max-sm:max-w-[calc(100vw-196px)] cursor-pointer items-center gap-2 rounded-full bg-black/45 pr-3 pl-2 text-left text-[14px] font-semibold text-white shadow-lg backdrop-blur-md"
             >
-              Show player
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-black">
+                {musicOn ? <PauseIcon /> : <PlayIcon />}
+              </span>
+              {song ? (
+                <>
+                  {song.art && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={song.art}
+                      alt=""
+                      className="size-7 shrink-0 rounded-[5px] object-cover"
+                    />
+                  )}
+                  <span className="min-w-0 leading-tight">
+                    <span className="block text-[11px] font-medium text-white/60 uppercase">
+                      {musicOn ? "Now playing" : "Paused"}
+                    </span>
+                    <span className="block truncate">
+                      {song.title ?? "Ben\u2019s court playlist"}
+                    </span>
+                  </span>
+                  <span
+                    className={`hoops-eq ${musicOn ? "" : "hoops-eq-off"}`}
+                    aria-hidden="true"
+                  >
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                </>
+              ) : (
+                <>
+                  Play music
+                  <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 font-sans text-[12px] font-medium text-white/75 max-sm:hidden">
+                    M
+                  </kbd>
+                </>
+              )}
             </button>
-          )}
-        </div>
-      )}
+            {musicOn && (
+              <button
+                type="button"
+                onClick={() => setRadio("open")}
+                className="h-11 cursor-pointer rounded-full bg-black/45 px-3 text-[13px] text-white/85 backdrop-blur-md max-sm:hidden"
+              >
+                Show player
+              </button>
+            )}
+          </>
+        )}
+      </div>
       {stuck && onClose && (
         <p
           role="status"
-          className="hoops-nux pointer-events-none absolute top-[calc(max(16px,1.4vw)+56px)] right-[max(16px,1.4vw)] rounded-xl bg-black/65 sm:whitespace-nowrap px-3 py-2 text-[14px] text-white shadow-xl backdrop-blur-md max-sm:top-auto max-sm:right-auto max-sm:bottom-[calc(max(20px,env(safe-area-inset-bottom))+72px)] max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:text-center"
+          className="hoops-nux pointer-events-none absolute top-[calc(max(16px,1.4vw)+56px)] right-[max(16px,1.4vw)] rounded-xl bg-black/65 sm:whitespace-nowrap px-3 py-2 text-[14px] text-white shadow-xl backdrop-blur-md max-sm:top-[calc(max(16px,env(safe-area-inset-top))+56px)]"
         >
           <span className="max-sm:hidden">
             Want to leave? Press{" "}
@@ -371,7 +399,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             </kbd>{" "}
             or click Back to site ↑
           </span>
-          <span className="sm:hidden">Want to leave? Tap ✕ below</span>
+          <span className="sm:hidden">Want to leave? Tap ✕ above</span>
         </p>
       )}
       {loaded && nux && !started && (
@@ -386,7 +414,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           {call.text}
         </p>
       )}
-      <p className="pointer-events-none absolute top-[max(16px,1.4vw)] left-[max(16px,1.4vw)] font-headline text-[clamp(22px,1.9vw,32px)] leading-none font-extrabold text-white uppercase tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
+      <p className="pointer-events-none absolute top-[max(16px,1.4vw)] left-[max(16px,1.4vw)] max-sm:top-auto max-sm:bottom-[max(20px,env(safe-area-inset-bottom))] font-headline text-[clamp(22px,1.9vw,32px)] leading-none font-extrabold text-white uppercase tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
         {made}/{shots}
         <span className="ml-3 text-white/70">
           Streak {streak} · Best {best}
@@ -403,24 +431,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         </span>
       </p>
       <div className="absolute top-[max(16px,1.4vw)] right-[max(16px,1.4vw)] flex gap-2">
-        <button
-          type="button"
-          onClick={nextScene}
-          aria-label={`Light: ${scene}. Change the time of day`}
-          title="Change the time of day"
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm"
-        >
-          <SceneIcon scene={scene} />
-        </button>
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-pressed={!muted}
-          aria-label={muted ? "Sound off" : "Sound on"}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm"
-        >
-          <SpeakerIcon muted={muted} />
-        </button>
+        <span className="flex gap-2 max-sm:hidden">{media}</span>
         {onClose && (
           <button
             type="button"
@@ -443,7 +454,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className={`${stuck ? "hoops-exit-pulse" : ""} absolute bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 grid size-14 -translate-x-1/2 cursor-pointer place-items-center rounded-full bg-white text-black shadow-lg sm:hidden`}
+          className={`${stuck ? "hoops-exit-pulse" : ""} absolute top-[max(16px,env(safe-area-inset-top))] right-[max(16px,1.4vw)] grid size-11 cursor-pointer place-items-center rounded-full bg-white text-black shadow-lg sm:hidden`}
         >
           <CloseIcon />
         </button>
