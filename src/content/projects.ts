@@ -231,9 +231,9 @@ export const PROJECTS: Project[] = [
         video: assetSrc("soccer-fours/house-rules-loop"),
         // The phone is the link to the playlist, done as a real object
         // rather than a button (Ben Dec 17). Box measured on the loop's
-        // 2560 x 1440 frame. Warm Up is the real playlist that's live.
+        // 2560 x 1440 frame. Links to the Warm Up playlist (Ben Dec 17).
         link: {
-          href: "https://open.spotify.com/playlist/2o3dYpxTl7LxMK8K6pLWaB",
+          href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
           label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
           sticker: "Listen",
           box: [64.1, 39.1, 8.2, 24.8],
