@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { GLYPHS, layout } from "./glyphs";
+import { TypeBento } from "./TypeBento";
 import { TF_BLUE, TF_ORANGE, TF_YELLOW, TypeWord } from "./TypeWord";
 
 const ALPHABET = Object.keys(GLYPHS).sort();
@@ -84,7 +85,7 @@ export function TypefaceSpecimen() {
       <Explainer />
       <Inspiration />
       <Final />
-      <Specimens />
+      <TypeBento />
       <Alphabet />
       <Tester />
     </div>
@@ -269,65 +270,6 @@ function Final() {
         />
       </div>
     </section>
-  );
-}
-
-const BLACK = "#111111";
-// Words the 15 letters can set, in the deck's five colors.
-const SPECIMENS: { word: string[]; bg: string; fg: string; wide?: boolean }[] =
-  [
-    { word: ["EAMES"], bg: TF_BLUE, fg: "#ffffff" },
-    { word: ["STAHL"], bg: BLACK, fg: TF_YELLOW },
-    { word: ["FLAT", "ROOF"], bg: TF_YELLOW, fg: BLACK },
-    { word: ["DREAM", "HOUSE"], bg: TF_ORANGE, fg: "#ffffff", wide: true },
-    { word: ["SOCAL"], bg: "#ffffff", fg: TF_BLUE },
-    { word: ["MOTEL"], bg: TF_YELLOW, fg: TF_BLUE },
-    { word: ["STAY", "COOL"], bg: TF_BLUE, fg: TF_YELLOW },
-    { word: ["HOME"], bg: BLACK, fg: TF_ORANGE },
-    { word: ["SUMMER"], bg: TF_YELLOW, fg: TF_ORANGE, wide: true },
-    { word: ["CHAIR"], bg: TF_ORANGE, fg: BLACK },
-  ];
-/** Example words, each tile building as it scrolls in. */
-function Specimens() {
-  return (
-    <section
-      aria-label="Specimens"
-      className="grid grid-cols-1 gap-(--bm-gap) sm:grid-cols-2 lg:grid-cols-3"
-    >
-      {SPECIMENS.map((t) => (
-        <Tile key={t.word.join(" ")} {...t} />
-      ))}
-    </section>
-  );
-}
-
-function Tile({
-  word,
-  bg,
-  fg,
-  wide,
-}: {
-  word: string[];
-  bg: string;
-  fg: string;
-  wide?: boolean;
-}) {
-  const [ref, round] = useInView<HTMLDivElement>();
-  return (
-    <div
-      ref={ref}
-      className={`flex aspect-[4/3] items-center px-[max(24px,3.4vw)] ring-1 ring-hairline ${
-        wide ? "sm:col-span-2 sm:aspect-[8/3]" : ""
-      }`}
-      style={{ background: bg, color: fg }}
-    >
-      <Lines
-        lines={word}
-        replay={round}
-        stagger={80}
-        cap="clamp(22px, 2.6vw, 44px)"
-      />
-    </div>
   );
 }
 

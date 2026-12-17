@@ -143,18 +143,9 @@ function Word({ word, colors }: { word: string; colors: C }) {
   );
 }
 
-function Heading({ id, title, note }: { id: string; title: string; note: string }) {
-  return (
-    <div className="flex flex-col gap-1 pb-[max(16px,1.6vw)]">
-      <p className="font-mono text-sm text-tertiary">Option {id}</p>
-      <h2 className="text-xl font-medium text-ink">{title}</h2>
-      <p className="max-w-[60ch] text-secondary">{note}</p>
-    </div>
-  );
-}
-
-/** A: a bento grid, whole words between big crops into joints. */
-function Bento() {
+/** Ben Dec 17 (picked option A): a bento grid, whole words between big
+ * crops into the joints where the parts meet. */
+export function TypeBento() {
   // [content, col span, row span] on a 6-column grid of square-ish rows
   const cells: {
     c: React.ReactNode;
@@ -174,12 +165,7 @@ function Bento() {
     { c: <Word word="MOTEL" colors={COLORS[2]} />, cls: "col-span-2 md:col-span-3" },
   ];
   return (
-    <section>
-      <Heading
-        id="A"
-        title="Bento"
-        note="One 6-column grid. Whole words sit between close crops of where the parts meet: the A's strut under its crossbar, the M's hanging post, the R's leg."
-      />
+    <section aria-label="Specimens">
       <div className="grid grid-flow-row-dense auto-rows-[44vw] grid-cols-2 gap-(--bm-gap) md:auto-rows-[min(14vw,240px)] md:grid-cols-6">
         {cells.map((x, i) => (
           <div key={i} className={x.cls}>
@@ -188,74 +174,5 @@ function Bento() {
         ))}
       </div>
     </section>
-  );
-}
-
-/** B: zoom rows, each letter from whole to joint to a single edge. */
-function ZoomRows() {
-  const rows: [string, C][] = [
-    ["A", COLORS[0]],
-    ["S", COLORS[1]],
-    ["Y", COLORS[2]],
-    ["M", COLORS[3]],
-  ];
-  return (
-    <section>
-      <Heading
-        id="B"
-        title="Zoom rows"
-        note="Each row walks into one letter: the whole letter, the joint, then one edge. Columns narrow as the crop tightens."
-      />
-      <div className="flex flex-col gap-(--bm-gap)">
-        {rows.map(([ch, c]) => (
-          <div
-            key={ch}
-            className="grid h-[44vw] grid-cols-[1.4fr_1fr_0.6fr] gap-(--bm-gap) md:h-[min(22vw,380px)]"
-          >
-            <Crop ch={ch} k={1} colors={c} />
-            <Crop ch={ch} k={2} colors={c} />
-            <Crop ch={ch} k={4} colors={c} />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** C: contact sheet, every letter cropped; hover or tap pulls back. */
-function Contact() {
-  const order = "ACDEFHILMORSTUY".split("");
-  return (
-    <section>
-      <Heading
-        id="C"
-        title="Contact sheet"
-        note="All 15 letters as tight crops in one square grid. Hover (or tap) a tile and it pulls back to show the whole letter."
-      />
-      <div className="grid grid-cols-3 gap-(--bm-gap) md:grid-cols-5">
-        {order.map((ch, i) => (
-          <div key={ch} className="aspect-square">
-            <Crop
-              ch={ch}
-              k={2.2}
-             
-              colors={COLORS[i % COLORS.length]}
-              open
-              label
-            />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function CropLab() {
-  return (
-    <div className="flex flex-col gap-[max(80px,8vw)]">
-      <Bento />
-      <ZoomRows />
-      <Contact />
-    </div>
   );
 }
