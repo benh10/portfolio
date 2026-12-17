@@ -598,6 +598,22 @@
   }
 }
 
+/* hoops: first-visit how-to-play card rises in */
+@keyframes hoops-nux {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.hoops-nux {
+  animation: hoops-nux 0.5s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoops-nux {
+    animation: none;
+  }
+}
+
 /* Connect page typeface easter egg (Ben Dec 17): the card rises, then each
    letter of the word builds from its parts, walls up first, roofs and
    floors sliding on from the right. */

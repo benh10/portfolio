@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import type { Hoops, Ring } from "./engine";
-import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenery";
+import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
 /**
  * The court: a three.js canvas (the engine and three.js load only once the
@@ -16,6 +16,7 @@ import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenery";
 
 const BEST_KEY = "bh-hoops-best";
 const MUTE_KEY = "bh-hoops-muted";
+const NUX_KEY = "bh-hoops-nux";
 
 function stored(key: string) {
   try {
@@ -43,6 +44,30 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const [started, setStarted] = useState(false);
   const mutedRef = useRef(muted);
+  // Ben, Dec 17: music doesn't start by itself, but one press starts it:
+  // the Play music button, the speaker on the court, or M. The Spotify
+  // player loads hidden so that press plays right away.
+  const [radio, setRadio] = useState<"open" | "tucked">("tucked");
+  const [musicOn, setMusicOn] = useState(false);
+  const musicToggle = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "m" && e.key !== "M") return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      musicToggle.current?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  // first visit: a short how-to-play card until the first shot or "Got it"
+  const [nux, setNux] = useState(() => stored(NUX_KEY) !== "1");
+  const closeNux = () => {
+    setNux(false);
+    try {
+      localStorage.setItem(NUX_KEY, "1");
+    } catch {}
+    canvasRef.current?.focus({ preventScroll: true });
+  };
 
   // Metrics: one "Hoops played" event when the court closes, if any shot
   // was taken (custom events record on Vercel Pro only).
@@ -72,6 +97,10 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         {
           onShot: () => {
             setStarted(true);
+            setNux(false);
+            try {
+              localStorage.setItem(NUX_KEY, "1");
+            } catch {}
             setShots((n) => n + 1);
             tally.current.shots += 1;
           },
@@ -90,6 +119,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             }
           },
           onRing: setRing,
+          onSpeaker: () => musicToggle.current?.(),
         },
         {
           muted: mutedRef.current,
@@ -144,7 +174,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             game.current?.shoot();
           }
         }}
-        className="absolute inset-0 size-full touch-none outline-none select-none"
+        className={`absolute inset-0 size-full touch-none transition-opacity duration-500 outline-none select-none motion-reduce:transition-none ${loaded ? "opacity-100" : "opacity-0"}`}
       />
       {!loaded && (
         <p className="absolute inset-0 grid place-items-center text-white/60">
@@ -152,18 +182,49 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         </p>
       )}
       {ring && <ShotRings ring={ring} />}
-      <p
-        className={`pointer-events-none absolute top-[calc(max(16px,1.4vw)+2.6em)] left-[max(16px,1.4vw)] max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
-      >
-        {touch
-          ? "Flick the ball up at the hoop."
-          : "Hold to shoot. Let go as the rings meet."}
-      </p>
-      {/* Ben's note on the setting */}
-      <p className="pointer-events-none absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] max-w-[22em] max-sm:bottom-[88px] max-sm:max-w-[60%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
-        This is the States St basketball court in San Francisco, which is
-        lovely.
-      </p>
+      {loaded && (
+        <SpeakerPlayer
+          open={radio === "open"}
+          muted={muted}
+          toggleRef={musicToggle}
+          onClose={() => setRadio("tucked")}
+          onStuck={() => setRadio("open")}
+          onPlaying={(p) => {
+            setMusicOn(p);
+            game.current?.setMusic(p);
+          }}
+        />
+      )}
+      {loaded && radio !== "open" && (
+        <div className="absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => musicToggle.current?.()}
+            aria-pressed={musicOn}
+            className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-black/45 pr-3 pl-2 text-[14px] font-semibold text-white shadow-lg backdrop-blur-md"
+          >
+            <span className="grid size-7 place-items-center rounded-full bg-white text-black">
+              {musicOn ? <PauseIcon /> : <PlayIcon />}
+            </span>
+            {musicOn ? "Pause music" : "Play music"}
+            <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 font-sans text-[12px] font-medium text-white/75 max-sm:hidden">
+              M
+            </kbd>
+          </button>
+          {musicOn && (
+            <button
+              type="button"
+              onClick={() => setRadio("open")}
+              className="h-11 cursor-pointer rounded-full bg-black/45 px-3 text-[13px] text-white/85 backdrop-blur-md max-sm:hidden"
+            >
+              Show player
+            </button>
+          )}
+        </div>
+      )}
+      {loaded && nux && !started && (
+        <HowToPlay touch={touch} onDone={closeNux} />
+      )}
       {call && (
         <p
           key={call.n}
@@ -212,10 +273,16 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black max-sm:hidden"
+            aria-label="Back to the site (Esc)"
+            className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white pr-2 pl-4 text-[14px] font-semibold text-black max-sm:hidden"
           >
-            <CloseIcon />
+            <span>Back to site</span>
+            <kbd className="rounded-md bg-black/10 px-1.5 py-0.5 font-sans text-[12px] font-medium text-black/70">
+              Esc
+            </kbd>
+            <span className="grid size-7 place-items-center">
+              <CloseIcon />
+            </span>
           </button>
         )}
       </div>
@@ -315,6 +382,22 @@ function CloseIcon() {
   );
 }
 
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
+      <path d="M5 3.2v9.6L12.6 8z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
+      <path d="M4.5 3h2.6v10H4.5zM8.9 3h2.6v10H8.9z" fill="currentColor" />
+    </svg>
+  );
+}
+
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
     <svg
@@ -334,5 +417,241 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
         <path d="M13.5 7a4 4 0 0 1 0 6M15.8 5a7 7 0 0 1 0 10" />
       )}
     </svg>
+  );
+}
+
+/** First-visit how-to-play card: three short steps, then out of the way. */
+function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
+  const steps = touch
+    ? [
+        ["Drag", "Put your finger on the ball."],
+        [
+          "Flick",
+          "Flick up toward the hoop. Aim left or right with your flick.",
+        ],
+        ["Streak", "Every make moves you farther back."],
+      ]
+    : [
+        ["Hold", "Press and hold on the court to jump."],
+        ["Release", "Let go at the top of your jump, as the ball glints."],
+        ["Aim", "After your first shot, the mouse turns you to aim."],
+      ];
+  return (
+    <div
+      role="dialog"
+      aria-label="How to play"
+      className="hoops-nux absolute inset-x-0 bottom-[max(72px,9vh)] mx-auto w-[min(92vw,560px)] rounded-2xl bg-black/55 p-[max(16px,1.3vw)] text-white shadow-2xl backdrop-blur-md max-sm:top-[84px] max-sm:bottom-auto"
+    >
+      <p className="font-headline text-[clamp(18px,1.5vw,24px)] leading-none font-extrabold uppercase">
+        How to play
+      </p>
+      <ol className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-4">
+        {steps.map(([head, body], i) => (
+          <li key={head} className="flex gap-2.5 sm:block">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[13px] font-semibold text-black tabular-nums sm:mb-2">
+              {i + 1}
+            </span>
+            <span className="text-[14px] leading-snug">
+              <span className="font-semibold">{head}.</span>{" "}
+              <span className="text-white/80">{body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <span className="text-[13px] text-white/70">
+          {touch
+            ? "Tap Play music or the speaker for music."
+            : "Arrow keys walk and dribble. M or the speaker plays music. Esc takes you back to the site."}
+        </span>
+        <button
+          type="button"
+          onClick={onDone}
+          className="cursor-pointer rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black"
+        >
+          Got it
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const PLAYLIST = "4X5uKJV6dNENYaZKtEBdT6"; // Ben's playlist
+
+type SpotifyController = {
+  addListener: (
+    ev: "ready" | "playback_update",
+    cb: (e: { data: { isPaused: boolean } }) => void,
+  ) => void;
+  play: () => void;
+  resume: () => void;
+  pause: () => void;
+  destroy: () => void;
+};
+type SpotifyIFrameAPI = {
+  createController: (
+    el: HTMLElement,
+    o: { uri: string; width: string; height: number },
+    cb: (c: SpotifyController) => void,
+  ) => void;
+};
+declare global {
+  interface Window {
+    onSpotifyIframeApiReady?: (api: SpotifyIFrameAPI) => void;
+  }
+}
+let spotifyApiPromise: Promise<SpotifyIFrameAPI> | null = null;
+/** Spotify's embed iFrame API, loaded once per page. */
+function spotifyApi() {
+  spotifyApiPromise ??= new Promise<SpotifyIFrameAPI>((resolve, reject) => {
+    window.onSpotifyIframeApiReady = resolve;
+    const s = document.createElement("script");
+    s.src = "https://open.spotify.com/embed/iframe-api/v1";
+    s.async = true;
+    s.onerror = () => {
+      spotifyApiPromise = null;
+      reject(new Error("spotify api"));
+    };
+    document.body.appendChild(s);
+  });
+  return spotifyApiPromise;
+}
+
+/**
+ * Ben's playlist in Spotify's own player (Spotify plays full songs to
+ * visitors signed in to Spotify, 30-second previews to everyone else, and
+ * moves on to the next track by itself). It loads hidden when the court
+ * opens and waits: `toggleRef` plays or pauses it. If Spotify's player can't be
+ * driven (it didn't load, or the browser held the sound back), the card
+ * opens so the visitor can press play in it. The game's sound button
+ * pauses it.
+ */
+function SpeakerPlayer({
+  open,
+  muted,
+  toggleRef,
+  onClose,
+  onStuck,
+  onPlaying,
+}: {
+  open: boolean;
+  muted: boolean;
+  toggleRef: { current: (() => void) | null };
+  onClose: () => void;
+  onStuck: () => void;
+  onPlaying: (p: boolean) => void;
+}) {
+  const slot = useRef<HTMLDivElement>(null);
+  const [fallback, setFallback] = useState(false);
+  const cbs = useRef({ onPlaying, onStuck });
+  useEffect(() => {
+    cbs.current = { onPlaying, onStuck };
+  });
+  const ctrlRef = useRef<SpotifyController | null>(null);
+  const playing = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    let ctrl: SpotifyController | null = null;
+    let started = false;
+    let stuckT = 0;
+    const stuck = () => {
+      if (alive && !playing.current) cbs.current.onStuck();
+    };
+    // one press: play, or pause if it's playing. Without Spotify's API the
+    // card opens with the plain player and its own play button.
+    toggleRef.current = () => {
+      if (!ctrl) return stuck();
+      if (playing.current) return ctrl.pause();
+      if (started) ctrl.resume();
+      else ctrl.play();
+      started = true;
+      clearTimeout(stuckT);
+      stuckT = window.setTimeout(stuck, 2500);
+    };
+    // Spotify's API didn't come: the plain player
+    const slow = window.setTimeout(() => {
+      if (!alive || ctrl) return;
+      setFallback(true);
+    }, 6000);
+    // the plain player can't report its state: a click into it (its play
+    // button) is the best signal we get
+    const onBlur = () => {
+      const f = document.activeElement;
+      if (ctrl || !f || !slot.current?.contains(f) || playing.current) return;
+      playing.current = true;
+      cbs.current.onPlaying(true);
+    };
+    window.addEventListener("blur", onBlur);
+    spotifyApi()
+      .then((api) => {
+        if (!alive || !slot.current) return;
+        const el = document.createElement("div");
+        slot.current.appendChild(el);
+        api.createController(
+          el,
+          { uri: `spotify:playlist:${PLAYLIST}`, width: "100%", height: 152 },
+          (c) => {
+            if (!alive) return c.destroy();
+            ctrl = c;
+            ctrlRef.current = c;
+            clearTimeout(slow);
+            c.addListener("playback_update", (e) => {
+              const p = !e.data.isPaused;
+              if (p === playing.current) return;
+              playing.current = p;
+              cbs.current.onPlaying(p);
+            });
+          },
+        );
+      })
+      .catch(() => {
+        if (alive) setFallback(true);
+      });
+    return () => {
+      alive = false;
+      clearTimeout(slow);
+      clearTimeout(stuckT);
+      toggleRef.current = null;
+      window.removeEventListener("blur", onBlur);
+      cbs.current.onPlaying(false);
+      ctrl?.destroy();
+      ctrlRef.current = null;
+    };
+  }, [toggleRef]);
+
+  // the game's sound button pauses the music too
+  useEffect(() => {
+    if (muted && playing.current) ctrlRef.current?.pause();
+  }, [muted]);
+
+  return (
+    <div
+      aria-hidden={!open}
+      className={`absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] w-[min(92vw,380px)] rounded-2xl bg-black/55 p-2 shadow-2xl backdrop-blur-md transition-[opacity,translate] duration-300 motion-reduce:transition-none max-sm:bottom-[96px] ${open ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
+    >
+      <div className="flex items-center justify-between px-1 pb-2 text-[13px] text-white/80">
+        <span>Ben&rsquo;s court playlist</span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Hide the player (music keeps playing)"
+          className="grid size-7 cursor-pointer place-items-center rounded-full bg-white/15 text-white"
+        >
+          <CloseIcon />
+        </button>
+      </div>
+      <div ref={slot} className="overflow-hidden rounded-xl [&_iframe]:block">
+        {fallback && (
+          <iframe
+            title="Ben's playlist on Spotify"
+            src={`https://open.spotify.com/embed/playlist/${PLAYLIST}?utm_source=generator&theme=0`}
+            width="100%"
+            height="152"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          />
+        )}
+      </div>
+    </div>
   );
 }

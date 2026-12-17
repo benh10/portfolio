@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
+import { createSpeaker } from "./speaker";
+import { plantVerge } from "./flora";
 import {
   createScenery,
   loadHoop,
@@ -8,6 +10,7 @@ import {
   type SceneName,
 } from "./scenery";
 import { paint, outline, PALETTE } from "./paint";
+import { loadGhostHands, lerpPose, POSES } from "./ghostHands";
 
 /**
  * Hoops 3D: a basketball shootaround in three.js, loaded only when the court
@@ -22,6 +25,8 @@ export type HoopsEvents = {
   onResult: (r: { made: boolean; kind: string; streak: number }) => void;
   /** Desktop timing rings around the hoop, in canvas pixels; null hides them. */
   onRing: (r: Ring | null) => void;
+  /** The speaker on the court was clicked or tapped. */
+  onSpeaker: () => void;
 };
 
 /**
@@ -43,6 +48,8 @@ export type Hoops = {
   ready: Promise<void>;
   shoot: () => void;
   setMuted: (m: boolean) => void;
+  /** Music is playing on the speaker (animates it, ducks the ambience). */
+  setMusic: (playing: boolean) => void;
   /** Change the light: day, sunset or twilight. */
   setScene: (name: SceneName) => void;
   redraw: () => void;
@@ -65,6 +72,27 @@ const NET_LEN = 0.44;
 const NET_BOTTOM_R = 0.6;
 
 type V3 = THREE.Vector3;
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** A soft four-point star for the release glint. */
+function starCanvas() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.18, "rgba(255,250,235,0.85)");
+  r.addColorStop(1, "rgba(255,250,235,0)");
+  g.fillStyle = r;
+  g.beginPath();
+  g.moveTo(32, 2);
+  g.quadraticCurveTo(35, 29, 62, 32);
+  g.quadraticCurveTo(35, 35, 32, 62);
+  g.quadraticCurveTo(29, 35, 2, 32);
+  g.quadraticCurveTo(29, 29, 32, 2);
+  g.fill();
+  return c;
+}
 
 export function createHoops(
   canvas: HTMLCanvasElement,
@@ -346,7 +374,7 @@ export function createHoops(
       const crossed = mergeCross(tuftGeo);
       const tuftMat = new THREE.MeshBasicMaterial({
         map: tuftTexture(),
-        alphaTest: 0.5,
+        alphaTest: 0.45,
         side: THREE.DoubleSide,
       });
       tuftMat.onBeforeCompile = (sh) => {
@@ -383,9 +411,9 @@ export function createHoops(
         0.25 * Math.sin(sv * 0.37 * k + d * 1.3 + k) +
         0.15 * Math.sin(sv * 0.91 * k - d * 2.1 + 2 * k) +
         0.1 * Math.sin(sv * 2.3 * k + d * 3.7);
-      const green = new THREE.Color("#ffffff");
-      const dry = new THREE.Color("#f2d6a0");
-      const shade = new THREE.Color("#b9c4b0");
+      const green = new THREE.Color("#cfd9bf");
+      const dry = new THREE.Color("#e6d3a6");
+      const shade = new THREE.Color("#93a38c");
       const smooth = (a: number, b: number, x: number) => {
         const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
         return t * t * (3 - 2 * t);
@@ -407,7 +435,7 @@ export function createHoops(
             (Math.random() - 0.5) * 0.25,
           ),
         );
-        const w = h * (1.8 + Math.random() * 1.2);
+        const w = h * (2.8 + Math.random() * 0.8); // the strip is ~3.3:1
         sc.set(w, h, w);
         vergeAt(sv, d, v).y = -0.02;
         spots.push(new THREE.Matrix4().compose(v, q, sc));
@@ -445,6 +473,8 @@ export function createHoops(
   fenceRun(-FENCE.side, FENCE.front, -FENCE.side, FENCE.back);
   fenceRun(-FENCE.side, FENCE.back, FENCE.side, FENCE.back);
   fenceRun(FENCE.side, FENCE.back, FENCE.side, FENCE.front);
+  // painted trees and shrubs past the path (cards that face you)
+  const flora = plantVerge(scene, FENCE, opts.scene);
 
   // --- hoop: a model built in Blender (gooseneck pole, steel board, rim) ----
   // Physics below uses the same numbers the model was built to.
@@ -452,6 +482,131 @@ export function createHoops(
   const hoopReady = loadHoop().then((h) => {
     scene.add(h);
   });
+
+  // --- the speaker: sits on the court left of the post, plays Ben's playlist
+  const speaker = createSpeaker();
+  speaker.group.position.set(-0.72, speaker.group.position.y, -1.45);
+  speaker.group.rotation.y = 0.2;
+  scene.add(speaker.group);
+  let music = false;
+  // first-person ghost hands (desktop), posed like a real jump shot: ball on
+  // the shooting hand's finger pads, under and behind it with the wrist
+  // cocked, guide hand on the side; at release the arm reaches up toward
+  // the rim and the wrist snaps through into the gooseneck, the guide hand
+  // comes off sideways, and both hold until the ball lands. See ghostHands.ts.
+  let disposed = false;
+  let hands: Awaited<ReturnType<typeof loadGhostHands>> | null = null;
+  const handsReady = opts.sideView
+    ? loadGhostHands()
+        .then((h) => {
+          if (disposed) return;
+          hands = h;
+          scene.add(h.right.root, h.left.root);
+        })
+        .catch(() => {})
+    : Promise.resolve();
+  const hv = {
+    f: new THREE.Vector3(),
+    r: new THREE.Vector3(),
+    up: new THREE.Vector3(0, 1, 0),
+    n: new THREE.Vector3(),
+    fing: new THREE.Vector3(),
+    at: new THREE.Vector3(),
+    c: new THREE.Vector3(),
+    shot: new THREE.Vector3(),
+  };
+  let handsShown = 0;
+  let relT = -1;
+  const handVec = (x: number, y: number, back: number, out: THREE.Vector3) =>
+    out
+      .copy(hv.r)
+      .multiplyScalar(x)
+      .addScaledVector(hv.up, y)
+      .addScaledVector(hv.f, -back)
+      .normalize();
+  const tangentUp = (n: THREE.Vector3, lean: number, out: THREE.Vector3) => {
+    out.copy(hv.up).addScaledVector(hv.f, lean);
+    return out.addScaledVector(n, -out.dot(n)).normalize();
+  };
+  const smooth = (x: number) => {
+    const t = Math.min(1, Math.max(0, x));
+    return t * t * (3 - 2 * t);
+  };
+  const updateHands = (dt = 0) => {
+    if (!hands) return;
+    const { right, left } = hands;
+    const off = !opts.sideView || touchMode || dribbling;
+    if (flying) relT = relT < 0 ? 0 : relT + dt;
+    else relT = -1;
+    // in while you hold the ball; after the shot, hold the follow-through
+    // until the ball has had time to land, then fade
+    const want = off ? 0 : flying ? (relT < 0.95 ? 1 : 0) : 1;
+    handsShown += (want - handsShown) * Math.min(1, dt / (want ? 0.12 : 0.22));
+    if (handsShown < 0.01 && want === 0) {
+      right.setOpacity(0);
+      left.setOpacity(0);
+      return;
+    }
+    right.setOpacity(handsShown);
+    left.setOpacity(handsShown);
+    // the shooter's frame: facing the way the camera looks, level
+    camera.getWorldDirection(hv.f).setY(0).normalize();
+    hv.r.crossVectors(hv.f, hv.up).normalize();
+    const R = BALL_R;
+    if (relT < 0) hv.at.copy(ball.p);
+    // the jump: the wrist loads back a little more toward the top
+    const load = charge ? Math.sin(Math.PI * Math.min(1, charge.tau * 1.4)) : 0;
+    // release: arm extension (0-0.16 s), wrist snap (0.04-0.16 s)
+    const ext = relT < 0 ? 0 : smooth(relT / 0.16);
+    const snap = relT < 0 ? 0 : smooth((relT - 0.04) / 0.12);
+    // shooting hand behind the ball (the side you see), low and a touch to
+    // the right, fingers spread up its back
+    handVec(0.2, -0.42, 0.88, hv.n);
+    hv.c.copy(hv.at).addScaledVector(hv.n, R + 0.02);
+    if (relT >= 0) {
+      // the hand chases the ball up toward the rim as the arm straightens
+      hv.shot.copy(hv.f).multiplyScalar(0.55).addScaledVector(hv.up, 0.84);
+      hv.c.addScaledVector(hv.shot, 0.32 * ext);
+    }
+    tangentUp(hv.n, 0, hv.fing);
+    right.place(
+      hv.c,
+      hv.n.clone().negate(),
+      hv.fing,
+      -0.18 * load + 1.75 * snap,
+    );
+    right.shape(
+      snap < 0.5
+        ? lerpPose(POSES.shootHold, POSES.shootFlick, snap * 2)
+        : lerpPose(POSES.shootFlick, POSES.shootFollow, snap * 2 - 1),
+      relT < 0 ? { c: hv.at, r: R } : undefined,
+    );
+    // guide hand on the left side, fingers up; peels off sideways
+    handVec(-0.96, -0.06, 0.16, hv.n);
+    hv.c
+      .copy(hv.at)
+      .addScaledVector(hv.n, R + 0.02 + 0.05 * ext)
+      .addScaledVector(hv.up, 0.06 * ext);
+    tangentUp(hv.n, 0.25, hv.fing);
+    left.place(hv.c, hv.n.clone().negate(), hv.fing);
+    left.shape(
+      lerpPose(POSES.guideHold, POSES.guideOff, ext),
+      relT < 0 ? { c: hv.at, r: R } : undefined,
+    );
+  };
+  let speakerBusy = false;
+  const speakerRay = new THREE.Raycaster();
+  const onSpeakerAt = (e: PointerEvent) => {
+    const b = canvas.getBoundingClientRect();
+    speakerRay.setFromCamera(
+      new THREE.Vector2(
+        ((e.clientX - b.left) / b.width) * 2 - 1,
+        -((e.clientY - b.top) / b.height) * 2 + 1,
+      ),
+      camera,
+    );
+    return speakerRay.intersectObjects(speaker.hit, false).length > 0;
+  };
 
   // --- net: verlet cloth -----------------------------------------------------
   const netN = NET_STRANDS * NET_ROWS;
@@ -663,7 +818,7 @@ export function createHoops(
   let last = 0;
 
   const holdPos = () =>
-    new THREE.Vector3(spot.x, opts.sideView ? 1.32 : 1.15, spot.z).add(
+    new THREE.Vector3(spot.x, opts.sideView ? 1.5 : 1.15, spot.z).add(
       new THREE.Vector3(-spot.x, 0, -spot.z).normalize().multiplyScalar(0.5),
     );
 
@@ -679,7 +834,7 @@ export function createHoops(
         .addScaledVector(toward, -0.3)
         .addScaledVector(left, 0.2);
       camera.position.copy(eye);
-      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.66);
+      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.72);
       camera.lookAt(look);
       return;
     }
@@ -747,6 +902,7 @@ export function createHoops(
       .crossVectors(new THREE.Vector3(0, 1, 0), dir)
       .multiplyScalar(opts.reduceMotion ? 0 : -14);
     flying = true;
+    glint.visible = false;
     shotT = 0;
     endT = -1;
     deadT = -1;
@@ -934,15 +1090,32 @@ export function createHoops(
       }
     }
     chargeTick(now);
+    moveTick(dt);
     writeNet();
     if (ambient) {
       scenery.update(now / 1000);
       grassSway.value = now / 1000;
+      flora.update(now / 1000, camera);
     }
+    if (hovering && !touchMode && !dribbling) sway();
+    updateHands(dt);
+    updateReticle();
+    speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
-    updateArc();
+    adapt(dt);
     // the fog keeps drifting while the court is open (not with reduced motion)
-    if (flying || netEnergy > 1e-7 || drag || charge || ambient) kick();
+    if (
+      flying ||
+      netEnergy > 1e-7 ||
+      drag ||
+      charge ||
+      ambient ||
+      hovering ||
+      speakerBusy ||
+      dribbling ||
+      moving()
+    )
+      kick();
     else last = 0;
   };
   const ambient = !opts.reduceMotion;
@@ -957,6 +1130,32 @@ export function createHoops(
     arcMat.color.set("#ffffff");
     netMat.color.set(PALETTE.cream);
   };
+  // adaptive resolution: if frames run slow for a moment, draw a few fewer
+  // pixels (down to 1x); speed back up when there's room again
+  const maxRatio = Math.min(window.devicePixelRatio || 1, 2);
+  let ratio = maxRatio;
+  let slow = 0;
+  let fast = 0;
+  const adapt = (dt: number) => {
+    if (dt > 1 / 40) {
+      slow++;
+      fast = 0;
+    } else if (dt < 1 / 58) {
+      fast++;
+      slow = 0;
+    }
+    if (slow > 45 && ratio > 1) {
+      ratio = Math.max(1, ratio - 0.25);
+      slow = 0;
+      renderer.setPixelRatio(ratio);
+      resize();
+    } else if (fast > 600 && ratio < maxRatio) {
+      ratio = Math.min(maxRatio, ratio + 0.25);
+      fast = 0;
+      renderer.setPixelRatio(ratio);
+      resize();
+    }
+  };
   const resize = () => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -967,6 +1166,88 @@ export function createHoops(
     camera.fov = w / h < 0.8 ? 64 : opts.sideView ? 54 : 44;
     camera.updateProjectionMatrix();
     kick();
+  };
+
+  // --- desktop: walk and dribble with the arrow keys (Ben, Dec 17) -------
+  // Up/down walk toward or away from the hoop, left/right step around it.
+  // While you move the ball goes to the floor and back to your hand; let
+  // go of the keys and it comes back up into a shooting hold.
+  const keys = new Set<string>();
+  const moving = () => keys.size > 0;
+  let dribbling = false;
+  let dribT = 0;
+  let dribLook = 0; // 0 looking at the hoop, 1 glancing down at the ball
+  const DRIB = 0.52; // seconds per dribble, hand to floor and back
+  const WALK = 2.4; // m/s
+  const onKey = (down: boolean) => (e: KeyboardEvent) => {
+    if (!opts.sideView || !e.key.startsWith("Arrow")) return;
+    if (
+      e.target instanceof HTMLElement &&
+      e.target.closest("iframe,input,textarea")
+    )
+      return;
+    e.preventDefault();
+    if (down) keys.add(e.key);
+    else keys.delete(e.key);
+    kick();
+  };
+  const onKeyDown = onKey(true);
+  const onKeyUp = onKey(false);
+  const onBlur = () => keys.clear();
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onBlur);
+  const moveTick = (dt: number) => {
+    if (!opts.sideView || flying || charge) return;
+    if (moving()) {
+      const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
+      const right = new THREE.Vector3(-toward.z, 0, toward.x);
+      const f = (keys.has("ArrowUp") ? 1 : 0) - (keys.has("ArrowDown") ? 1 : 0);
+      const r =
+        (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
+      spot
+        .addScaledVector(toward, f * WALK * dt)
+        .addScaledVector(right, r * WALK * dt);
+      // stay on this half of the court, not under the rim
+      const d = Math.hypot(spot.x, spot.z);
+      const dd = Math.max(1.6, Math.min(8.5, d));
+      spot.multiplyScalar(dd / Math.max(1e-6, d));
+      spot.x = Math.max(-6.5, Math.min(6.5, spot.x));
+      spot.z = Math.max(0.8, spot.z);
+      if (!dribbling) {
+        dribbling = true;
+        dribT = 0;
+      }
+    }
+    if (!dribbling) return;
+    const before = dribT / DRIB;
+    dribT += dt;
+    const ph = dribT / DRIB;
+    // caught at the top with no keys held: back to a shooting hold
+    if (!moving() && Math.floor(ph) > Math.floor(before)) {
+      dribbling = false;
+      dribLook = 0;
+      resetBall();
+      return;
+    }
+    // the floor bounce, halfway through each dribble
+    if (Math.floor(ph + 0.5) > Math.floor(before + 0.5))
+      sound.bounce(0.55 + Math.random() * 0.1);
+    const hold = holdPos();
+    const toward = new THREE.Vector3(-spot.x, 0, -spot.z).normalize();
+    const right = new THREE.Vector3(-toward.z, 0, toward.x);
+    const h = Math.abs(Math.cos(Math.PI * ph)); // 1 in the hand, 0 on the floor
+    ball.p.copy(hold).addScaledVector(right, 0.2).addScaledVector(toward, 0.12);
+    ball.p.y = BALL_R + (hold.y - 0.25 - BALL_R) * h;
+    ballMesh.position.copy(ball.p);
+    ballMesh.rotateX(dt * 6);
+    placeCamera();
+    // glance down at the ball while you dribble
+    dribLook = Math.min(1, dribLook + dt * 4);
+    camera.rotateX(-0.28 * dribLook);
+    // a small step bob while you walk
+    if (moving())
+      camera.position.y += Math.sin((dribT * Math.PI * 2) / DRIB) * 0.012;
   };
 
   // --- input: flick ----------------------------------------------------------
@@ -984,6 +1265,12 @@ export function createHoops(
     };
   };
   const onDown = (e: PointerEvent) => {
+    if (!flying && !charge && !drag && onSpeakerAt(e)) {
+      sound.unlock();
+      e.preventDefault();
+      ev.onSpeaker();
+      return;
+    }
     if (e.pointerType === "mouse") return onMouseDown(e);
     touchMode = true;
     sound.unlock();
@@ -1049,7 +1336,8 @@ export function createHoops(
   let lookX = 0; // -1..1 from the mouse's left/right
   let lookY = 0;
   let hovering = false;
-  let charge: { t0: number; p: number; tau: number } | null = null;
+  let charge: { t0: number; p: number; tau: number; peaked: boolean } | null =
+    null;
   let camBase = new THREE.Vector3();
   const releasePower = (tau: number) => 1 + (tau - 0.5) * 0.4;
   // the release window around the top of the jump: tight, a touch wider with
@@ -1057,6 +1345,8 @@ export function createHoops(
   const releaseWindow = () =>
     (0.026 + 0.004 * Math.min(streak, 5)) *
     Math.min(1, Math.max(0.75, 4.2 / Math.hypot(spot.x, spot.z)));
+  // the release rings (Ben Dec 17: back by request): a fixed ring on the
+  // hoop, and one closing in on it as you jump; let go as they meet
   const rimScreen = () => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -1082,7 +1372,146 @@ export function createHoops(
     const outer = s0.inner * Math.max(0.2, 1 + 2 * ((0.5 - tau) / 0.5));
     ev.onRing({ ...s0, outer, state });
   };
-  const mouseVelocity = (p: number) => shotVelocity(0, releasePower(p));
+  // --- aiming (Ben, Dec 17: "a little bit of aiming") ----------------------
+  // A small reticle sits on the rim's plane under the pointer. It drifts a
+  // little on its own (more the farther out you stand, a touch more while
+  // you rise into the jump), so you keep nudging it back onto the rim. Where
+  // it is when you let go is where the ball goes, left to right.
+  let aimLat = 0; // m, pointer's offset from the rim center along the plane
+  const aimRight = () => {
+    const toShooter = new THREE.Vector3(spot.x, 0, spot.z).normalize();
+    return new THREE.Vector3(-toShooter.z, 0, toShooter.x).negate();
+  };
+  const aimDrift = (now: number) => {
+    if (opts.reduceMotion) return 0;
+    const d = Math.hypot(spot.x, spot.z);
+    const amp = (0.05 + 0.018 * Math.max(0, d - 3.6)) * (charge ? 1.3 : 1);
+    const t = now / 1000;
+    return amp * (Math.sin(t * 1.15) + 0.55 * Math.sin(t * 2.6 + 1.3));
+  };
+  const aimOffset = () => aimLat + aimDrift(performance.now());
+  // lateral miss at the rim -> launch yaw (positive yaw turns the shot left)
+  const aimYaw = () => {
+    const from = new THREE.Vector3(-ball.p.x, 0, -ball.p.z).normalize();
+    const t = aimRight().multiplyScalar(aimOffset());
+    const to = new THREE.Vector3(t.x - ball.p.x, 0, t.z - ball.p.z).normalize();
+    // rotation about +Y that takes the line to the rim onto the line to the aim
+    return Math.atan2(from.z * to.x - from.x * to.z, from.dot(to));
+  };
+  const reticle = new THREE.Group();
+  {
+    const mat = new THREE.MeshBasicMaterial({
+      color: "#ffffff",
+      transparent: true,
+      opacity: 0.85,
+      depthTest: false,
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.095, 40), mat);
+    const dotM = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), mat);
+    reticle.add(ring, dotM);
+    for (const [x, y] of [
+      [0.13, 0],
+      [-0.13, 0],
+      [0, 0.13],
+      [0, -0.13],
+    ]) {
+      const tick = new THREE.Mesh(
+        new THREE.PlaneGeometry(x ? 0.05 : 0.012, y ? 0.05 : 0.012),
+        mat,
+      );
+      tick.position.set(x, y, 0);
+      reticle.add(tick);
+    }
+    reticle.renderOrder = 10;
+    reticle.visible = false;
+    scene.add(reticle);
+  }
+  // Rim light (Ben, Dec 17: something more interesting than the board
+  // shadow): the rim catches a warm glint on the side your shot is headed.
+  // Dead center, the whole rim glows softly; aim off and the light gathers
+  // on that side. It brightens as the release rings close.
+  const rimLight = (() => {
+    const shared = {
+      uDir: { value: new THREE.Vector2(0, 1) },
+      uK: { value: 0 },
+      uGlow: { value: 0.6 },
+    };
+    // the renderer uses a logarithmic depth buffer, so custom shaders must
+    // write the same depth or the court hides them (why the first version
+    // never showed)
+    const vert = `#include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec2 vP;
+      void main() {
+        vP = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+      }`;
+    const head = `#include <logdepthbuf_pars_fragment>
+      varying vec2 vP;
+      uniform vec2 uDir; uniform float uK; uniform float uGlow;
+      float lit() {
+        float side = max(0.0, dot(normalize(vP), uDir));
+        return mix(0.75, pow(side, 3.0) * 1.2, uK) * uGlow;
+      }`;
+    const g = new THREE.Group();
+    // the painted band: a warm gold sleeve over the rim, two flat steps
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(RIM_R, RIM_TUBE * 3.2, 8, 96),
+      new THREE.ShaderMaterial({
+        uniforms: shared,
+        vertexShader: vert,
+        fragmentShader: `${head}
+          void main() {
+            #include <logdepthbuf_fragment>
+            float i = lit();
+            if (i < 0.22) discard;
+            vec3 c = i > 0.6 ? vec3(1.0, 0.86, 0.42) : vec3(1.0, 0.7, 0.25);
+            gl_FragColor = vec4(c, i > 0.6 ? 1.0 : 0.75);
+          }`,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    // a soft glow around it so it reads from the free-throw line
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(RIM_R, RIM_TUBE * 7, 6, 96),
+      new THREE.ShaderMaterial({
+        uniforms: shared,
+        vertexShader: vert,
+        fragmentShader: `${head}
+          void main() {
+            #include <logdepthbuf_fragment>
+            gl_FragColor = vec4(1.0, 0.78, 0.35, 0.28 * lit());
+          }`,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    band.renderOrder = 7;
+    halo.renderOrder = 8;
+    g.add(halo, band);
+    g.rotation.x = -Math.PI / 2;
+    g.position.set(0, RIM_Y, 0);
+    g.visible = false;
+    scene.add(g);
+    return { group: g, u: shared };
+  })();
+  const updateReticle = () => {
+    reticle.visible = false;
+    rimLight.group.visible =
+      engaged && hovering && !flying && !touchMode && !dribbling;
+    if (!rimLight.group.visible) return;
+    const u = rimLight.u;
+    // where the shot would come down, relative to the rim's center
+    const a = aimRight().multiplyScalar(aimOffset());
+    const off = Math.hypot(a.x, a.z);
+    // the torus lies flat: its local y is world -z
+    if (off > 1e-4) u.uDir.value.set(a.x / off, -a.z / off);
+    u.uK.value = Math.min(1, off / (RIM_R * 0.6));
+    u.uGlow.value = 0.6 + 0.6 * (charge ? charge.p : 0);
+  };
 
   const arcPts = 9;
   const arcGeo = new THREE.BufferGeometry();
@@ -1107,59 +1536,98 @@ export function createHoops(
     opacity: 0.7,
     depthWrite: false,
   });
+  // the release glint: a small soft star on the ball at the top of the jump
+  const glint = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(starCanvas()),
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  glint.scale.setScalar(0.14);
+  glint.renderOrder = 11;
+  glint.visible = false;
+  scene.add(glint);
+  const glintOffset = () => {
+    const toCam = camera.position.clone().sub(ball.p).normalize();
+    const right = new THREE.Vector3().crossVectors(toCam, UP).normalize();
+    return toCam
+      .multiplyScalar(BALL_R)
+      .addScaledVector(UP, BALL_R * 0.55)
+      .addScaledVector(right, -BALL_R * 0.45);
+  };
+
   const aimArc = new THREE.Points(arcGeo, arcMat);
   aimArc.frustumCulled = false;
   aimArc.visible = false;
   scene.add(aimArc);
-  const updateArc = () => {
-    aimArc.visible = hovering && !flying && !touchMode;
-    if (!aimArc.visible) return;
-    const v = mouseVelocity(0.5);
-    // the first part of the flight only; judging the rest is the game
-    const flat = Math.hypot(v.x, v.z);
-    const tRim = Math.hypot(ball.p.x, ball.p.z) / Math.max(0.1, flat);
-    const span = tRim * 0.15;
-    const pos = arcGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < arcPts; i++) {
-      const t = (span * (i + 1)) / arcPts;
-      pos.setXYZ(
-        i,
-        ball.p.x + v.x * t,
-        ball.p.y + v.y * t - 0.5 * G * t * t,
-        ball.p.z + v.z * t,
-      );
-    }
-    pos.needsUpdate = true;
-  };
   let touchMode = false;
+  // Ben, Dec 17: don't take over the mouse right away. Until the first
+  // click on the court the pointer is a normal pointer and the view holds
+  // still; after that, you look to aim.
+  let engaged = false;
 
   const onMouseMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     touchMode = false;
     hovering = true;
     const r = canvas.getBoundingClientRect();
-    lookX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-    lookY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    const nx = (e.clientX - r.left) / r.width;
+    const ny = (e.clientY - r.top) / r.height;
+    // the edges are for the controls (music player bottom left, buttons top
+    // right): the pointer shows there and the view stops turning, so you can
+    // reach them without swinging your aim (Ben, Dec 17)
+    const edge =
+      nx < 0.1 || nx > 0.9 || ny < 0.1 || ny > 0.86 || (nx < 0.3 && ny > 0.72);
+    const overSpeaker = !charge && onSpeakerAt(e);
+    speaker.setHover(overSpeaker);
+    if (!engaged) {
+      canvas.style.cursor = overSpeaker ? "pointer" : "default";
+      return kick();
+    }
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+    lookX = clamp(((nx - 0.1) / 0.8) * 2 - 1);
+    lookY = clamp(((ny - 0.1) / 0.76) * 2 - 1);
+    aimLat = lookX * 0.65;
     sway();
+    canvas.style.cursor = overSpeaker
+      ? "pointer"
+      : edge && !charge
+        ? "default"
+        : "none";
     kick();
   };
   // a slight head turn toward the pointer (about a degree and a half)
+  // look to aim (Ben, Dec 17): you face where you shoot. The view turns
+  // with the aim, drift included, so an off-line shot shows as the hoop
+  // sitting off center. Called every frame while you hold the ball.
   const sway = () => {
     if (!opts.sideView || flying) return;
+    const y = camera.position.y;
     placeCamera();
-    camera.rotateY(-lookX * 0.026);
+    if (charge) camera.position.y = y;
+    camera.rotateOnWorldAxis(UP, aimYaw() * 0.6);
     camera.rotateX(-lookY * 0.018);
   };
   const onMouseLeave = () => {
     hovering = false;
+    canvas.style.cursor = "";
     kick();
   };
   const onMouseDown = (e: PointerEvent) => {
     sound.unlock();
     if (flying || charge) return;
+    if (dribbling) {
+      dribbling = false;
+      keys.clear();
+      resetBall();
+    }
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    charge = { t0: performance.now(), p: 0, tau: 0 };
+    engaged = true;
+    charge = { t0: performance.now(), p: 0, tau: 0, peaked: false };
     camBase = camera.position.clone();
     kick();
   };
@@ -1181,19 +1649,30 @@ export function createHoops(
       ? 0
       : (Math.random() < 0.5 ? -1 : 1) *
         Math.min(0.05, Math.abs(tau - 0.5) * 0.25);
-    launch(off, good ? 1 : releasePower(tau));
+    launch(off + aimYaw(), good ? 1 : releasePower(tau));
   };
   const onMouseUp = (e: PointerEvent) => release(e.type === "pointercancel");
   const chargeTick = (now: number) => {
     if (!charge) return;
     charge.tau = Math.min(1, (now - charge.t0) / JUMP);
     charge.p = Math.sin(Math.PI * charge.tau);
+    showRing(charge.tau, "charging");
     // rise and fall with the jump
     const lift = JUMP_H * charge.p;
     ball.p.copy(holdPos()).setY(holdPos().y + lift);
     ballMesh.position.copy(ball.p);
     camera.position.copy(camBase).setY(camBase.y + lift);
-    showRing(charge.tau, "charging");
+    // the cue: a soft glint on the ball right at the top of the jump, and
+    // a breath of air as you get there
+    const w = releaseWindow();
+    const near = Math.exp(-(((charge.tau - 0.5) / (w * 1.6)) ** 2));
+    glint.material.opacity = near;
+    glint.visible = near > 0.02;
+    glint.position.copy(ball.p).add(glintOffset());
+    if (!charge.peaked && charge.tau >= 0.5) {
+      charge.peaked = true;
+      sound.whoosh(0.18);
+    }
     // held all the way down: it goes up anyway, late
     if (charge.tau >= 1) release();
   };
@@ -1228,17 +1707,43 @@ export function createHoops(
   writeNet();
 
   return {
-    ready: Promise.all([hoopReady, scenery.ready]).then(() => kick()),
+    // everything loaded, then every shader compiled and every texture on the
+    // GPU before the court shows, so the first seconds don't stutter
+    ready: Promise.all([hoopReady, scenery.ready, handsReady])
+      .then(async () => {
+        if (disposed) return;
+        resize();
+        resetBall();
+        updateHands(0);
+        scene.traverse((o) => {
+          const m = (o as THREE.Mesh).material as
+            | THREE.MeshBasicMaterial
+            | THREE.MeshBasicMaterial[]
+            | undefined;
+          for (const x of Array.isArray(m) ? m : m ? [m] : [])
+            if (x.map) renderer.initTexture(x.map);
+        });
+        await renderer.compileAsync(scene, camera).catch(() => {});
+        if (!disposed) renderer.render(scene, camera);
+      })
+      .then(() => kick()),
     shoot: shootForMe,
     setMuted: (m) => sound.setMuted(m),
+    setMusic: (p) => {
+      music = p;
+      sound.setDuck(p);
+      kick();
+    },
     setScene: (name) => {
       scenery.setScene(name);
+      flora.setScene(name);
       light(name);
       sound.setScene(name);
       kick();
     },
     redraw: kick,
     destroy: () => {
+      disposed = true;
       clearTimeout(ringTimer);
       scenery.dispose();
       cancelAnimationFrame(raf);
@@ -1249,6 +1754,9 @@ export function createHoops(
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("pointerleave", onMouseLeave);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
       sound.close();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -1382,74 +1890,23 @@ function mergeCross(g: THREE.PlaneGeometry) {
  * A tuft of long grass, painted: tapered blades in a few flat greens, the
  * tips catching gold light like the hill's trees at golden hour.
  */
+// Painted grass clumps by Midjourney (Ben picked grassclump-1, Dec 17).
 function tuftTexture() {
-  const W = 256;
-  const H = 256;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  const base = ["#3f5236", "#4b5e3b", "#56693f", "#5f7148"];
-  const lit = ["#b4845f", "#c99a5e", "#e4b688", "#8f8a4e"];
-  for (let i = 0; i < 70; i++) {
-    const x0 = W * (0.06 + Math.random() * 0.88);
-    const lean = (Math.random() - 0.5) * W * 0.25;
-    const h = H * (0.7 + Math.random() * 0.28);
-    const w = 5 + Math.random() * 6;
-    const grd = g.createLinearGradient(0, H, 0, H - h);
-    const b = base[i % base.length];
-    grd.addColorStop(0, "#2f3d2b");
-    grd.addColorStop(0.35, b);
-    grd.addColorStop(0.7, b);
-    grd.addColorStop(1, Math.random() < 0.6 ? lit[i % lit.length] : b);
-    g.fillStyle = grd;
-    g.beginPath();
-    g.moveTo(x0 - w, H);
-    g.quadraticCurveTo(
-      x0 - w * 0.6 + lean * 0.3,
-      H - h * 0.6,
-      x0 + lean,
-      H - h,
-    );
-    g.quadraticCurveTo(x0 + w * 0.6 + lean * 0.3, H - h * 0.6, x0 + w, H);
-    g.closePath();
-    g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.TextureLoader().load("/hoops/flora/grass-clumps.webp");
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }
 
 /** Grass outside the fence, blocked in with short strokes like the hill. */
+// Painted lawn by Midjourney in the hills' style (Ben picked grasstile-1,
+// Dec 17); it tiles seamlessly, about 1.7 m to a repeat.
 function grassTexture() {
-  const S = 512;
-  const c = document.createElement("canvas");
-  c.width = c.height = S;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#5c7148";
-  g.fillRect(0, 0, S, S);
-  const tones = ["#607549", "#596e45", "#62774b", "#576b43"];
-  for (let i = 0; i < 260; i++) {
-    g.fillStyle = tones[i % tones.length];
-    g.globalAlpha = 0.7;
-    g.beginPath();
-    g.ellipse(
-      Math.random() * S,
-      Math.random() * S,
-      8 + Math.random() * 26,
-      3 + Math.random() * 6,
-      (Math.random() - 0.5) * 0.6,
-      0,
-      Math.PI * 2,
-    );
-    g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.TextureLoader().load("/hoops/flora/grass.webp");
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(8, 8);
+  t.repeat.set(16, 20);
   return t;
 }
 

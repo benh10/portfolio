@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { PeekTrigger } from "../PeekTrigger";
+import { prefetchHoops } from "./prefetch";
 
 // The court and three.js load only once someone opens it, not with the page.
 const HoopsGame = dynamic(
@@ -38,6 +39,14 @@ export function HoopsEasterEgg({
     d.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
   };
   const show = () => setOpen(true);
+  // warm the court once the page is idle (code + models), and the sky loop
+  // too as soon as someone reaches for the words
+  useEffect(() => {
+    const idle =
+      window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
+    const id = idle(() => prefetchHoops(false));
+    return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
+  }, []);
   const close = () => dialogRef.current?.close();
 
   // The dialog lives in <body> (the word sits inside a <p>) and only exists
@@ -54,7 +63,19 @@ export function HoopsEasterEgg({
       setOpen(false);
     };
     d.addEventListener("close", onClose);
-    return () => d.removeEventListener("close", onClose);
+    // Ben, Dec 17: Esc must clearly take you back. In full screen the
+    // browser spends the first Esc leaving full screen, so leaving full
+    // screen closes the court too: one press and you're back on the page.
+    let wasFull = false;
+    const onFull = () => {
+      if (document.fullscreenElement) wasFull = true;
+      else if (wasFull && d.open) d.close();
+    };
+    document.addEventListener("fullscreenchange", onFull);
+    return () => {
+      d.removeEventListener("close", onClose);
+      document.removeEventListener("fullscreenchange", onFull);
+    };
   }, []);
 
   return (

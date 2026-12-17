@@ -30,8 +30,8 @@ export const toward = (deg: number, pitch = 0) => {
 /** Sun low over the hills, ahead and to the right. */
 export const SUN_DIR = toward(66, 9).normalize();
 
-export type SceneName = "day" | "sunset" | "twilight";
-export const SCENE_NAMES: SceneName[] = ["day", "sunset", "twilight"];
+import type { SceneName } from "./scenes";
+export { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
 type Look = {
   /** the sky dome, matched to the top of the loop */
@@ -74,14 +74,6 @@ export const LOOKS: Record<SceneName, Look> = {
     sun: ["#ffc08a", 0.7],
   },
 };
-
-/** The light that fits the visitor's own clock. */
-export function sceneForNow(d = new Date()): SceneName {
-  const h = d.getHours() + d.getMinutes() / 60;
-  if (h >= 7 && h < 16.5) return "day";
-  if (h >= 16.5 && h < 19) return "sunset";
-  return "twilight";
-}
 
 export type Scenery = {
   group: THREE.Group;
@@ -202,7 +194,7 @@ export function createScenery(
         vec4 sampledDiffuseColor = texture2D( map, vMapUv + w );
         diffuseColor *= sampledDiffuseColor;
         // the loop's sky melts into the dome at the top edge
-        diffuseColor.a *= smoothstep( 1.0, 0.82, vMapUv.y );
+        diffuseColor.a *= smoothstep( 1.0, 0.95, vMapUv.y );
         // and at the far left and right, so no edge ever shows
         float ex = fract( vMapUv.x );
         diffuseColor.a *= smoothstep( 0.0, 0.06, ex ) * smoothstep( 1.0, 0.94, ex );
@@ -359,12 +351,14 @@ export function loadHoop(): Promise<THREE.Group> {
       const color = HOOP_PAINT[name] ?? PALETTE.stone;
       // the board faces you with the sun behind it, so it sat in shadow and
       // read dark (Ben, Dec 17): give it a soft glow of its own color
-      m.material =
-        name === "board"
-          ? paint(color, { emissive: color, emissiveIntensity: 0.42 })
-          : paint(color);
+      // Ben (Dec 17 10 AM): it still looked dingy, so it's a clean bright
+      // white now and doesn't pick up the fence's mottled shadow
+      const board = name === "board";
+      m.material = board
+        ? paint("#fbf8f1", { emissive: "#fbf8f1", emissiveIntensity: 0.62 })
+        : paint(color);
       m.castShadow = true;
-      m.receiveShadow = true;
+      m.receiveShadow = !board;
     });
     return g.scene;
   });

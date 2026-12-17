@@ -93,12 +93,34 @@ const out = (sr: number, sec: number): Out => ({
   sr,
 });
 
-/** Heavy dribble: ~100 Hz body, long contact, a whisper of the 1 kHz ring. */
+/**
+ * Outdoor dribble on concrete (Ben, Dec 17: "not smacky enough, too much like
+ * a drum"): a short, hard contact with a bright rubber slap on top, the
+ * body thud cut short, and the ball's ~1 kHz air ring left audible, the
+ * "pank" you hear on a park court. Less room, more snap.
+ */
 export function groundHit(sr: number, v: number) {
-  const o = out(sr, 0.8);
-  dum(o, v * 1.1, 100, 0.065, 0.019);
-  modes(o, [[990, 0.02 * v, 0.015]]);
-  return { data: o.data, wet: 0.8 };
+  const o = out(sr, 0.6);
+  thump(o, v * 0.95, 0.011 * rnd(0.95, 1.05));
+  modes(
+    o,
+    [
+      [118, 0.38 * v, 0.026],
+      [240, 0.12 * v, 0.018],
+    ],
+    0,
+    0.001,
+  );
+  // the smack: rubber slapping the slab, broadband and very short
+  noise(o, 0.6 * v, 900, 6500, 0.0055, 0, 2e-4);
+  noise(o, 0.32 * v, 2600, 9500, 0.0022, 0, 1e-4);
+  // the pang: air inside the ball ringing
+  modes(o, [
+    [1000, 0.1 * v, 0.032],
+    [1590, 0.045 * v, 0.022],
+    [2150, 0.02 * v, 0.014],
+  ]);
+  return { data: o.data, wet: 0.45 };
 }
 
 /** Boom with a rattle: the thud into a heavy board, then the bolts. */
