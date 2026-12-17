@@ -398,7 +398,7 @@ export const PROJECTS: Project[] = [
     summary:
       "A new gaming expo in Copenhagen, bringing video game veterans, creators and newcomers together under one roof.",
     color: "#00d75e",
-    accent: { light: "#009e45", dark: "#00d75e" },
+    accent: { light: "#007d37", dark: "#00d75e" },
     cover: img(
       "spil-expo/cover-simple",
       "A Player lanyard badge, a loose pin and a Collect all six pin card on SPIL blue",
@@ -463,7 +463,7 @@ export const PROJECTS: Project[] = [
     summary:
       "Human-grade, organic dog treats baked in Melbourne by an artist and baker, who first made them for his rescue dog, Billie.",
     color: "#e8702a",
-    accent: { light: "#e8702a", dark: "#f08a4b" },
+    accent: { light: "#b24e13", dark: "#f08a4b" },
     liveSite: {
       src: "/sites/keen",
       afterStep: "Rollout · Website",
