@@ -2,23 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GLYPHS } from "./glyphs";
-import { TF_BLUE, TF_ORANGE, TF_YELLOW, TypeWord } from "./TypeWord";
+import { TF_BLUE, TF_YELLOW, TypeWord } from "./TypeWord";
 
 const INK = "#111111";
 const CREAM = "#f3ebd9";
 const WHITE = "#ffffff";
 
 type C = [bg: string, fg: string];
-const COLORS: C[] = [
-  [TF_ORANGE, WHITE],
-  [TF_BLUE, WHITE],
-  [TF_YELLOW, INK],
-  [INK, TF_ORANGE],
-  [CREAM, INK],
-  [TF_BLUE, TF_YELLOW],
-  [INK, TF_YELLOW],
-  [TF_YELLOW, TF_BLUE],
-];
 
 /** The joint worth zooming into on each letter, in glyph units. */
 const JOINT: Record<string, [number, number]> = {
@@ -143,48 +133,33 @@ function Word({ word, colors }: { word: string; colors: C }) {
   );
 }
 
-/** Ben Dec 17 (picked option A): a bento grid, whole words between big
- * crops into the joints where the parts meet. */
+/** Ben Dec 17: the bento read as chaotic, so it is now three calm rows,
+ * each one color: a whole word beside one close crop of a letter from it,
+ * the crop side alternating. */
+const ROWS: { word: string; ch: string; colors: C }[] = [
+  { word: "EAMES", ch: "A", colors: [TF_BLUE, WHITE] },
+  { word: "FLAT ROOF", ch: "R", colors: [CREAM, INK] },
+  { word: "MOTEL", ch: "M", colors: [TF_YELLOW, INK] },
+];
+
 export function TypeBento() {
-  // [content, col span, row span] on a 6-column grid of square-ish rows
-  const cells: {
-    c: React.ReactNode;
-    cls: string;
-  }[] = [
-    {
-      c: <Crop ch="A" k={2.2} colors={COLORS[0]} />,
-      cls: "col-span-2 row-span-2 md:col-span-3",
-    },
-    {
-      c: <Word word="EAMES" colors={COLORS[1]} />,
-      cls: "col-span-2 md:col-span-3",
-    },
-    { c: <Crop ch="S" k={2} colors={COLORS[2]} />, cls: "col-span-1" },
-    { c: <Crop ch="M" k={2.2} colors={COLORS[3]} />, cls: "col-span-1" },
-    { c: <Crop ch="T" k={2} colors={COLORS[4]} />, cls: "col-span-1" },
-    { c: <Crop ch="O" k={2.2} colors={COLORS[5]} />, cls: "col-span-1" },
-    {
-      c: <Word word="FLAT ROOF" colors={COLORS[4]} />,
-      cls: "col-span-2 md:col-span-3",
-    },
-    { c: <Crop ch="R" k={2} colors={COLORS[6]} />, cls: "col-span-1" },
-    { c: <Crop ch="Y" k={2} colors={COLORS[0]} />, cls: "col-span-2" },
-    { c: <Crop ch="E" k={2} colors={COLORS[7]} />, cls: "col-span-1" },
-    { c: <Crop ch="C" k={2.2} colors={COLORS[1]} />, cls: "col-span-1" },
-    {
-      c: <Word word="MOTEL" colors={COLORS[2]} />,
-      cls: "col-span-2 md:col-span-3",
-    },
-  ];
   return (
-    <section aria-label="Specimens">
-      <div className="grid grid-flow-row-dense auto-rows-[44vw] grid-cols-2 gap-(--bm-gap) md:auto-rows-[min(14vw,240px)] md:grid-cols-6">
-        {cells.map((x, i) => (
-          <div key={i} className={x.cls}>
-            {x.c}
+    <section aria-label="Specimens" className="flex flex-col gap-(--bm-gap)">
+      {ROWS.map((r, i) => (
+        <div
+          key={r.word}
+          className="grid grid-cols-1 gap-(--bm-gap) md:h-[min(18vw,300px)] md:grid-cols-3"
+        >
+          <div
+            className={`aspect-[5/2] md:col-span-2 md:aspect-auto ${i % 2 ? "md:order-2" : ""}`}
+          >
+            <Word word={r.word} colors={r.colors} />
           </div>
-        ))}
-      </div>
+          <div className="hidden md:block">
+            <Crop ch={r.ch} k={1.8} colors={r.colors} />
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
