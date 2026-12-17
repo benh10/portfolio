@@ -7,7 +7,14 @@ import { ReplyArrow } from "@/components/ReplyArrow";
  * The contact email as a button: clicking copies the address to the
  * clipboard (a copy icon shows on hover, a tick once copied).
  */
-export function CopyEmail({ email }: { email: string }) {
+export function CopyEmail({
+  email,
+  arrow = true,
+}: {
+  email: string;
+  /** The long reply arrow before the address. */
+  arrow?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -29,7 +36,7 @@ export function CopyEmail({ email }: { email: string }) {
       className="group inline-flex cursor-pointer items-center gap-[0.35em] font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
       aria-label={copied ? `${email} copied` : `Copy ${email}`}
     >
-      <ReplyArrow />
+      {arrow && <ReplyArrow />}
       {email}
       <span
         className={`ml-[0.15em] inline-flex max-sm:hidden items-center gap-[0.3em] text-[0.7em] font-semibold no-underline transition-opacity ${

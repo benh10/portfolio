@@ -1,5 +1,4 @@
 import { CopyEmail } from "@/components/CopyEmail";
-import { ReplyArrow } from "@/components/ReplyArrow";
 
 type ContactLink = { label: string; href: string };
 
@@ -8,21 +7,25 @@ const LINKS: ContactLink[] = [
 ];
 
 /**
- * Contact: what I'm looking for (white, the top line of the Connect page,
- * Ben Dec 16), then email and LinkedIn, each on its own line. Set at the
- * bio lead size.
+ * Contact (Ben Dec 16, option M): the role line in white, an optional
+ * aside (the personal line, grey, same size) as its own paragraph under
+ * it, then email and LinkedIn in one row.
  */
-export function ContactSlide() {
+export function ContactSlide({ aside }: { aside?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-[0.8em] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">
+    <div className="flex flex-col gap-[max(32px,3.2vw)] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">
       <h2 className="sr-only">Contact</h2>
-      <p className="max-w-[24em] text-ink">
-        I’m looking for a design engineer role on a brand or product team
-        starting in early 2027. If that sounds like your team, I’d love to chat.
-      </p>
-      <ul className="flex flex-col items-start gap-y-[0.4em]">
+      <div className="flex max-w-[26em] flex-col gap-[0.9em]">
+        <p className="text-ink">
+          I’m looking for a design engineer role on a brand or product team
+          starting in early 2027. If that sounds like your team, I’d love to
+          chat.
+        </p>
+        {aside}
+      </div>
+      <ul className="flex flex-wrap items-start gap-x-[1em] gap-y-[0.4em]">
         <li>
-          <CopyEmail email="bholland655@gmail.com" />
+          <CopyEmail email="bholland655@gmail.com" arrow={false} />
         </li>
         {LINKS.map((link) => (
           <li key={link.label}>
@@ -33,9 +36,8 @@ export function ContactSlide() {
               {...(link.href.startsWith("http")
                 ? { target: "_blank", rel: "noreferrer" }
                 : {})}
-              className="group inline-flex items-center gap-[0.35em] font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
+              className="font-semibold underline decoration-from-font underline-offset-[0.12em] hover:decoration-transparent"
             >
-              <ReplyArrow />
               {link.label}
             </a>
           </li>
