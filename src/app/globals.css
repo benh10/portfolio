@@ -614,6 +614,24 @@
   }
 }
 
+/* hoops: the "Back to site" hint button breathes a ring so it's easy to find */
+.hoops-exit-pulse {
+  animation: hoops-exit 1.6s ease-out infinite;
+}
+@keyframes hoops-exit {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgba(255, 255, 255, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoops-exit-pulse {
+    animation: none;
+  }
+}
+
 /* hoops: little equalizer bars beside the now-playing title */
 .hoops-eq {
   display: flex;
