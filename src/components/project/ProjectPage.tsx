@@ -22,9 +22,12 @@ import { SceneLink, type SceneLinkSpec } from "@/components/project/SceneLink";
 export function ProjectPage({
   project,
   next,
+  opening,
 }: {
   project: Project;
   next: Project;
+  /** Lab only: challenge-slide intro options (Ben Dec 16, 11:10 PM). */
+  opening?: Opening;
 }) {
   const brief = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "brief" }> => s.kind === "brief",
@@ -44,7 +47,12 @@ export function ProjectPage({
         data-bleed
         className="flex flex-col gap-(--bm-gap) px-(--bm-px) pt-[max(4px,0.4vw)] pb-[max(48px,5vw)]"
       >
-        <Overview project={project} question={brief?.question} jolt={jolt} />
+        <Overview
+          project={project}
+          brief={brief}
+          jolt={jolt}
+          opening={opening}
+        />
         <Reveal />
 
         {project.slides.map((slide, i) => {
@@ -67,13 +75,34 @@ export function ProjectPage({
  */
 function Overview({
   project,
-  question,
+  brief,
   jolt,
+  opening,
 }: {
   project: Project;
-  question?: string;
+  brief?: Extract<ProjectSlide, { kind: "brief" }>;
   jolt?: Img;
+  opening?: Opening;
 }) {
+  // With a challenge-slide opening the question leaves the cards.
+  const question = opening ? undefined : brief?.question;
+  const challenge = opening && brief?.question && (
+    <Challenge
+      project={project}
+      question={brief.question}
+      highlight={brief.highlight}
+      look={opening === "b" ? "page" : "paper"}
+    />
+  );
+  const image = (
+    <div className="load-in">
+      {project.firstVideo ? (
+        <Loop src={project.firstVideo} image={project.first} />
+      ) : (
+        <Picture image={project.first} sizes={FULL} priority />
+      )}
+    </div>
+  );
   const concept = project.slides.find(
     (s): s is Extract<ProjectSlide, { kind: "concept" }> =>
       s.kind === "concept",
@@ -82,21 +111,28 @@ function Overview({
     "load-in flex flex-col gap-[0.35em] rounded-[6px] bg-ink/[0.05] p-[max(16px,1.4vw)]";
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
-      <div className="load-in">
-        {project.firstVideo ? (
-          <Loop src={project.firstVideo} image={project.first} />
-        ) : (
-          <Picture image={project.first} sizes={FULL} priority />
-        )}
-      </div>
-      <div className="imm-pad grid gap-(--bm-gap) md:grid-cols-3">
-        <div
-          className={card}
-          style={{ "--delay": "0.15s" } as React.CSSProperties}
-        >
+      {opening === "c" ? (
+        <div className="imm-pad load-in flex flex-col gap-[0.35em] pt-[max(12px,1.2vw)] pb-[max(4px,0.4vw)]">
           <h1 className={HEAD}>{project.title}</h1>
-          <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
+          <p className={`${BODY} max-w-[40em] text-ink-secondary`}>
+            {project.summary}
+          </p>
         </div>
+      ) : null}
+      {challenge}
+      {image}
+      <div
+        className={`imm-pad grid gap-(--bm-gap) ${opening === "c" ? "" : question ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+      >
+        {opening !== "c" && (
+          <div
+            className={card}
+            style={{ "--delay": "0.15s" } as React.CSSProperties}
+          >
+            <h1 className={HEAD}>{project.title}</h1>
+            <p className={`${BODY} text-ink-secondary`}>{project.summary}</p>
+          </div>
+        )}
         {question && (
           <div
             className={card}
@@ -144,6 +180,63 @@ function Overview({
           )}
         </div>
       )}
+    </section>
+  );
+}
+
+type Opening = "a" | "b" | "c";
+
+/**
+ * The deck's challenge slide on the site: the question set large, its key
+ * phrase ExtraBold in the brand color. "paper" = the deck's chalk slide
+ * (16:9, ink type, text at the bottom left); "page" = set straight on the
+ * page in the site's own colors.
+ */
+function Challenge({
+  project,
+  question,
+  highlight,
+  look,
+}: {
+  project: Project;
+  question: string;
+  highlight?: string;
+  look: "paper" | "page";
+}) {
+  const at = highlight ? question.indexOf(highlight) : -1;
+  const parts =
+    at < 0
+      ? [question]
+      : [
+          question.slice(0, at),
+          question.slice(at, at + highlight!.length),
+          question.slice(at + highlight!.length),
+        ];
+  const accent = project.accent ?? {
+    light: project.color,
+    dark: project.color,
+  };
+  const paper = look === "paper";
+  return (
+    <section
+      aria-label="The Challenge"
+      style={
+        {
+          "--acc": paper ? accent.light : accent.dark,
+          "--delay": "0.1s",
+        } as React.CSSProperties
+      }
+      className={`load-in flex items-end ${paper ? "aspect-[4/5] bg-[#f4f1ea] p-[6.67%] text-[#111] md:aspect-video" : "imm-pad min-h-[62svh] py-[max(32px,5vw)] text-ink"}`}
+    >
+      <h2 className="max-w-[19em] text-[clamp(24px,3.33vw,64px)] leading-[1.18] font-medium tracking-[-0.02em]">
+        {parts[0]}
+        {parts.length > 1 && (
+          <>
+            <span className="font-extrabold text-(--acc)">{parts[1]}</span>
+            {parts[2]}
+          </>
+        )}
+      </h2>
     </section>
   );
 }
