@@ -239,7 +239,11 @@ export const PROJECTS: Project[] = [
           label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
           title: "Warm Up",
           color: "#FF5A1F",
-          pill: { lead: "Now listening to", name: "SoccerFours Radio" },
+          pill: {
+            lead: "Now listening to",
+            name: "SoccerFours Radio",
+            mark: "soccer-fours-radio",
+          },
           parts: [
             {
               until: 1.8,

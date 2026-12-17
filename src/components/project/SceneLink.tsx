@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  RADIO_MARK,
+  RADIO_VIEWBOX,
+} from "@/components/project/sfRadioMarkPaths";
 
 /**
  * A real object in a photo that is also a link (Ben Dec 17: the phone in
@@ -21,8 +25,10 @@ export type SceneLinkSpec = {
   color?: string;
   /** What the link does, for screen readers and the tooltip. */
   label: string;
-  /** The pill at the top: a small lead-in, then the name. */
-  pill: { lead: string; name: string };
+  /** The pill at the top left: a small lead-in, then the name, drawn as
+   *  its brandmark when there is one (Ben Dec 17: the SoccerFours Radio
+   *  mark from the playlist covers). */
+  pill: { lead: string; name: string; mark?: "soccer-fours-radio" };
   /** The object's box in % of the frame: left, top, width, height. */
   box: [number, number, number, number];
   /** The object's turn in the photo, in degrees. */
@@ -106,7 +112,7 @@ export function SceneLink({
         rel="noopener noreferrer"
         aria-label={part.label}
         onPointerDown={aim}
-        className="scene-pill absolute top-[3.5%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-[0.7em] rounded-full py-[0.55em] pr-[1em] pl-[0.8em] text-[clamp(12px,1.15vw,18px)] leading-none whitespace-nowrap text-[#F5F0E6]"
+        className="scene-pill absolute top-[4%] left-[3%] z-10 flex items-center gap-[0.7em] rounded-full py-[0.55em] pr-[1em] pl-[0.8em] text-[clamp(12px,1.15vw,18px)] leading-none whitespace-nowrap text-[#F5F0E6]"
       >
         <span
           aria-hidden
@@ -122,7 +128,20 @@ export function SceneLink({
         </span>
         <span>
           <span className="opacity-70">{link.pill.lead} </span>
-          <span className="font-semibold">{link.pill.name}</span>
+          {link.pill.mark === "soccer-fours-radio" ? (
+            <svg
+              role="img"
+              aria-label={link.pill.name}
+              viewBox={RADIO_VIEWBOX}
+              className="inline-block h-[1.15em] w-auto align-[-0.28em]"
+            >
+              {RADIO_MARK.map(([fill, d]) => (
+                <path key={d.slice(0, 24)} d={d} fill={fill} />
+              ))}
+            </svg>
+          ) : (
+            <span className="font-semibold">{link.pill.name}</span>
+          )}
           {part.title && (
             <span className="opacity-70 max-md:hidden"> – {part.title}</span>
           )}
