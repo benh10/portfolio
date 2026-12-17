@@ -939,10 +939,12 @@ export function createHoops(
       scenery.update(now / 1000);
       grassSway.value = now / 1000;
     }
+    updateReticle();
     renderer.render(scene, camera);
     updateArc();
     // the fog keeps drifting while the court is open (not with reduced motion)
-    if (flying || netEnergy > 1e-7 || drag || charge || ambient) kick();
+    if (flying || netEnergy > 1e-7 || drag || charge || ambient || hovering)
+      kick();
     else last = 0;
   };
   const ambient = !opts.reduceMotion;
@@ -1082,7 +1084,84 @@ export function createHoops(
     const outer = s0.inner * Math.max(0.2, 1 + 2 * ((0.5 - tau) / 0.5));
     ev.onRing({ ...s0, outer, state });
   };
-  const mouseVelocity = (p: number) => shotVelocity(0, releasePower(p));
+  // --- aiming (Ben, Dec 17: "a little bit of aiming") ----------------------
+  // A small reticle sits on the rim's plane under the pointer. It drifts a
+  // little on its own (more the farther out you stand, a touch more while
+  // you rise into the jump), so you keep nudging it back onto the rim. Where
+  // it is when you let go is where the ball goes, left to right.
+  let aimLat = 0; // m, pointer's offset from the rim center along the plane
+  const aimRight = () => {
+    const toShooter = new THREE.Vector3(spot.x, 0, spot.z).normalize();
+    return new THREE.Vector3(-toShooter.z, 0, toShooter.x).negate();
+  };
+  const aimDrift = (now: number) => {
+    if (opts.reduceMotion) return 0;
+    const d = Math.hypot(spot.x, spot.z);
+    const amp = (0.05 + 0.018 * Math.max(0, d - 3.6)) * (charge ? 1.3 : 1);
+    const t = now / 1000;
+    return amp * (Math.sin(t * 1.15) + 0.55 * Math.sin(t * 2.6 + 1.3));
+  };
+  const aimOffset = () => aimLat + aimDrift(performance.now());
+  // lateral miss at the rim -> launch yaw (positive yaw turns the shot left)
+  const aimYaw = () => {
+    const from = new THREE.Vector3(-ball.p.x, 0, -ball.p.z).normalize();
+    const t = aimRight().multiplyScalar(aimOffset());
+    const to = new THREE.Vector3(t.x - ball.p.x, 0, t.z - ball.p.z).normalize();
+    // rotation about +Y that takes the line to the rim onto the line to the aim
+    return Math.atan2(from.z * to.x - from.x * to.z, from.dot(to));
+  };
+  const reticle = new THREE.Group();
+  {
+    const mat = new THREE.MeshBasicMaterial({
+      color: "#ffffff",
+      transparent: true,
+      opacity: 0.85,
+      depthTest: false,
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.095, 40), mat);
+    const dotM = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), mat);
+    reticle.add(ring, dotM);
+    for (const [x, y] of [[0.13, 0], [-0.13, 0], [0, 0.13], [0, -0.13]]) {
+      const tick = new THREE.Mesh(
+        new THREE.PlaneGeometry(x ? 0.05 : 0.012, y ? 0.05 : 0.012),
+        mat,
+      );
+      tick.position.set(x, y, 0);
+      reticle.add(tick);
+    }
+    reticle.renderOrder = 10;
+    reticle.visible = false;
+    scene.add(reticle);
+  }
+  const updateReticle = () => {
+    reticle.visible = hovering && !flying && !touchMode;
+    if (!reticle.visible) return;
+    const r = aimRight();
+    reticle.position
+      .set(0, RIM_Y + 0.02, 0)
+      .addScaledVector(r, aimOffset());
+    reticle.lookAt(camera.position);
+  };
+  const ray = new THREE.Raycaster();
+  const aimFromPointer = (e: PointerEvent) => {
+    const b = canvas.getBoundingClientRect();
+    ray.setFromCamera(
+      new THREE.Vector2(
+        ((e.clientX - b.left) / b.width) * 2 - 1,
+        -((e.clientY - b.top) / b.height) * 2 + 1,
+      ),
+      camera,
+    );
+    const n = new THREE.Vector3(spot.x, 0, spot.z).normalize();
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(
+      n,
+      new THREE.Vector3(0, RIM_Y, 0),
+    );
+    const hit = new THREE.Vector3();
+    if (!ray.ray.intersectPlane(plane, hit)) return;
+    aimLat = Math.max(-0.9, Math.min(0.9, hit.dot(aimRight())));
+  };
+  const mouseVelocity = (p: number) => shotVelocity(aimYaw(), releasePower(p));
 
   const arcPts = 9;
   const arcGeo = new THREE.BufferGeometry();
@@ -1141,6 +1220,8 @@ export function createHoops(
     lookX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     lookY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
     sway();
+    aimFromPointer(e);
+    canvas.style.cursor = "none";
     kick();
   };
   // a slight head turn toward the pointer (about a degree and a half)
@@ -1152,6 +1233,7 @@ export function createHoops(
   };
   const onMouseLeave = () => {
     hovering = false;
+    canvas.style.cursor = "";
     kick();
   };
   const onMouseDown = (e: PointerEvent) => {
@@ -1181,7 +1263,7 @@ export function createHoops(
       ? 0
       : (Math.random() < 0.5 ? -1 : 1) *
         Math.min(0.05, Math.abs(tau - 0.5) * 0.25);
-    launch(off, good ? 1 : releasePower(tau));
+    launch(off + aimYaw(), good ? 1 : releasePower(tau));
   };
   const onMouseUp = (e: PointerEvent) => release(e.type === "pointercancel");
   const chargeTick = (now: number) => {
