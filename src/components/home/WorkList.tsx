@@ -68,7 +68,7 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("projects", -1)}
-          className={`${enter("projects", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(22px,1.9vw,34px)] md:mr-0 leading-none font-extrabold text-ink`}
+          className={`${enter("projects", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(22px,1.9vw,34px)] md:mr-0 leading-none font-extrabold text-ink-secondary`}
         >
           {/* No underline; a small link-out arrow marks the link (Ben Dec 16). */}
           <a
@@ -121,7 +121,7 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("engineering", -1)}
-          className={`${enter("engineering", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(22px,1.9vw,34px)] md:mr-0 leading-none font-extrabold text-ink`}
+          className={`${enter("engineering", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(22px,1.9vw,34px)] md:mr-0 leading-none font-extrabold text-ink-secondary`}
         >
           Professional Experience
         </h2>
