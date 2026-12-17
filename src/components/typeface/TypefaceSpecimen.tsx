@@ -88,7 +88,6 @@ export function TypefaceSpecimen() {
       <Final />
       <TypeBento />
       <Alphabet />
-      <Tester />
     </div>
   );
 }
@@ -310,20 +309,3 @@ function Cell({ ch }: { ch: string }) {
   );
 }
 
-function Tester() {
-  const [text, setText] = useState("MID MOD");
-  return (
-    <section aria-label="Try it" className="flex flex-col gap-[max(20px,2vw)]">
-      <input
-        value={text}
-        onChange={(e) => setText(e.target.value.slice(0, 14))}
-        aria-label="Type a word in Case Study"
-        className="w-full max-w-[28ch] border-b border-hairline bg-transparent pb-2 text-(length:--bm-bio) text-ink uppercase outline-none focus:border-ink"
-        style={{ caretColor: TF_BLUE }}
-      />
-      <div className="text-ink">
-        <TypeWord word={text || " "} build={false} missing />
-      </div>
-    </section>
-  );
-}
