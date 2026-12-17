@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SfBadge } from "@/components/project/SfBadge";
 import { PsAppLoop } from "@/components/project/PsAppLoop";
 import { StoriesRibbon } from "@/components/project/StoriesRibbon";
+import { SfLogoBand } from "@/components/project/SfLogoBand";
 import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
 import { LoopVideo } from "@/components/project/LoopVideo";
@@ -130,13 +131,17 @@ function Overview({
           className="load-in relative aspect-video overflow-hidden md:aspect-[3/1]"
           style={{ "--delay": "0.55s" } as React.CSSProperties}
         >
-          <Image
-            src={assetSrc(`${project.slug}/logo-hero`)}
-            alt={`The ${project.title} logo on its brand color`}
-            fill
-            sizes={FULL}
-            className="object-cover"
-          />
+          {project.logoBand === "sf-loop" ? (
+            <SfLogoBand color={project.color} />
+          ) : (
+            <Image
+              src={assetSrc(`${project.slug}/logo-hero`)}
+              alt={`The ${project.title} logo on its brand color`}
+              fill
+              sizes={FULL}
+              className="object-cover"
+            />
+          )}
         </div>
       )}
     </section>
