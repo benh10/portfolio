@@ -57,6 +57,9 @@ function ThemeSwitch() {
     const light = root.dataset.theme !== "light";
     if (light) root.dataset.theme = "light";
     else delete root.dataset.theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", light ? "#f4f1ea" : "#0e0e0e");
     try {
       localStorage.setItem(THEME_KEY, light ? "light" : "dark");
     } catch {}
