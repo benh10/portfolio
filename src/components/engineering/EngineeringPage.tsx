@@ -35,7 +35,7 @@ export function EngineeringPage({ company }: { company: EngCompany }) {
         </header>
         <Reveal />
 
-        {company.sections.map((s, i) => {
+        {company.sections.map((s) => {
           const v = engVideo(s.video);
           return (
             <section key={s.video} className="flex flex-col gap-[max(8px,0.7vw)]">
@@ -47,7 +47,7 @@ export function EngineeringPage({ company }: { company: EngCompany }) {
                 poster={v.poster}
                 width={v.w}
                 height={v.h}
-                preload={i === 0 ? "auto" : "metadata"}
+                loader
                 aria-label={`${company.name}: ${s.title}`}
                 className="block aspect-video h-auto w-full object-cover"
               />
