@@ -153,10 +153,12 @@ export function createScenery(
   // inside of a wide cylinder. It turns with the view so it always fills it,
   // like a skybox: from up here everything is far enough away for that.
   const R = 400;
-  const SPAN = THREE.MathUtils.degToRad(124);
+  // narrower and lower than the old painting so the hills read as far off
+  // across the valley (Ben Dec 17: the backdrop felt too close)
+  const SPAN = THREE.MathUtils.degToRad(100);
   const ASPECT = 992 / 396; // the loops' width / height
   const arcLen = R * SPAN;
-  const bottom = -R * Math.tan(THREE.MathUtils.degToRad(13));
+  const bottom = -R * Math.tan(THREE.MathUtils.degToRad(15));
   const hillsGeo = new THREE.CylinderGeometry(
     R,
     R,
@@ -170,6 +172,7 @@ export function createScenery(
   // Trees sway: the dark, leafy parts of the painting (low light, more green
   // or umber than blue) wobble a pixel or two, slow, like a light wind.
   const sway = { value: 0 };
+  const hazeU = { value: new THREE.Color(LOOKS[initial].horizon) };
   const hillsMat = new THREE.MeshBasicMaterial({
     side: THREE.BackSide,
     transparent: true,
@@ -180,8 +183,12 @@ export function createScenery(
   });
   hillsMat.onBeforeCompile = (sh) => {
     sh.uniforms.uSway = sway;
+    sh.uniforms.uHaze = hazeU;
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uSway;")
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform float uSway;\nuniform vec3 uHaze;",
+      )
       .replace(
         "#include <map_fragment>",
         `vec4 base = texture2D( map, vMapUv );
@@ -195,7 +202,12 @@ export function createScenery(
         vec4 sampledDiffuseColor = texture2D( map, vMapUv + w );
         diffuseColor *= sampledDiffuseColor;
         // the loop's sky melts into the dome at the top edge
-        diffuseColor.a *= smoothstep( 1.0, 0.82, vMapUv.y );`,
+        diffuseColor.a *= smoothstep( 1.0, 0.82, vMapUv.y );
+        // and at the far left and right, so no edge ever shows
+        float ex = fract( vMapUv.x );
+        diffuseColor.a *= smoothstep( 0.0, 0.06, ex ) * smoothstep( 1.0, 0.94, ex );
+        // aerial perspective: a little of the sky's haze over the far hills
+        diffuseColor.rgb = mix( diffuseColor.rgb, uHaze, 0.14 );`,
       );
   };
   const hills = new THREE.Mesh(hillsGeo, hillsMat);
@@ -233,6 +245,7 @@ export function createScenery(
   const show = (name: SceneName) => {
     current = name;
     paintSky(LOOKS[name]);
+    hazeU.value.set(LOOKS[name].horizon);
     const still = loader.loadAsync(`/hoops/sky-${name}.webp`).then((t) => {
       if (current === name && hillsMat.map !== vidTex) useMap(flip(t));
     });
