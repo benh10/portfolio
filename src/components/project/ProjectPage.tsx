@@ -275,7 +275,7 @@ function Intro({
   return (
     <section
       aria-label="Introduction"
-      className={`imm-pad load-in grid gap-[max(48px,6vw)] pt-[max(56px,7vw)] pb-[max(64px,8vw)] ${split ? "md:grid-cols-2 md:gap-x-[max(32px,4vw)]" : ""}`}
+      className={`imm-px load-in grid gap-[max(48px,6vw)] pt-[max(56px,7vw)] pb-[max(64px,8vw)] ${split ? "md:grid-cols-2 md:gap-x-[max(32px,4vw)]" : ""}`}
     >
       <div className="flex max-w-[24em] flex-col gap-[0.5em]">
         <h1 className={`${LEADS} text-ink`}>{project.title}</h1>
