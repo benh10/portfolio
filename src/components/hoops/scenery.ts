@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { paint, PALETTE } from "./paint";
 
 /**
  * The court's surroundings: an outdoor park court on a San Francisco hill at
@@ -238,16 +239,35 @@ export function createScenery(
     Math.PI - SPAN / 2,
     SPAN,
   );
-  const hills = new THREE.Mesh(
-    hillsGeo,
-    new THREE.MeshBasicMaterial({
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-      fog: false,
-      visible: false,
-    }),
-  );
+  // Trees sway: the dark, leafy parts of the painting (low light, more green
+  // or umber than blue) wobble a pixel or two, slow, like a light wind.
+  const sway = { value: 0 };
+  const hillsMat = new THREE.MeshBasicMaterial({
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    visible: false,
+  });
+  hillsMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSway = sway;
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uSway;")
+      .replace(
+        "#include <map_fragment>",
+        `vec4 base = texture2D( map, vMapUv );
+        float lum = dot( base.rgb, vec3( 0.3, 0.59, 0.11 ) );
+        float leafy = smoothstep( 0.42, 0.18, lum )
+          * smoothstep( -0.02, 0.05, max( base.g, base.r * 0.8 ) - base.b );
+        vec2 w = vec2(
+          sin( uSway * 1.1 + vMapUv.y * 90.0 + vMapUv.x * 40.0 ),
+          cos( uSway * 0.8 + vMapUv.x * 70.0 )
+        ) * vec2( 0.0007, 0.0012 ) * leafy * ( 1.0 - vMapUv.y );
+        vec4 sampledDiffuseColor = texture2D( map, vMapUv + w );
+        diffuseColor *= sampledDiffuseColor;`,
+      );
+  };
+  const hills = new THREE.Mesh(hillsGeo, hillsMat);
   hills.position.y = bottom + arcLen / ASPECT / 2;
   hills.renderOrder = -1;
   const backdrop = new THREE.Group();
@@ -271,11 +291,55 @@ export function createScenery(
   // ground beyond the fence, falling away off the hill
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(16, 48),
-    new THREE.MeshLambertMaterial({ color: "#4c5845" }),
+    paint(PALETTE.moss),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.05;
   group.add(ground);
+
+  // a few gulls, wheeling slowly over the hill
+  const gullMat = new THREE.LineBasicMaterial({
+    color: PALETTE.slate,
+    fog: false,
+    transparent: true,
+    opacity: 0.8,
+  });
+  const gulls = Array.from({ length: 4 }, (_, i) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(new Float32Array(9), 3),
+    );
+    geo.setIndex([0, 1, 1, 2]);
+    const line = new THREE.LineSegments(geo, gullMat);
+    line.renderOrder = -1;
+    backdrop.add(line);
+    return {
+      line,
+      deg: -40 + i * 26 + Math.random() * 10,
+      pitch: 9 + Math.random() * 7,
+      speed: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.6),
+      phase: Math.random() * 10,
+      size: 1.2 + Math.random() * 0.6,
+    };
+  });
+  const placeGulls = (t: number) => {
+    for (const gl of gulls) {
+      const deg = gl.deg + Math.sin(t * 0.03 * gl.speed + gl.phase) * 30;
+      const pitch = gl.pitch + Math.sin(t * 0.11 + gl.phase) * 1.5;
+      const p = toward(deg, pitch).multiplyScalar(300);
+      const flap = Math.sin(t * 5 + gl.phase * 3) * 0.6 * gl.size;
+      const s = gl.size;
+      const a = gl.line.geometry.attributes.position as THREE.BufferAttribute;
+      a.setXYZ(0, -s, flap, 0);
+      a.setXYZ(1, 0, -0.25 * s, 0);
+      a.setXYZ(2, s, flap, 0);
+      a.needsUpdate = true;
+      gl.line.position.copy(p);
+      gl.line.lookAt(0, p.y, 0);
+    }
+  };
+  placeGulls(0);
 
   const ready = Promise.all([hillsLoaded, plateLoaded, fogLoaded]).then(
     () => {},
@@ -292,6 +356,13 @@ export function createScenery(
       for (const b of banks) if (b.roll) place(b.mesh, b.roll.to, b.dist);
     },
     update: (t) => {
+      sway.value = t;
+      placeGulls(t);
+      // the cumulus drifts a little left, and back, over minutes
+      plate.position
+        .copy(toward(-14 + Math.sin(t * 0.012) * 6, 17))
+        .multiplyScalar(plateDist);
+      plate.lookAt(0, plate.position.y, 0);
       for (const b of banks) {
         const map = (b.mesh.material as THREE.MeshBasicMaterial).map;
         if (!map) continue;
@@ -308,12 +379,24 @@ export function createScenery(
   };
 }
 
+const HOOP_PAINT: Record<string, string> = {
+  pole: PALETTE.ink,
+  board: PALETTE.cream,
+  trim: PALETTE.orange,
+  rim: PALETTE.orange,
+  bolt: PALETTE.umber,
+  footing: PALETTE.stone,
+};
+
 /** The hoop model (built in Blender, see public/hoops/hoop.glb). */
 export function loadHoop(): Promise<THREE.Group> {
   return new GLTFLoader().loadAsync("/hoops/hoop.glb").then((g) => {
     g.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
+      // repaint in the hillside's colors, flat-lit like the painting
+      const name = (m.material as THREE.Material).name;
+      m.material = paint(HOOP_PAINT[name] ?? PALETTE.stone);
       m.castShadow = true;
       m.receiveShadow = true;
     });

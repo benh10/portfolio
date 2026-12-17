@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
 import { createScenery, loadHoop, HAZE, SUN_DIR } from "./scenery";
+import { paint, outline, PALETTE } from "./paint";
 
 /**
  * Hoops 3D: a basketball shootaround in three.js, loaded only when the court
@@ -35,8 +36,6 @@ const BOARD_W = 1.83;
 const BOARD_H = 1.07;
 const BOARD_BOTTOM = 2.92;
 const G = 9.8;
-const ORANGE = "#ef6a2a";
-const SEAM = "#1a1410";
 
 const NET_STRANDS = 16;
 const NET_ROWS = 8;
@@ -65,8 +64,8 @@ export function createHoops(
   const sound = createSound(opts.muted);
 
   // --- lights: low golden-hour sun from ahead-right, cool sky fill ----------
-  scene.add(new THREE.HemisphereLight(0xc4d2e0, 0x5a6052, 1.6));
-  const sun = new THREE.DirectionalLight(0xffcf9c, 2.6);
+  scene.add(new THREE.HemisphereLight(0xc9d2de, 0x6c5a4c, 1.5));
+  const sun = new THREE.DirectionalLight(0xffd2a0, 2.4);
   sun.position.copy(SUN_DIR).multiplyScalar(30);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -90,24 +89,20 @@ export function createHoops(
   const FENCE = { back: BASE - 2.6, side: COURT_HALF_W + 2.2, front: 26 };
   const surface = new THREE.Mesh(
     new THREE.PlaneGeometry(FENCE.side * 2 + 1, FENCE.front - FENCE.back + 1),
-    new THREE.MeshStandardMaterial({ map: courtTexture(), roughness: 0.92 }),
+    paint("#ffffff", { map: courtTexture() }),
   );
-  surface.material.map!.wrapS = surface.material.map!.wrapT =
-    THREE.RepeatWrapping;
-  surface.material.map!.repeat.set(7, 10);
   surface.rotation.x = -Math.PI / 2;
   surface.position.set(0, 0, (FENCE.front + FENCE.back) / 2);
   surface.receiveShadow = true;
   scene.add(surface);
 
   // painted lines as thin flat ribbons (5 cm), so they hold up close
-  const linePaint = new THREE.MeshStandardMaterial({
-    color: "#eeece4",
-    roughness: 0.8,
+  const linePaint = paint(PALETTE.cream, {
+    side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  const ribbon = (pts: [number, number][], w = 0.05) => {
+  const ribbon = (pts: [number, number][], w = 0.1) => {
     const pos: number[] = [];
     for (let i = 0; i < pts.length - 1; i++) {
       const [x0, z0] = pts[i];
@@ -151,6 +146,29 @@ export function createHoops(
     }
     return pts;
   };
+  // the key, painted in a warm clay color with the free-throw circle
+  {
+    const key = new THREE.Shape();
+    key.moveTo(-2.45, BASE);
+    key.lineTo(2.45, BASE);
+    key.lineTo(2.45, 4.6);
+    key.absarc(0, 4.6, 1.8, 0, Math.PI, false);
+    key.lineTo(-2.45, 4.6);
+    key.lineTo(-2.45, BASE);
+    const geo = new THREE.ShapeGeometry(key, 24);
+    geo.rotateX(Math.PI / 2);
+    const m = new THREE.Mesh(
+      geo,
+      paint(PALETTE.tan, {
+        side: THREE.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      }),
+    );
+    m.position.y = 0.002;
+    m.receiveShadow = true;
+    scene.add(m);
+  }
   // lane, free-throw circle, three-point arc, baseline + sidelines
   ribbon([
     [-2.45, BASE],
@@ -169,11 +187,7 @@ export function createHoops(
 
   // chain-link fence: posts, a top rail, and see-through mesh
   const fenceH = 3.6;
-  const steel = new THREE.MeshStandardMaterial({
-    color: "#5b605c",
-    roughness: 0.5,
-    metalness: 0.7,
-  });
+  const steel = paint(PALETTE.slate);
   const linkTex = chainLinkTexture();
   const fenceRun = (x0: number, z0: number, x1: number, z1: number) => {
     const l = Math.hypot(x1 - x0, z1 - z0);
@@ -182,11 +196,10 @@ export function createHoops(
     t.needsUpdate = true;
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(l, fenceH),
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshBasicMaterial({
         map: t,
-        color: "#8a8f8b",
-        metalness: 0.6,
-        roughness: 0.45,
+        color: PALETTE.slate,
+        opacity: 0.75,
         transparent: true,
         side: THREE.DoubleSide,
         depthWrite: false,
@@ -196,7 +209,7 @@ export function createHoops(
     mesh.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
     scene.add(mesh);
     const rail = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.02, 0.02, l, 8),
+      new THREE.CylinderGeometry(0.03, 0.03, l, 8),
       steel,
     );
     rail.rotation.z = Math.PI / 2;
@@ -207,7 +220,7 @@ export function createHoops(
     for (let i = 0; i <= posts; i++) {
       const f = i / posts;
       const post = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.032, fenceH + 0.05, 10),
+        new THREE.CylinderGeometry(0.045, 0.045, fenceH + 0.05, 10),
         steel,
       );
       post.position.set(x0 + (x1 - x0) * f, fenceH / 2, z0 + (z1 - z0) * f);
@@ -279,7 +292,7 @@ export function createHoops(
   netGeo.setAttribute("position", new THREE.BufferAttribute(netPos, 3));
   // Cords are thin cylinders and knots small beads, instanced, so the net
   // has real thickness and catches the light.
-  const netMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+  const netMat = paint(PALETTE.cream);
   const CORD_R = 0.0052;
   const cords = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(CORD_R, CORD_R, 1, 5, 1, true),
@@ -407,20 +420,13 @@ export function createHoops(
   };
 
   // --- ball ------------------------------------------------------------------
+  const ballGeo = new THREE.SphereGeometry(BALL_R, 64, 40);
   const ballMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(BALL_R, 64, 40),
-    (() => {
-      const t = ballTextures();
-      return new THREE.MeshStandardMaterial({
-        map: t.map,
-        bumpMap: t.bump,
-        bumpScale: 2.2,
-        roughnessMap: t.rough,
-        roughness: 1,
-      });
-    })(),
+    ballGeo,
+    paint("#ffffff", { map: ballTexture() }),
   );
   ballMesh.castShadow = true;
+  ballMesh.add(outline(ballGeo, 1.045));
   scene.add(ballMesh);
   const ball = {
     p: new THREE.Vector3(),
@@ -457,7 +463,7 @@ export function createHoops(
         .addScaledVector(toward, -0.3)
         .addScaledVector(left, 0.2);
       camera.position.copy(eye);
-      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.56);
+      const look = new THREE.Vector3(0, RIM_Y - 0.1, 0).lerp(holdPos(), 0.66);
       camera.lookAt(look);
       return;
     }
@@ -715,7 +721,7 @@ export function createHoops(
   // stay plain white like the painted lines.
   const applyTheme = () => {
     arcMat.color.set("#ffffff");
-    netMat.color.set("#f4f1ea");
+    netMat.color.set(PALETTE.cream);
   };
   const resize = () => {
     const w = canvas.clientWidth;
@@ -980,117 +986,100 @@ function pick<T>(a: T[]): T {
 }
 
 /**
- * The ball's skin, drawn on equirectangular canvases: a color map (orange
- * with a little tonal variation and dark channel seams), a bump map (the
- * pebbled grain, with the seams pressed in) and a roughness map (pebbles a
- * touch shinier on top, seams matte).
+ * The ball's skin, painted like the hillside: flat orange with a few broad,
+ * soft-edged strokes of warmer and deeper orange, and clean dark seams.
  */
-function ballTextures() {
+function ballTexture() {
   const W = 2048;
   const H = 1024;
-  const mk = () => {
-    const c = document.createElement("canvas");
-    c.width = W;
-    c.height = H;
-    return [c, c.getContext("2d")!] as const;
-  };
-  const [cc, g] = mk();
-  const [bc, bg] = mk();
-  const [rc, rg] = mk();
-
-  // base
-  g.fillStyle = ORANGE;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = PALETTE.orange;
   g.fillRect(0, 0, W, H);
-  bg.fillStyle = "#606060";
-  bg.fillRect(0, 0, W, H);
-  rg.fillStyle = "#c8c8c8";
-  rg.fillRect(0, 0, W, H);
-
-  // soft tonal blotches, like leather that's been played with
-  for (let i = 0; i < 70; i++) {
+  // broad brush strokes, a couple of tones either side of the base
+  const tones = ["#e98447", "#d96a32", "#ec8d50", "#d3632e"];
+  for (let i = 0; i < 26; i++) {
+    g.fillStyle = tones[i % tones.length];
+    g.globalAlpha = 0.55;
     const x = Math.random() * W;
-    const y = Math.random() * H;
-    const r = 60 + Math.random() * 180;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
-    const dark = Math.random() < 0.55;
-    grd.addColorStop(
-      0,
-      dark ? "rgba(120,40,10,0.09)" : "rgba(255,170,110,0.08)",
-    );
-    grd.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = grd;
-    g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-
-  // pebbles: a dense field of small domes. Stretch them sideways toward the
-  // poles so they stay round on the sphere.
-  for (let i = 0; i < 70000; i++) {
-    const y = Math.random() * H;
-    const lat = (y / H - 0.5) * Math.PI;
-    const stretch = 1 / Math.max(0.15, Math.cos(lat));
-    if (Math.random() > Math.cos(lat) + 0.1) continue; // fewer near poles
-    const x = Math.random() * W;
-    const r = 2.2 + Math.random() * 1.6;
-    bg.fillStyle = `rgba(255,255,255,${0.35 + Math.random() * 0.3})`;
-    bg.beginPath();
-    bg.ellipse(x, y, r * stretch, r, 0, 0, Math.PI * 2);
-    bg.fill();
-    g.fillStyle =
-      Math.random() < 0.5 ? "rgba(255,190,140,0.10)" : "rgba(90,30,5,0.10)";
+    const y = H * 0.15 + Math.random() * H * 0.7;
     g.beginPath();
-    g.ellipse(x, y, r * stretch * 0.8, r * 0.8, 0, 0, Math.PI * 2);
+    g.ellipse(
+      x,
+      y,
+      90 + Math.random() * 220,
+      30 + Math.random() * 60,
+      (Math.random() - 0.5) * 0.5,
+      0,
+      Math.PI * 2,
+    );
     g.fill();
-    rg.fillStyle = "rgba(150,150,150,0.25)";
-    rg.beginPath();
-    rg.ellipse(x, y, r * stretch * 0.6, r * 0.6, 0, 0, Math.PI * 2);
-    rg.fill();
   }
-
+  g.globalAlpha = 1;
   // seams: an equator, a great circle through the poles, two curved panels
-  const seams = (ctx: CanvasRenderingContext2D, color: string, w: number) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = w;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(0, H / 2);
-    ctx.lineTo(W, H / 2);
-    for (const u of [W * 0.25, W * 0.75]) {
-      ctx.moveTo(u, 0);
-      ctx.lineTo(u, H);
-    }
-    ctx.stroke();
-    for (const u0 of [0, W * 0.5])
-      for (const side of [-1, 1])
-        for (const shift of [0, W]) {
-          ctx.beginPath();
-          for (let i = 0; i <= 96; i++) {
-            const v = (i / 96) * H;
-            const x =
-              shift + u0 + side * W * 0.11 * Math.sin((i / 96) * Math.PI);
-            if (i === 0) ctx.moveTo(x, v);
-            else ctx.lineTo(x, v);
-          }
-          ctx.stroke();
+  g.strokeStyle = PALETTE.seam;
+  g.lineWidth = 11;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(0, H / 2);
+  g.lineTo(W, H / 2);
+  for (const u of [W * 0.25, W * 0.75]) {
+    g.moveTo(u, 0);
+    g.lineTo(u, H);
+  }
+  g.stroke();
+  for (const u0 of [0, W * 0.5])
+    for (const side of [-1, 1])
+      for (const shift of [0, W]) {
+        g.beginPath();
+        for (let i = 0; i <= 96; i++) {
+          const v = (i / 96) * H;
+          const x = shift + u0 + side * W * 0.11 * Math.sin((i / 96) * Math.PI);
+          if (i === 0) g.moveTo(x, v);
+          else g.lineTo(x, v);
         }
-  };
-  seams(g, SEAM, 16);
-  seams(bg, "#000000", 22); // pressed-in channels, wider than the ink line
-  seams(rg, "#ffffff", 16); // matte rubber
-
-  const tex = (c: HTMLCanvasElement, color: boolean) => {
-    const t = new THREE.CanvasTexture(c);
-    if (color) t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    return t;
-  };
-  return { map: tex(cc, true), bump: tex(bc, false), rough: tex(rc, false) };
-}
-
-/** Park court acrylic: a tileable texture painted in Midjourney. */
-function courtTexture() {
-  const t = new THREE.TextureLoader().load("/hoops/court.webp");
+        g.stroke();
+      }
+  const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  return t;
+}
+
+/**
+ * Park court acrylic, painted like the hillside: a sage green with broad
+ * flat patches of the next tones over, as a painter would block it in.
+ */
+function courtTexture() {
+  const S = 1024;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  g.fillStyle = PALETTE.sage;
+  g.fillRect(0, 0, S, S);
+  const tones = ["#66806d", "#58705f", "#6b846f", "#53695a"];
+  for (let i = 0; i < 60; i++) {
+    g.fillStyle = tones[i % tones.length];
+    g.globalAlpha = 0.6;
+    g.beginPath();
+    g.ellipse(
+      Math.random() * S,
+      Math.random() * S,
+      40 + Math.random() * 160,
+      14 + Math.random() * 40,
+      (Math.random() - 0.5) * 0.4,
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 4);
   return t;
 }
 
