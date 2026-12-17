@@ -4,6 +4,36 @@
     "w": 1112,
     "h": 626
   },
+  "engineering/meta/instagram-web": {
+    "src": "/work/engineering/meta/instagram-web.0f9e8119.mp4",
+    "w": 3840,
+    "h": 2160
+  },
+  "engineering/meta/instagram-web-poster": {
+    "src": "/work/engineering/meta/instagram-web-poster.a47b4a3b.webp",
+    "w": 3840,
+    "h": 2160
+  },
+  "engineering/meta/qr-restore": {
+    "src": "/work/engineering/meta/qr-restore.c0a3c815.mp4",
+    "w": 3840,
+    "h": 2160
+  },
+  "engineering/meta/qr-restore-poster": {
+    "src": "/work/engineering/meta/qr-restore-poster.ebab0c86.webp",
+    "w": 3840,
+    "h": 2160
+  },
+  "engineering/meta/safer-dms": {
+    "src": "/work/engineering/meta/safer-dms.d6871ad5.mp4",
+    "w": 3840,
+    "h": 2160
+  },
+  "engineering/meta/safer-dms-poster": {
+    "src": "/work/engineering/meta/safer-dms-poster.49a20dd6.webp",
+    "w": 3840,
+    "h": 2160
+  },
   "engineering/oculus": {
     "src": "/work/engineering/oculus.a3ff43b6.webp",
     "w": 1112,
