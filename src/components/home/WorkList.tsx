@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 import { assetSrc } from "@/content/assets";
+import { NdaLabel } from "@/components/NdaLabel";
 
-// Past engineering work: no pages yet, so these don't link.
+// Past engineering work: no pages yet, so these don't link. When they
+// come (/roblox, /meta, /oculus) they sit behind the NDA lock (src/nda.ts).
 export const ENGINEERING = [
   {
     name: "Roblox",
@@ -129,6 +131,7 @@ export function WorkList({
             >
               <Thumb src={e.src} alt={`${e.name} work`} />
               <Caption title={e.name} line={e.summary} />
+              <NdaLabel className="imm-px" />
             </li>
           ))}
         </ul>
