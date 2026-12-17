@@ -1,41 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { GLYPHS, layout } from "./glyphs";
 import { TypeBento } from "./TypeBento";
 import { TF_BLUE, TF_ORANGE, TF_YELLOW, TypeWord } from "./TypeWord";
+import { useScrollBuild } from "./useScrollBuild";
 
 const ALPHABET = Object.keys(GLYPHS).sort();
-const DEMO = ["C", "A", "S", "E", "M", "Y"];
-
-/** Bumps a counter each time the element scrolls into view, to replay. */
-function useInView<T extends Element>() {
-  const ref = useRef<T | null>(null);
-  const [round, setRound] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => e.isIntersecting && setRound((r) => r + 1),
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return [ref, round] as const;
-}
 
 /** Several lines of the typeface, all at one letter size, building in turn. */
 function Lines({
   lines,
-  replay,
+  play,
   gap = "max(14px,1.6vw)",
   stagger = 110,
   cap,
 }: {
   lines: string[];
-  replay: string | number;
+  /** build only once this turns true; hidden until then */
+  play: boolean;
   gap?: string;
   stagger?: number;
   /** Fixed cap height (CSS length) so sizes match across panels. */
@@ -57,16 +41,16 @@ function Lines({
       {lines.map((l, i) => {
         return (
           <TypeWord
-            key={`${i}-${replay}`}
+            key={`${i}-${play}`}
             word={l}
             span={span}
             delay={starts[i]}
             stagger={stagger}
-            className={
+            className={`${
               cap
                 ? "block h-(--cap) w-auto max-w-full overflow-visible"
-                : undefined
-            }
+                : "block h-auto w-full overflow-visible"
+            } ${play ? "" : "invisible"}`}
           />
         );
       })}
@@ -116,19 +100,17 @@ const HOUSES = [
 /** Hero: CASE STUDY building in the typeface, full width, then a strip of
  * the houses it comes from. */
 function Cover() {
-  const [ref, round] = useInView<HTMLElement>();
   const [again, setAgain] = useState(0);
   // Ben Dec 17: the hero sits on the deck yellow, letters stay black
   return (
     <section
-      ref={ref}
       aria-label="Case Study"
       onClick={() => setAgain((n) => n + 1)}
       className="px-[max(20px,3.4vw)] py-[max(40px,5vw)] text-[#111]"
       style={{ background: TF_YELLOW }}
     >
       <h1 className="sr-only">Case Study, a typeface</h1>
-      <Lines lines={["CASE", "STUDY"]} replay={`${round}-${again}`} />
+      <Lines key={again} lines={["CASE", "STUDY"]} play />
     </section>
   );
 }
@@ -151,35 +133,15 @@ function HouseStrip() {
   );
 }
 
-/** Ben's line, then one letter at a time on its grid, building from parts. */
+/** Ben's line. (Ben Dec 17: the big letter cycling beside it is gone.) */
 function Explainer() {
-  const [i, setI] = useState(0);
-  const [ref, round] = useInView<HTMLElement>();
-  useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1) % DEMO.length), 2600);
-    return () => clearInterval(t);
-  }, []);
   return (
-    <section
-      ref={ref}
-      aria-label="The idea"
-      className="grid gap-[max(32px,4vw)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center"
-    >
+    <section aria-label="The idea">
       <p className="max-w-[30ch] text-(length:--bm-bio) leading-[1.25] text-ink">
         A typeface built from the Case Study Houses of postwar Los Angeles: thin
         steel posts, flat roof planes and walls of glass, each letter assembled
         from the same set of standard parts.
       </p>
-      <div className="text-ink">
-        <TypeWord
-          key={`${DEMO[i]}${round}`}
-          word={DEMO[i]}
-          span={340}
-          grid
-          step={160}
-          className="mx-auto block h-auto w-[min(100%,560px)] overflow-visible"
-        />
-      </div>
     </section>
   );
 }
@@ -257,43 +219,40 @@ function Sketches() {
  * HELLO on yellow and MID MOD on blue. One grid, one letter size, one
  * padding, so the panels line up. */
 const FINAL_CAP = "clamp(28px, 4.2vw, 64px)";
+/** ms between letters: slow, so each word assembles as you watch */
+const SLOW = 180;
 const PANEL = "flex items-center px-[max(24px,3.4vw)] py-[max(36px,4.4vw)]";
 function Final() {
-  const [ref, round] = useInView<HTMLElement>();
   return (
-    <section
-      ref={ref}
-      aria-label="Final design"
-      className="grid gap-(--bm-gap) md:grid-cols-2"
-    >
-      <div
-        className={`${PANEL} text-white md:col-span-2`}
-        style={{ background: TF_ORANGE }}
-      >
-        <Lines
-          lines={["CALI", "HOUSE"]}
-          replay={`ch${round}`}
-          stagger={90}
-          cap={FINAL_CAP}
-        />
-      </div>
-      <div className={`${PANEL} text-[#111]`} style={{ background: TF_YELLOW }}>
-        <Lines
-          lines={["HELLO"]}
-          replay={`he${round}`}
-          stagger={90}
-          cap={FINAL_CAP}
-        />
-      </div>
-      <div className={`${PANEL} text-white`} style={{ background: TF_BLUE }}>
-        <Lines
-          lines={["MID", "MOD"]}
-          replay={`mm${round}`}
-          stagger={90}
-          cap={FINAL_CAP}
-        />
-      </div>
+    <section aria-label="Final design" className="grid gap-(--bm-gap) md:grid-cols-2">
+      <Panel lines={["CALI", "HOUSE"]} bg={TF_ORANGE} fg="text-white" wide />
+      <Panel lines={["HELLO"]} bg={TF_YELLOW} fg="text-[#111]" />
+      <Panel lines={["MID", "MOD"]} bg={TF_BLUE} fg="text-white" />
     </section>
+  );
+}
+
+/** One panel builds when it is the one scrolled to. */
+function Panel({
+  lines,
+  bg,
+  fg,
+  wide = false,
+}: {
+  lines: string[];
+  bg: string;
+  fg: string;
+  wide?: boolean;
+}) {
+  const [ref, seen] = useScrollBuild<HTMLDivElement>();
+  return (
+    <div
+      ref={ref}
+      className={`${PANEL} ${fg} ${wide ? "md:col-span-2" : ""}`}
+      style={{ background: bg }}
+    >
+      <Lines lines={lines} play={seen} stagger={SLOW} cap={FINAL_CAP} />
+    </div>
   );
 }
 
