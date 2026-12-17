@@ -116,14 +116,14 @@ const HOUSES = [
 function Cover() {
   const [ref, round] = useInView<HTMLElement>();
   const [again, setAgain] = useState(0);
-  // Ben Dec 17: the hero sits on a brand color, letters stay black
+  // Ben Dec 17: the hero sits on the deck yellow, letters stay black
   return (
     <section
       ref={ref}
       aria-label="Case Study"
       onClick={() => setAgain((n) => n + 1)}
       className="px-[max(20px,3.4vw)] py-[max(40px,5vw)] text-[#111]"
-      style={{ background: TF_ORANGE }}
+      style={{ background: TF_YELLOW }}
     >
       <h1 className="sr-only">Case Study, a typeface</h1>
       <Lines lines={["CASE", "STUDY"]} replay={`${round}-${again}`} />
