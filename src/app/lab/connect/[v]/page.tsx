@@ -9,7 +9,9 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return ["a", "b", "c", "d", "e", "f", "g", "h"].map((v) => ({ v }));
+  return ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"].map(
+    (v) => ({ v }),
+  );
 }
 
 const LEAD =
@@ -77,6 +79,10 @@ export default async function Page({
         {v === "f" && <F />}
         {v === "g" && <G />}
         {v === "h" && <H />}
+        {v === "i" && <I />}
+        {v === "j" && <J />}
+        {v === "k" && <K />}
+        {v === "l" && <L />}
       </main>
     </>
   );
@@ -309,6 +315,81 @@ function H() {
       <p className="text-[clamp(15px,1.05vw,19px)] leading-[1.45] text-ink-secondary">
         {LIFE}
       </p>
+    </section>
+  );
+}
+
+/** I: the home intro's voice: Big Shoulders, two-tone, sentence case. */
+function I() {
+  return (
+    <section className="flex flex-col gap-[max(36px,3.6vw)]">
+      <Hello />
+      <p className="max-w-[20em] font-headline text-[clamp(32px,4.2vw,80px)] leading-[0.98] font-extrabold">
+        I’m looking for a design engineer role on a brand or product team
+        starting in early 2027.{" "}
+        <span className="text-ink-secondary">
+          If that sounds like your team, I’d love to chat.
+        </span>
+      </p>
+      <Links className="text-[clamp(18px,1.4vw,26px)] font-medium" />
+      <p className="max-w-[34em] text-[clamp(15px,1.05vw,19px)] leading-[1.45] text-ink-secondary">
+        {LIFE}
+      </p>
+    </section>
+  );
+}
+
+/** J: centered and calm, like a letter. */
+function J() {
+  return (
+    <section className="mx-auto flex max-w-[40em] flex-col items-center gap-[max(32px,3.2vw)] pt-[max(20px,3vw)] text-center">
+      <Hello />
+      <p className={`max-w-[22em] ${LEAD}`}>{ROLE}</p>
+      <Links className={`justify-center ${LEAD} font-semibold`} />
+      <p className="max-w-[30em] text-[clamp(15px,1.05vw,19px)] leading-[1.45] text-ink-secondary">
+        {LIFE}
+      </p>
+    </section>
+  );
+}
+
+/** K: the email is the headline: the one thing to do here. */
+function K() {
+  return (
+    <section className="flex flex-col gap-[max(28px,2.8vw)]">
+      <Hello />
+      <p className={`max-w-[24em] ${LEAD}`}>{ROLE}</p>
+      <a className="w-fit font-headline text-[clamp(34px,5.6vw,108px)] leading-[0.95] font-extrabold break-all underline decoration-[0.06em] underline-offset-[0.12em] hover:decoration-transparent">
+        bholland655@gmail.com
+      </a>
+      <a
+        className={`w-fit underline decoration-from-font underline-offset-[0.15em] ${LEAD}`}
+      >
+        LinkedIn
+      </a>
+      <p className="mt-[max(16px,2vw)] max-w-[34em] text-[clamp(15px,1.05vw,19px)] leading-[1.45] text-ink-secondary">
+        {LIFE}
+      </p>
+    </section>
+  );
+}
+
+/** L: Hello! runs straight into the role line as one big paragraph. */
+function L() {
+  return (
+    <section className="flex flex-col gap-[max(36px,3.6vw)] pt-[max(12px,1.2vw)]">
+      <h1 className="max-w-[17em] text-[clamp(30px,3.8vw,72px)] leading-[1.04] font-semibold tracking-[-0.035em]">
+        <span className="font-headline text-[1.25em] leading-[0.8] font-extrabold tracking-normal">
+          Hello!
+        </span>{" "}
+        {ROLE}
+      </h1>
+      <div className="grid gap-[max(20px,2vw)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-[max(32px,4vw)]">
+        <Links className="flex-col text-[clamp(18px,1.4vw,26px)] font-medium" />
+        <p className="max-w-[34em] text-[clamp(15px,1.05vw,19px)] leading-[1.45] text-ink-secondary">
+          {LIFE}
+        </p>
+      </div>
     </section>
   );
 }
