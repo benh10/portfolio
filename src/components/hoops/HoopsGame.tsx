@@ -23,7 +23,7 @@ function stored(key: string) {
   }
 }
 
-export function HoopsGame() {
+export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const game = useRef<Hoops | null>(null);
   const [made, setMade] = useState(0);
@@ -99,25 +99,9 @@ export function HoopsGame() {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-4 pb-3">
-        <p className="font-headline text-[clamp(18px,1.6vw,26px)] leading-none font-extrabold uppercase tabular-nums">
-          {made}/{shots}
-          <span className="ml-3 text-ink-tertiary">
-            Streak {streak} · Best {best}
-          </span>
-        </p>
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-pressed={!muted}
-          aria-label={muted ? "Sound off" : "Sound on"}
-          className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-hairline text-ink"
-        >
-          <SpeakerIcon muted={muted} />
-        </button>
-      </div>
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-[4px]">
+    // Ben Dec 17: the court fills the screen, with the score and buttons
+    // laid over it. Close sits top right on desktop, bottom center on phones.
+    <div className="relative size-full overflow-hidden bg-black">
         <canvas
           ref={canvasRef}
           tabIndex={0}
@@ -131,14 +115,14 @@ export function HoopsGame() {
           className="absolute inset-0 size-full touch-none outline-none select-none"
         />
         {!loaded && (
-          <p className="absolute inset-0 grid place-items-center text-ink-tertiary">
+          <p className="absolute inset-0 grid place-items-center text-white/60">
             Warming up…
           </p>
         )}
         {power !== null && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-4 bottom-4 h-[38%] w-3 overflow-hidden rounded-full border border-hairline"
+            className="pointer-events-none absolute right-[max(16px,1.4vw)] bottom-[max(16px,1.4vw)] h-[38%] w-3 max-sm:bottom-[88px] overflow-hidden rounded-full border border-hairline"
           >
             <div
               className="absolute inset-x-0 bottom-0 bg-[#ef6a2a]"
@@ -147,14 +131,14 @@ export function HoopsGame() {
           </div>
         )}
         <p
-          className={`pointer-events-none absolute top-3 left-3 max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
+          className={`pointer-events-none absolute top-[calc(max(16px,1.4vw)+2.6em)] left-[max(16px,1.4vw)] max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
         >
           {touch
             ? "Flick the ball up at the hoop."
             : "Hold to rise into your shot. Let go at the top."}
         </p>
         {/* Ben's note on the setting */}
-        <p className="pointer-events-none absolute bottom-3 left-3 max-w-[22em] max-sm:max-w-[38%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
+        <p className="pointer-events-none absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] max-w-[22em] max-sm:bottom-[88px] max-sm:max-w-[60%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
           This is the States St basketball court in San Francisco, which is
           lovely.
         </p>
@@ -167,8 +151,58 @@ export function HoopsGame() {
             {call.text}
           </p>
         )}
+      <p className="pointer-events-none absolute top-[max(16px,1.4vw)] left-[max(16px,1.4vw)] font-headline text-[clamp(22px,1.9vw,32px)] leading-none font-extrabold text-white uppercase tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
+        {made}/{shots}
+        <span className="ml-3 text-white/70">
+          Streak {streak} · Best {best}
+        </span>
+      </p>
+      <div className="absolute top-[max(16px,1.4vw)] right-[max(16px,1.4vw)] flex gap-2">
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-pressed={!muted}
+          aria-label={muted ? "Sound off" : "Sound on"}
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm"
+        >
+          <SpeakerIcon muted={muted} />
+        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black max-sm:hidden"
+          >
+            <CloseIcon />
+          </button>
+        )}
       </div>
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 grid size-14 -translate-x-1/2 cursor-pointer place-items-center rounded-full bg-white text-black shadow-lg sm:hidden"
+        >
+          <CloseIcon />
+        </button>
+      )}
     </div>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className="size-4"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden="true"
+    >
+      <path d="M3 3l10 10M13 3 3 13" />
+    </svg>
   );
 }
 
