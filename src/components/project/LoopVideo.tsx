@@ -10,13 +10,24 @@ import { useEffect, useRef, useState } from "react";
  * through without stalling, and only while it is on screen, so a reader sees
  * it from its first frame instead of joining mid-loop. Off screen it pauses.
  *
+ * Speed: the video file only starts downloading when it comes near the
+ * screen (preload "none" until then), and a local poster is served through
+ * the image optimizer at 1920 wide (AVIF/WebP) instead of the full master.
+ *
  * `loader` (Ben Dec 17, engineering pages): until the video plays, a very
  * faint bar slides along its bottom edge so the still reads as "loading", not
  * as the finished picture. It needs a wrapper, so `wrapClassName` styles that.
  */
+/** A local poster image through the image optimizer (AVIF/WebP, 1920w). */
+export function posterUrl(src: string | undefined) {
+  if (!src || !src.startsWith("/") || src.startsWith("/_next/")) return src;
+  return `/_next/image?url=${encodeURIComponent(src)}&w=1920&q=90`;
+}
+
 export function LoopVideo({
   loader = false,
   wrapClassName = "",
+  poster,
   ...props
 }: React.ComponentProps<"video"> & {
   loader?: boolean;
@@ -67,8 +78,20 @@ export function LoopVideo({
       { threshold: 0.25 },
     );
     io.observe(v);
+    // Start downloading about a screen before it scrolls into view.
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        v.preload = "auto";
+        if (v.readyState === 0) v.load();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    near.observe(v);
     return () => {
       io.disconnect();
+      near.disconnect();
       window.clearTimeout(fallback);
       v.removeEventListener("canplaythrough", onReady);
       v.removeEventListener("playing", onPlaying);
@@ -77,7 +100,15 @@ export function LoopVideo({
   }, []);
 
   const video = (
-    <video ref={ref} muted loop playsInline preload="auto" {...props} />
+    <video
+      ref={ref}
+      muted
+      loop
+      playsInline
+      preload="none"
+      poster={posterUrl(poster)}
+      {...props}
+    />
   );
   if (!loader) return video;
   return (
