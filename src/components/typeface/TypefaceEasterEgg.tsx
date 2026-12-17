@@ -26,22 +26,14 @@ export function TypefaceEasterEgg({
       track="Typeface"
       label="See the typeface"
       onExpand={() => router.push("/typeface")}
-      preview={(round) => (
-        // Ben Dec 17: CASE / STUDY, built line by line
+      preview={() => (
+        // Ben Dec 17: CASE / STUDY, static, black on the deck yellow
         <span
           className="flex size-full flex-col justify-center gap-[6%] px-[16%] text-[#111]"
           style={{ background: TF_YELLOW }}
         >
-          {WORDS.map((w, i) => (
-            <TypeWord
-              key={`${w}-${round}`}
-              word={w}
-              span={SPAN}
-              delay={WORDS.slice(0, i).reduce(
-                (t, x) => t + x.length * 90 + 200,
-                0,
-              )}
-            />
+          {WORDS.map((w) => (
+            <TypeWord key={w} word={w} span={SPAN} build={false} />
           ))}
         </span>
       )}
