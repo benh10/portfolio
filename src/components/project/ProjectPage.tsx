@@ -427,7 +427,7 @@ function NextProject({ project }: { project: Project }) {
   return (
     <nav
       aria-label="Project navigation"
-      className="imm-pad mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] border-t border-ink/15 pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
+      className="imm-pad mt-[max(12px,1.4vw)] flex flex-col gap-[max(12px,1.1vw)] pt-[max(16px,1.6vw)] md:flex-row md:items-center md:justify-between"
     >
       <Link href="/" aria-label="Back to all work" className={NAV_BUTTON}>
         <svg
