@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Hoops } from "./engine";
+import type { Hoops, Ring } from "./engine";
 
 /**
  * The court: a three.js canvas (the engine and three.js load only once the
@@ -31,7 +31,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(() => Number(stored(BEST_KEY)) || 0);
   const [muted, setMuted] = useState(() => stored(MUTE_KEY) === "1");
-  const [power, setPower] = useState<number | null>(null);
+  const [ring, setRing] = useState<Ring | null>(null);
   const [touch] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -71,7 +71,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
               } catch {}
             }
           },
-          onPower: setPower,
+          onRing: setRing,
         },
         { muted: mutedRef.current, reduceMotion, sideView: !touch },
       );
@@ -102,59 +102,59 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
     // Ben Dec 17: the court fills the screen, with the score and buttons
     // laid over it. Close sits top right on desktop, bottom center on phones.
     <div className="relative size-full overflow-hidden bg-black">
-        <canvas
-          ref={canvasRef}
-          tabIndex={0}
-          aria-label="Basketball game. Flick the ball up at the hoop, or press Space or Enter to shoot."
-          onKeyDown={(e) => {
-            if (e.key === " " || e.key === "Enter") {
-              e.preventDefault();
-              game.current?.shoot();
-            }
-          }}
-          className="absolute inset-0 size-full touch-none outline-none select-none"
-        />
-        {!loaded && (
-          <p className="absolute inset-0 grid place-items-center text-white/60">
-            Warming up…
-          </p>
-        )}
-        {power !== null && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[max(16px,1.4vw)] bottom-[max(16px,1.4vw)] h-[38%] w-3 max-sm:bottom-[88px] overflow-hidden rounded-full border border-hairline"
-          >
-            <div
-              className="absolute inset-x-0 bottom-0 bg-[#ef6a2a]"
-              style={{ height: `${power * 100}%` }}
-            />
-          </div>
-        )}
+      <canvas
+        ref={canvasRef}
+        tabIndex={0}
+        aria-label="Basketball game. Flick the ball up at the hoop, or press Space or Enter to shoot."
+        onKeyDown={(e) => {
+          if (e.key === " " || e.key === "Enter") {
+            e.preventDefault();
+            game.current?.shoot();
+          }
+        }}
+        className="absolute inset-0 size-full touch-none outline-none select-none"
+      />
+      {!loaded && (
+        <p className="absolute inset-0 grid place-items-center text-white/60">
+          Warming up…
+        </p>
+      )}
+      {ring && <ShotRings ring={ring} />}
+      <p
+        className={`pointer-events-none absolute top-[calc(max(16px,1.4vw)+2.6em)] left-[max(16px,1.4vw)] max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
+      >
+        {touch
+          ? "Flick the ball up at the hoop."
+          : "Hold to shoot. Let go as the rings meet."}
+      </p>
+      {/* Ben's note on the setting */}
+      <p className="pointer-events-none absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] max-w-[22em] max-sm:bottom-[88px] max-sm:max-w-[60%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
+        This is the States St basketball court in San Francisco, which is
+        lovely.
+      </p>
+      {call && (
         <p
-          className={`pointer-events-none absolute top-[calc(max(16px,1.4vw)+2.6em)] left-[max(16px,1.4vw)] max-w-[15em] text-[clamp(14px,1.1vw,18px)] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] transition-opacity motion-reduce:transition-none ${started ? "opacity-0" : "opacity-100"}`}
+          key={call.n}
+          aria-live="polite"
+          className="hoops-call pointer-events-none absolute inset-x-0 top-[14%] text-center font-headline text-[clamp(28px,3.6vw,56px)] leading-none font-bold text-white uppercase [text-shadow:0_2px_16px_rgba(0,0,0,0.35)]"
         >
-          {touch
-            ? "Flick the ball up at the hoop."
-            : "Hold to rise into your shot. Let go at the top."}
+          {call.text}
         </p>
-        {/* Ben's note on the setting */}
-        <p className="pointer-events-none absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] max-w-[22em] max-sm:bottom-[88px] max-sm:max-w-[60%] text-[clamp(12px,0.9vw,14px)] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
-          This is the States St basketball court in San Francisco, which is
-          lovely.
-        </p>
-        {call && (
-          <p
-            key={call.n}
-            aria-live="polite"
-            className="hoops-call pointer-events-none absolute inset-x-0 top-[14%] text-center font-headline text-[clamp(28px,3.6vw,56px)] leading-none font-bold text-white uppercase [text-shadow:0_2px_16px_rgba(0,0,0,0.35)]"
-          >
-            {call.text}
-          </p>
-        )}
+      )}
       <p className="pointer-events-none absolute top-[max(16px,1.4vw)] left-[max(16px,1.4vw)] font-headline text-[clamp(22px,1.9vw,32px)] leading-none font-extrabold text-white uppercase tabular-nums [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
         {made}/{shots}
         <span className="ml-3 text-white/70">
           Streak {streak} · Best {best}
+        </span>
+        {/* focus: makes in a row widen the release window */}
+        <span
+          aria-hidden="true"
+          className="mt-2 block h-1 w-[7.5em] overflow-hidden rounded-full bg-white/25"
+        >
+          <span
+            className="block h-full rounded-full bg-[#7ee0a0] transition-[width] duration-300"
+            style={{ width: `${(Math.min(streak, 5) / 5) * 100}%` }}
+          />
         </span>
       </p>
       <div className="absolute top-[max(16px,1.4vw)] right-[max(16px,1.4vw)] flex gap-2">
@@ -189,6 +189,44 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         </button>
       )}
     </div>
+  );
+}
+
+/** The GTA-style release cue: a ring on the hoop and one closing in on it. */
+function ShotRings({ ring }: { ring: Ring }) {
+  const color =
+    ring.state === "good"
+      ? "#7ee0a0"
+      : ring.state === "charging"
+        ? "#ffffff"
+        : "#ff8a6a";
+  const near =
+    ring.state === "charging" &&
+    Math.abs(ring.outer - ring.inner) < ring.inner * 0.12;
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 size-full overflow-visible"
+    >
+      <circle
+        cx={ring.x}
+        cy={ring.y}
+        r={ring.inner}
+        fill="none"
+        stroke={near ? "#7ee0a0" : color}
+        strokeOpacity={0.9}
+        strokeWidth={3}
+      />
+      <circle
+        cx={ring.x}
+        cy={ring.y}
+        r={ring.outer}
+        fill="none"
+        stroke={color}
+        strokeOpacity={ring.state === "charging" ? 0.75 : 0.95}
+        strokeWidth={ring.state === "charging" ? 2 : 4}
+      />
+    </svg>
   );
 }
 

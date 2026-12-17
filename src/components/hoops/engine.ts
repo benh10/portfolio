@@ -14,8 +14,22 @@ import { paint, outline, PALETTE } from "./paint";
 export type HoopsEvents = {
   onShot: () => void;
   onResult: (r: { made: boolean; kind: string; streak: number }) => void;
-  /** Desktop power meter: 0-1 while charging, null otherwise. */
-  onPower: (p: number | null) => void;
+  /** Desktop timing rings around the hoop, in canvas pixels; null hides them. */
+  onRing: (r: Ring | null) => void;
+};
+
+/**
+ * The release cue (Ben Dec 17, after GTA 6's hoops): a fixed ring sits on
+ * the hoop and a second ring closes in on it while you hold. Let go as they
+ * meet. "good" = inside the window (a dead-center release), "early"/"late"
+ * otherwise. Makes in a row (focus) widen the window a little.
+ */
+export type Ring = {
+  x: number;
+  y: number;
+  inner: number;
+  outer: number;
+  state: "charging" | "good" | "early" | "late";
 };
 
 export type Hoops = {
@@ -865,11 +879,7 @@ export function createHoops(
       const missDone = deadT >= 0 && shotT - deadT > 0.9;
       if (
         endT < 0 &&
-        (resting ||
-          gone ||
-          missDone ||
-          shotT > 4.5 ||
-          (scored && shotT > 2.2))
+        (resting || gone || missDone || shotT > 4.5 || (scored && shotT > 2.2))
       ) {
         endT = 0;
         if (!scored) {
@@ -1009,6 +1019,33 @@ export function createHoops(
   let charge: { t0: number; p: number; tau: number } | null = null;
   let camBase = new THREE.Vector3();
   const releasePower = (tau: number) => 1 + (tau - 0.5) * 0.26;
+  // the release window around the top of the jump, wider with focus
+  const releaseWindow = () => 0.045 + 0.012 * Math.min(streak, 5);
+  const rimScreen = () => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const c = new THREE.Vector3(0, RIM_Y, 0).project(camera);
+    // a point on the rim straight to the camera's right, so the size holds
+    // from any angle
+    const right = new THREE.Vector3().setFromMatrixColumn(
+      camera.matrixWorld,
+      0,
+    );
+    const e = new THREE.Vector3(0, RIM_Y, 0)
+      .addScaledVector(right, RIM_R)
+      .project(camera);
+    const x = ((c.x + 1) / 2) * w;
+    const y = ((1 - c.y) / 2) * h;
+    const r = Math.abs(((e.x + 1) / 2) * w - x);
+    return { x, y, inner: Math.max(18, r * 1.35) };
+  };
+  let ringTimer = 0;
+  const showRing = (tau: number, state: Ring["state"]) => {
+    const s0 = rimScreen();
+    // 3x the hoop ring at the start, meeting it at the top, then inside it
+    const outer = s0.inner * Math.max(0.2, 1 + 2 * ((0.5 - tau) / 0.5));
+    ev.onRing({ ...s0, outer, state });
+  };
   const mouseVelocity = (p: number) => shotVelocity(0, releasePower(p));
 
   const arcPts = 9;
@@ -1094,12 +1131,16 @@ export function createHoops(
     if (!charge) return;
     const tau = charge.tau;
     charge = null;
-    ev.onPower(null);
     if (cancel) {
+      ev.onRing(null);
       resetBall();
       return kick();
     }
-    launch(0, releasePower(tau));
+    const good = Math.abs(tau - 0.5) <= releaseWindow();
+    showRing(tau, good ? "good" : tau < 0.5 ? "early" : "late");
+    clearTimeout(ringTimer);
+    ringTimer = window.setTimeout(() => ev.onRing(null), 650);
+    launch(0, good ? 1 : releasePower(tau));
   };
   const onMouseUp = (e: PointerEvent) => release(e.type === "pointercancel");
   const chargeTick = (now: number) => {
@@ -1111,7 +1152,7 @@ export function createHoops(
     ball.p.copy(holdPos()).setY(holdPos().y + lift);
     ballMesh.position.copy(ball.p);
     camera.position.copy(camBase).setY(camBase.y + lift);
-    ev.onPower(charge.p);
+    showRing(charge.tau, "charging");
     // held all the way down: it goes up anyway, late
     if (charge.tau >= 1) release();
   };
@@ -1151,6 +1192,7 @@ export function createHoops(
     setMuted: (m) => sound.setMuted(m),
     redraw: kick,
     destroy: () => {
+      clearTimeout(ringTimer);
       cancelAnimationFrame(raf);
       ro.disconnect();
       mo.disconnect();
