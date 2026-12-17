@@ -88,7 +88,7 @@ export function createHoops(
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 8000);
-  const sound = createSound(opts.muted);
+  const sound = createSound(opts.muted, opts.scene);
 
   // --- lights: low golden-hour sun from ahead-right, cool sky fill ----------
   const hemi = new THREE.HemisphereLight(0xc9d2de, 0x6c5a4c, 1.5);
@@ -866,6 +866,7 @@ export function createHoops(
       scored = true;
       streak += 1;
       sound.swish(Math.min(1, -ball.v.y / 6));
+      sound.make(streak);
       if (touchedRim) sound.rattle(0.6);
       const kind =
         !touchedRim && !touchedBoard
@@ -1233,6 +1234,7 @@ export function createHoops(
     setScene: (name) => {
       scenery.setScene(name);
       light(name);
+      sound.setScene(name);
       kick();
     },
     redraw: kick,

@@ -1,4 +1,6 @@
 import { groundHit, boardHit, rimHit, leafRustle } from "./impacts";
+import { createNature, type Nature } from "./nature";
+import type { SceneName } from "./scenery";
 /**
  * Hoops sound effects, synthesized with Web Audio (no sound files, so
  * nothing to license): the throw whoosh, net swish, net rattle, rim clank,
@@ -17,10 +19,14 @@ export type HoopsSound = {
   rim: (hit: number) => void;
   board: (hit: number) => void;
   bounce: (hit: number) => void;
+  /** Birds, gulls or crickets to match the light. */
+  setScene: (s: SceneName) => void;
+  /** The make tone, climbing with the streak. */
+  make: (streak: number) => void;
   close: () => void;
 };
 
-export function createSound(muted: boolean): HoopsSound {
+export function createSound(muted: boolean, scene: SceneName): HoopsSound {
   let ctx: AudioContext | null = null;
   let out: GainNode | null = null;
   let verb: ConvolverNode | null = null;
@@ -29,6 +35,9 @@ export function createSound(muted: boolean): HoopsSound {
   let lastRim = 0;
   let lastRattle = 0;
   let amb: GainNode | null = null;
+  let ambWet: GainNode | null = null;
+  let nature: Nature | null = null;
+  let sceneNow = scene;
 
   const unlock = () => {
     if (!ctx) {
@@ -78,6 +87,11 @@ export function createSound(muted: boolean): HoopsSound {
     amb = c.createGain();
     amb.gain.value = isMuted ? 0 : 1;
     amb.connect(dest);
+    // the soundscape's own reverb send, muted along with it
+    ambWet = c.createGain();
+    ambWet.gain.value = isMuted ? 0 : 1;
+    if (verb) ambWet.connect(verb);
+    nature = createNature(c, amb, ambWet, noise!, sceneNow);
     // the breeze: pink-ish noise through a gentle low-pass
     const src = c.createBufferSource();
     src.buffer = noise;
@@ -208,6 +222,8 @@ export function createSound(muted: boolean): HoopsSound {
     setMuted: (m) => {
       isMuted = m;
       if (amb && ctx) amb.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.2);
+      if (ambWet && ctx)
+        ambWet.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.2);
     },
     whoosh: (power) =>
       grain(0, "bandpass", 380, 0.9, 0.1 * clamp(power), 0.07, 0.24, 1400),
@@ -259,7 +275,15 @@ export function createSound(muted: boolean): HoopsSound {
     },
     board: (hit) => impact(boardHit, clamp(hit)),
     bounce: (hit) => impact(groundHit, clamp(hit)),
+    setScene: (name) => {
+      sceneNow = name;
+      nature?.setScene(name);
+    },
+    make: (streak) => {
+      if (ready()) nature?.make(streak);
+    },
     close: () => {
+      nature?.close();
       clearTimeout(breezeTimer);
       clearTimeout(leafTimer);
       void ctx?.close();
