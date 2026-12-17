@@ -231,11 +231,46 @@ export const PROJECTS: Project[] = [
         video: assetSrc("soccer-fours/house-rules-loop"),
         // The phone is the link to the playlist, done as a real object
         // rather than a button (Ben Dec 17). Box measured on the loop's
-        // 2560 x 1440 frame. Links to the Warm Up playlist (Ben Dec 17).
+        // 2560 x 1440 frame. It opens the playlist on screen when clicked
+        // (Ben Dec 17): Warm Up, Game On, Cool Down, then Warm Up again,
+        // switching at the middle of each slide in the 6.3 s loop.
         link: {
           href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
           label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
-          sticker: "Listen",
+          title: "Warm Up",
+          color: "#FF5A1F",
+          pill: { lead: "Now listening to", name: "SoccerFours Radio" },
+          parts: [
+            {
+              until: 1.8,
+              href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
+              label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
+              title: "Warm Up",
+              color: "#FF5A1F",
+            },
+            {
+              until: 3.95,
+              href: "https://open.spotify.com/playlist/0HrvLGIq5Mw24V0YBUCPce",
+              label: "Listen to the Soccer Fours Game On playlist on Spotify",
+              title: "Game On",
+              // Stage blue, lifted a little so it reads on the dark pill.
+              color: "#5C74FF",
+            },
+            {
+              until: 6,
+              href: "https://open.spotify.com/playlist/0HrvLGIq5Mw24V0YBUCPce",
+              label: "Listen to the Soccer Fours Cool Down playlist on Spotify",
+              title: "Cool Down",
+              color: "#B98CFF",
+            },
+            {
+              until: Infinity,
+              href: "https://open.spotify.com/playlist/042PIUvpaJU9eyaGiNPtx0",
+              label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
+              title: "Warm Up",
+              color: "#FF5A1F",
+            },
+          ],
           box: [64.1, 39.1, 8.2, 24.8],
           rotate: 4,
           radius: 16,
