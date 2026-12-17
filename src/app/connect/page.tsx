@@ -41,7 +41,7 @@ export default function ConnectPage() {
                     renovate and playing sports and video games.
                   </p>
                   {/* Ben Dec 17: the hoops line on its own line. */}
-                  <p className="mt-[0.5em]">
+                  <p className="mt-[0.9em]">
                     I also <HoopsEasterEgg /> every day; it’s my version of
                     meditation.
                   </p>
