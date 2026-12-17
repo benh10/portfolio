@@ -545,3 +545,24 @@
     animation: none;
   }
 }
+
+/* Engineering demos (Ben Dec 17): a faint bar slides along the bottom of a
+   video until it plays, so the still reads as loading. Difference blend keeps
+   it faint on both the white Meta stills and the dark ones. */
+.video-loading::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  mix-blend-mode: difference;
+  animation: video-loading 1.6s ease-in-out infinite;
+}
+@keyframes video-loading {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(360%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-loading { display: none; }
+}

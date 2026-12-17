@@ -1,18 +1,94 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * A silent looping video that starts itself, except under reduced motion,
  * where it stays on its poster frame (Ben Dec 16).
+ *
+ * No skipping (Ben Dec 17): it only starts once the browser says it can play
+ * through without stalling, and only while it is on screen, so a reader sees
+ * it from its first frame instead of joining mid-loop. Off screen it pauses.
+ *
+ * `loader` (Ben Dec 17, engineering pages): until the video plays, a very
+ * faint bar slides along its bottom edge so the still reads as "loading", not
+ * as the finished picture. It needs a wrapper, so `wrapClassName` styles that.
  */
-export function LoopVideo(props: React.ComponentProps<"video">) {
+export function LoopVideo({
+  loader = false,
+  wrapClassName = "",
+  ...props
+}: React.ComponentProps<"video"> & {
+  loader?: boolean;
+  wrapClassName?: string;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    v.play().catch(() => {});
+
+    let visible = false;
+    let ready = v.readyState >= 4; // HAVE_ENOUGH_DATA
+    let started = false;
+    const sync = () => {
+      if (visible && ready) {
+        if (!started) {
+          started = true;
+          v.currentTime = 0;
+        }
+        v.play().catch(() => {});
+      } else if (!visible && !v.paused) {
+        v.pause();
+      }
+    };
+    const onReady = () => {
+      ready = true;
+      sync();
+    };
+    const onPlaying = () => setPlaying(true);
+    const onWaiting = () => setPlaying(false);
+    v.addEventListener("canplaythrough", onReady);
+    v.addEventListener("playing", onPlaying);
+    v.addEventListener("waiting", onWaiting);
+    // Some browsers (iOS Safari) hold back canplaythrough until play() is
+    // called, so fall back to playing once enough is buffered to start.
+    const fallback = window.setTimeout(() => {
+      if (!ready && v.readyState >= 3) onReady();
+    }, 2500);
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        sync();
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(v);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(fallback);
+      v.removeEventListener("canplaythrough", onReady);
+      v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("waiting", onWaiting);
+    };
   }, []);
-  return <video ref={ref} muted loop playsInline preload="auto" {...props} />;
+
+  const video = (
+    <video ref={ref} muted loop playsInline preload="auto" {...props} />
+  );
+  if (!loader) return video;
+  return (
+    <div className={`relative ${wrapClassName}`}>
+      {video}
+      <span
+        aria-hidden="true"
+        className={`video-loading pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden transition-opacity duration-500 ${
+          playing ? "opacity-0" : "opacity-100"
+        }`}
+      />
+    </div>
+  );
 }
