@@ -247,7 +247,7 @@ export const PROJECTS: Project[] = [
             },
             {
               until: 3.95,
-              href: "https://open.spotify.com/playlist/0HrvLGIq5Mw24V0YBUCPce",
+              href: "https://open.spotify.com/playlist/4aTzYSok87VkG5v83RQeZT",
               label: "Listen to the Soccer Fours Game On playlist on Spotify",
               // Stage blue, lifted a little so it reads on the dark turf.
               color: "#5C74FF",
