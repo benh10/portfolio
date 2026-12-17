@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { TF_ACCENT as ACCENT, TypeWord } from "./TypeWord";
 
@@ -24,6 +25,7 @@ export function TypefaceEasterEgg({
   const [round, setRound] = useState(0);
   const wrap = useRef<HTMLSpanElement | null>(null);
   const card = useRef<HTMLSpanElement | null>(null);
+  const touch = useRef(false);
 
   // keep the card on screen when the words sit near the right edge (phones)
   useLayoutEffect(() => {
@@ -67,11 +69,18 @@ export function TypefaceEasterEgg({
       onPointerEnter={(e) => e.pointerType === "mouse" && show()}
       onPointerLeave={(e) => e.pointerType === "mouse" && hide()}
     >
-      <button
-        type="button"
-        aria-expanded={open}
+      <Link
+        href="/typeface"
         aria-describedby={open ? id : undefined}
-        onClick={() => (open ? hide() : show())}
+        onPointerDown={(e) => (touch.current = e.pointerType !== "mouse")}
+        // Ben Dec 17: the words link to the typeface page. Mouse: hover
+        // previews, click goes. Touch: first tap previews, second tap goes.
+        onClick={(e) => {
+          if (touch.current && !open) {
+            e.preventDefault();
+            show();
+          }
+        }}
         // keyboard focus opens it; a tap's focus must not, or the tap's click
         // would close it again straight away
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && show()}
@@ -83,7 +92,7 @@ export function TypefaceEasterEgg({
       >
         {children}
         <RoofGlyph />
-      </button>
+      </Link>
       {open && (
         <span
           ref={card}
@@ -97,6 +106,14 @@ export function TypefaceEasterEgg({
               {caption}
             </span>
           )}
+          <span className="mt-[0.7em] block text-[0.62em] font-medium text-[#121212]">
+            <span className="[@media(hover:hover)]:hidden">
+              Tap again to see the typeface →
+            </span>
+            <span className="hidden [@media(hover:hover)]:inline">
+              Click to see the typeface →
+            </span>
+          </span>
         </span>
       )}
     </span>
