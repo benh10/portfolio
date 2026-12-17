@@ -122,14 +122,22 @@ export function boardHit(sr: number, v: number) {
 }
 
 const RIM = [163, 461, 883, 1428, 2096];
-/** Deep clunk: the thud into thick steel, its ring muffled by the bracket. */
+/**
+ * Deep clunk: the thud into thick steel, its ring muffled by the bracket.
+ * Ben (Dec 16): quieter and deeper than the first take.
+ */
 export function rimHit(sr: number, v: number) {
   const o = out(sr, 1.0);
-  dum(o, v * 0.8, 150, 0.035);
+  const q = v * 0.6; // quieter
+  dum(o, q * 0.85, 105, 0.045, 0.018);
   modes(
     o,
-    RIM.map((f, i) => [f, (0.07 - i * 0.01) * v, 0.16 / (1 + i * 0.4)]),
+    RIM.slice(0, 3).map((f, i) => [
+      f,
+      (0.045 - i * 0.01) * q,
+      0.12 / (1 + i * 0.4),
+    ]),
   );
-  modes(o, [[105, 0.35 * v, 0.08]]);
-  return { data: o.data, wet: 1 };
+  modes(o, [[78, 0.35 * q, 0.09]]);
+  return { data: o.data, wet: 0.9 };
 }
