@@ -1,12 +1,17 @@
 "use client";
 
 import { Analytics, type BeforeSend } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import type { BeforeSendMiddleware as SpeedBeforeSend } from "@vercel/speed-insights";
 import { track } from "@vercel/analytics";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
  * Site metrics, sent to Vercel Web Analytics.
+ *
+ * Speed (Core Web Vitals, shown as the Real Experience Score on Hobby) comes
+ * from <SpeedInsights />, with the same opt-out and gate paths.
  *
  * Page views come from <Analytics /> (works on the Hobby plan: visits,
  * visitors, pages, referrers, countries, devices). On top of that:
@@ -87,12 +92,18 @@ export function Metrics() {
     };
   }, [pathname]);
 
-  return <Analytics beforeSend={beforeSend} />;
+  return (
+    <>
+      <Analytics beforeSend={beforeSend} />
+      <SpeedInsights beforeSend={speedBeforeSend} />
+    </>
+  );
 }
 
 const NO_TRACK = "bh-notrack";
 
-const beforeSend: BeforeSend = (event) => {
+/** The URL to report for this page, or null to send nothing. */
+function reportUrl(raw: string): string | null {
   try {
     const flag = new URL(location.href).searchParams.get("notrack");
     if (flag === "1") localStorage.setItem(NO_TRACK, "1");
@@ -100,17 +111,25 @@ const beforeSend: BeforeSend = (event) => {
     if (localStorage.getItem(NO_TRACK)) return null;
   } catch {}
   const gate = document.querySelector<HTMLElement>("[data-gate]");
-  if (gate) {
-    const url = new URL(event.url);
-    // "view" | "wrong" for the site lock, "nda-view" | "nda-wrong" for the
-    // engineering pages' NDA lock.
-    const [lock, state] = (gate.dataset.gate ?? "view").includes("-")
-      ? (gate.dataset.gate as string).split("-")
-      : ["", gate.dataset.gate];
-    url.pathname =
-      (lock ? "/gate/" + lock : "/gate") + (state === "wrong" ? "/wrong" : "");
-    url.search = "";
-    return { ...event, url: url.toString() };
-  }
-  return event;
+  if (!gate) return raw;
+  const url = new URL(raw);
+  // "view" | "wrong" for the site lock, "nda-view" | "nda-wrong" for the
+  // engineering pages' NDA lock.
+  const [lock, state] = (gate.dataset.gate ?? "view").includes("-")
+    ? (gate.dataset.gate as string).split("-")
+    : ["", gate.dataset.gate];
+  url.pathname =
+    (lock ? "/gate/" + lock : "/gate") + (state === "wrong" ? "/wrong" : "");
+  url.search = "";
+  return url.toString();
+}
+
+const beforeSend: BeforeSend = (event) => {
+  const url = reportUrl(event.url);
+  return url ? { ...event, url } : null;
+};
+
+const speedBeforeSend: SpeedBeforeSend = (event) => {
+  const url = reportUrl(event.url);
+  return url ? { ...event, url } : null;
 };
