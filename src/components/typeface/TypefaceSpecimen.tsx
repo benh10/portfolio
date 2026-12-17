@@ -225,7 +225,7 @@ function Inspiration() {
   );
 }
 
-/** Ben's final slides: HEY, CALI HOUSE on orange with the black bar, then
+/** Ben's final slides: CALI HOUSE on orange with the black bar, then
  * HELLO on yellow and MID MOD on blue. One grid, one letter size, one
  * padding, so the panels line up. */
 const FINAL_CAP = "clamp(28px, 4.2vw, 64px)";
@@ -239,9 +239,6 @@ function Final() {
       aria-label="Final design"
       className="grid gap-(--bm-gap) md:grid-cols-2"
     >
-      <div className="pb-[max(16px,2vw)] text-ink md:col-span-2">
-        <Lines lines={["HEY"]} replay={`hey${round}`} cap={FINAL_CAP} />
-      </div>
       <div
         className={`${PANEL} border-b-[max(10px,1vw)] border-[#111] text-white md:col-span-2`}
         style={{ background: TF_ORANGE }}
