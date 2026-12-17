@@ -68,20 +68,20 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("projects", -1)}
-          className={`${enter("projects", -1).className ?? ""} imm-px text-(length:--bm-caption) text-ink-secondary`}
+          className={`${enter("projects", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(24px,2.4vw,44px)] md:mr-0 leading-none font-extrabold text-ink`}
         >
           {/* No underline; a small link-out arrow marks the link (Ben Dec 16). */}
           <a
             href="https://www.shillingtoneducation.com"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-[0.3em] transition-opacity hover:opacity-60"
+            className="transition-opacity hover:opacity-60"
           >
             Shillington Brand Case Studies
             <svg
               aria-hidden
               viewBox="0 0 12 12"
-              className="size-[0.7em] shrink-0"
+              className="ml-[0.25em] inline-block size-[0.6em] align-[0.05em]"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.4"
@@ -118,7 +118,7 @@ export function WorkList({
       <div className="flex flex-col gap-[max(12px,1.1vw)]">
         <h2
           {...enter("engineering", -1)}
-          className={`${enter("engineering", -1).className ?? ""} imm-px text-(length:--bm-caption) text-ink-secondary`}
+          className={`${enter("engineering", -1).className ?? ""} imm-px mr-[88px] font-headline text-[clamp(24px,2.4vw,44px)] md:mr-0 leading-none font-extrabold text-ink`}
         >
           Professional Experience
         </h2>

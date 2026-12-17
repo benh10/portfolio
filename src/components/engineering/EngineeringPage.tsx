@@ -38,7 +38,10 @@ export function EngineeringPage({ company }: { company: EngCompany }) {
         {company.sections.map((s) => {
           const v = engVideo(s.video);
           return (
-            <section key={s.video} className="flex flex-col gap-[max(8px,0.7vw)]">
+            <section
+              key={s.video}
+              className="flex flex-col gap-[max(8px,0.7vw)]"
+            >
               <h2 className="imm-pad pt-[max(12px,1.6vw)] text-(length:--bm-bio) leading-tight font-medium">
                 {s.title}
               </h2>
@@ -57,7 +60,10 @@ export function EngineeringPage({ company }: { company: EngCompany }) {
                   {s.note && s.credit && " "}
                   {s.credit &&
                     (s.credit.href ? (
-                      <a href={s.credit.href} className="underline underline-offset-2">
+                      <a
+                        href={s.credit.href}
+                        className="underline underline-offset-2"
+                      >
                         {s.credit.text}
                       </a>
                     ) : (
