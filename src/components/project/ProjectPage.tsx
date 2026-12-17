@@ -88,7 +88,7 @@ function Overview({
   return (
     <section aria-label="Overview" className="flex flex-col gap-(--bm-gap)">
       <div
-        className={`${cols} gap-[20px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(56px,6vw)]`}
+        className={`${cols} gap-[20px] pt-[28px] pb-[20px] md:gap-[max(32px,3.6vw)] md:pt-[max(56px,7vw)] md:pb-[max(36px,3.6vw)]`}
       >
         <h1 className="font-headline text-[clamp(44px,4.8vw,92px)] leading-none font-extrabold uppercase md:col-span-2">
           {project.title}

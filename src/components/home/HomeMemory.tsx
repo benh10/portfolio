@@ -37,7 +37,9 @@ export function useHome() {
 }
 
 /** A link back to whichever home page this visitor came in on. */
-export function HomeLink(props: Omit<React.ComponentProps<typeof Link>, "href">) {
+export function HomeLink(
+  props: Omit<React.ComponentProps<typeof Link>, "href">,
+) {
   const home = useHome();
   return <Link href={home} {...props} />;
 }

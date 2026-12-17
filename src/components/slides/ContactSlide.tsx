@@ -27,9 +27,7 @@ export function ContactSlide({
     <div className="flex flex-col gap-[max(44px,4.4vw)] text-[clamp(18px,1.7vw,32px)] leading-[1.3] font-medium tracking-[-0.02em]">
       <h2 className="sr-only">Contact</h2>
       <div className="flex max-w-[26em] flex-col gap-[1.4em]">
-        <p className="text-ink">
-          {looking ?? LOOKING}
-        </p>
+        <p className="text-ink">{looking ?? LOOKING}</p>
         {aside}
       </div>
       <ul className="flex flex-wrap items-start gap-x-[1em] gap-y-[0.4em]">
