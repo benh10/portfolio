@@ -70,6 +70,27 @@ const NET_LEN = 0.44;
 const NET_BOTTOM_R = 0.6;
 
 type V3 = THREE.Vector3;
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** A soft four-point star for the release glint. */
+function starCanvas() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.18, "rgba(255,250,235,0.85)");
+  r.addColorStop(1, "rgba(255,250,235,0)");
+  g.fillStyle = r;
+  g.beginPath();
+  g.moveTo(32, 2);
+  g.quadraticCurveTo(35, 29, 62, 32);
+  g.quadraticCurveTo(35, 35, 32, 62);
+  g.quadraticCurveTo(29, 35, 2, 32);
+  g.quadraticCurveTo(29, 29, 32, 2);
+  g.fill();
+  return c;
+}
 
 export function createHoops(
   canvas: HTMLCanvasElement,
@@ -772,6 +793,8 @@ export function createHoops(
       .crossVectors(new THREE.Vector3(0, 1, 0), dir)
       .multiplyScalar(opts.reduceMotion ? 0 : -14);
     flying = true;
+    clearTrail();
+    glint.visible = false;
     shotT = 0;
     endT = -1;
     deadT = -1;
@@ -964,10 +987,11 @@ export function createHoops(
       scenery.update(now / 1000);
       grassSway.value = now / 1000;
     }
+    if (hovering && !touchMode) sway();
     updateReticle();
     speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
-    updateArc();
+    updateTrail(now);
     // the fog keeps drifting while the court is open (not with reduced motion)
     if (
       flying ||
@@ -976,7 +1000,8 @@ export function createHoops(
       charge ||
       ambient ||
       hovering ||
-      speakerBusy
+      speakerBusy ||
+      trailBusy
     )
       kick();
     else last = 0;
@@ -1091,7 +1116,8 @@ export function createHoops(
   let lookX = 0; // -1..1 from the mouse's left/right
   let lookY = 0;
   let hovering = false;
-  let charge: { t0: number; p: number; tau: number } | null = null;
+  let charge: { t0: number; p: number; tau: number; peaked: boolean } | null =
+    null;
   let camBase = new THREE.Vector3();
   const releasePower = (tau: number) => 1 + (tau - 0.5) * 0.4;
   // the release window around the top of the jump: tight, a touch wider with
@@ -1099,31 +1125,7 @@ export function createHoops(
   const releaseWindow = () =>
     (0.026 + 0.004 * Math.min(streak, 5)) *
     Math.min(1, Math.max(0.75, 4.2 / Math.hypot(spot.x, spot.z)));
-  const rimScreen = () => {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    const c = new THREE.Vector3(0, RIM_Y, 0).project(camera);
-    // a point on the rim straight to the camera's right, so the size holds
-    // from any angle
-    const right = new THREE.Vector3().setFromMatrixColumn(
-      camera.matrixWorld,
-      0,
-    );
-    const e = new THREE.Vector3(0, RIM_Y, 0)
-      .addScaledVector(right, RIM_R)
-      .project(camera);
-    const x = ((c.x + 1) / 2) * w;
-    const y = ((1 - c.y) / 2) * h;
-    const r = Math.abs(((e.x + 1) / 2) * w - x);
-    return { x, y, inner: Math.max(18, r * 1.35) };
-  };
   let ringTimer = 0;
-  const showRing = (tau: number, state: Ring["state"]) => {
-    const s0 = rimScreen();
-    // 3x the hoop ring at the start, meeting it at the top, then inside it
-    const outer = s0.inner * Math.max(0.2, 1 + 2 * ((0.5 - tau) / 0.5));
-    ev.onRing({ ...s0, outer, state });
-  };
   // --- aiming (Ben, Dec 17: "a little bit of aiming") ----------------------
   // A small reticle sits on the rim's plane under the pointer. It drifts a
   // little on its own (more the farther out you stand, a touch more while
@@ -1174,7 +1176,8 @@ export function createHoops(
     scene.add(reticle);
   }
   const updateReticle = () => {
-    reticle.visible = hovering && !flying && !touchMode;
+    // Ben Dec 17: no reticle; you aim by where you look
+    reticle.visible = false;
     if (!reticle.visible) return;
     const r = aimRight();
     reticle.position
@@ -1182,26 +1185,6 @@ export function createHoops(
       .addScaledVector(r, aimOffset());
     reticle.lookAt(camera.position);
   };
-  const ray = new THREE.Raycaster();
-  const aimFromPointer = (e: PointerEvent) => {
-    const b = canvas.getBoundingClientRect();
-    ray.setFromCamera(
-      new THREE.Vector2(
-        ((e.clientX - b.left) / b.width) * 2 - 1,
-        -((e.clientY - b.top) / b.height) * 2 + 1,
-      ),
-      camera,
-    );
-    const n = new THREE.Vector3(spot.x, 0, spot.z).normalize();
-    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(
-      n,
-      new THREE.Vector3(0, RIM_Y, 0),
-    );
-    const hit = new THREE.Vector3();
-    if (!ray.ray.intersectPlane(plane, hit)) return;
-    aimLat = Math.max(-0.9, Math.min(0.9, hit.dot(aimRight())));
-  };
-  const mouseVelocity = (p: number) => shotVelocity(aimYaw(), releasePower(p));
 
   const arcPts = 9;
   const arcGeo = new THREE.BufferGeometry();
@@ -1226,30 +1209,89 @@ export function createHoops(
     opacity: 0.7,
     depthWrite: false,
   });
+  // the release glint: a small soft star on the ball at the top of the jump
+  const glint = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(starCanvas()),
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  glint.scale.setScalar(0.14);
+  glint.renderOrder = 11;
+  glint.visible = false;
+  scene.add(glint);
+  const glintOffset = () => {
+    const toCam = camera.position.clone().sub(ball.p).normalize();
+    const right = new THREE.Vector3().crossVectors(toCam, UP).normalize();
+    return toCam
+      .multiplyScalar(BALL_R)
+      .addScaledVector(UP, BALL_R * 0.55)
+      .addScaledVector(right, -BALL_R * 0.45);
+  };
+
+  // the trail (Ben, Dec 17): the ball leaves a soft fading line of dots, so
+  // you see your real arc and adjust the next shot
+  const TRAIL_N = 180;
+  const trailGeo = new THREE.BufferGeometry();
+  const trailPos = new Float32Array(TRAIL_N * 3);
+  const trailCol = new Float32Array(TRAIL_N * 4);
+  trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
+  trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 4));
+  trailGeo.setDrawRange(0, 0);
+  const trail = new THREE.Points(
+    trailGeo,
+    new THREE.PointsMaterial({
+      size: 5 * Math.min(window.devicePixelRatio || 1, 2),
+      sizeAttenuation: false,
+      map: new THREE.CanvasTexture(dot),
+      vertexColors: true,
+      transparent: true,
+      alphaTest: 0.01,
+      depthWrite: false,
+    }),
+  );
+  trail.frustumCulled = false;
+  scene.add(trail);
+  const trailPts: { x: number; y: number; z: number; t: number }[] = [];
+  let trailLast = 0;
+  let trailEnd = 0;
+  const clearTrail = () => {
+    trailPts.length = 0;
+    trailEnd = 0;
+  };
+  // true while the trail still needs frames
+  const updateTrail = (now: number) => {
+    if (flying && now - trailLast > 14 && trailPts.length < TRAIL_N) {
+      trailLast = now;
+      trailPts.push({ x: ball.p.x, y: ball.p.y, z: ball.p.z, t: now });
+      trailEnd = now;
+    }
+    const n = trailPts.length;
+    // hold while it flies, then fade out over 1.4 s
+    const fade = flying ? 1 : Math.max(0, 1 - (now - trailEnd) / 1400);
+    for (let i = 0; i < n; i++) {
+      const q = trailPts[i];
+      trailPos.set([q.x, q.y, q.z], i * 3);
+      // the tail is fainter than the head
+      const a = 0.9 * fade * (0.3 + 0.7 * ((i + 1) / n));
+      trailCol.set([1, 1, 1, a], i * 4);
+    }
+    trailGeo.setDrawRange(0, n);
+    trailGeo.attributes.position.needsUpdate = true;
+    trailGeo.attributes.color.needsUpdate = true;
+    trail.visible = n > 0 && fade > 0;
+    if (!trail.visible && !flying) trailPts.length = 0;
+    trailBusy = trail.visible;
+  };
+  let trailBusy = false;
+
   const aimArc = new THREE.Points(arcGeo, arcMat);
   aimArc.frustumCulled = false;
   aimArc.visible = false;
   scene.add(aimArc);
-  const updateArc = () => {
-    aimArc.visible = hovering && !flying && !touchMode;
-    if (!aimArc.visible) return;
-    const v = mouseVelocity(0.5);
-    // the first part of the flight only; judging the rest is the game
-    const flat = Math.hypot(v.x, v.z);
-    const tRim = Math.hypot(ball.p.x, ball.p.z) / Math.max(0.1, flat);
-    const span = tRim * 0.15;
-    const pos = arcGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < arcPts; i++) {
-      const t = (span * (i + 1)) / arcPts;
-      pos.setXYZ(
-        i,
-        ball.p.x + v.x * t,
-        ball.p.y + v.y * t - 0.5 * G * t * t,
-        ball.p.z + v.z * t,
-      );
-    }
-    pos.needsUpdate = true;
-  };
   let touchMode = false;
 
   const onMouseMove = (e: PointerEvent) => {
@@ -1259,18 +1301,23 @@ export function createHoops(
     const r = canvas.getBoundingClientRect();
     lookX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     lookY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    aimLat = lookX * 0.65;
     sway();
-    aimFromPointer(e);
     const overSpeaker = !charge && onSpeakerAt(e);
     speaker.setHover(overSpeaker);
     canvas.style.cursor = overSpeaker ? "pointer" : "none";
     kick();
   };
   // a slight head turn toward the pointer (about a degree and a half)
+  // look to aim (Ben, Dec 17): you face where you shoot. The view turns
+  // with the aim, drift included, so an off-line shot shows as the hoop
+  // sitting off center. Called every frame while you hold the ball.
   const sway = () => {
     if (!opts.sideView || flying) return;
+    const y = camera.position.y;
     placeCamera();
-    camera.rotateY(-lookX * 0.026);
+    if (charge) camera.position.y = y;
+    camera.rotateOnWorldAxis(UP, aimYaw());
     camera.rotateX(-lookY * 0.018);
   };
   const onMouseLeave = () => {
@@ -1283,7 +1330,7 @@ export function createHoops(
     if (flying || charge) return;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    charge = { t0: performance.now(), p: 0, tau: 0 };
+    charge = { t0: performance.now(), p: 0, tau: 0, peaked: false };
     camBase = camera.position.clone();
     kick();
   };
@@ -1297,7 +1344,7 @@ export function createHoops(
       return kick();
     }
     const good = Math.abs(tau - 0.5) <= releaseWindow();
-    showRing(tau, good ? "good" : tau < 0.5 ? "early" : "late");
+    // no rings on screen: the top of the jump is the cue (see chargeTick)
     clearTimeout(ringTimer);
     ringTimer = window.setTimeout(() => ev.onRing(null), 650);
     // a mistimed release also pulls the ball off line a little
@@ -1317,7 +1364,17 @@ export function createHoops(
     ball.p.copy(holdPos()).setY(holdPos().y + lift);
     ballMesh.position.copy(ball.p);
     camera.position.copy(camBase).setY(camBase.y + lift);
-    showRing(charge.tau, "charging");
+    // the cue: a soft glint on the ball right at the top of the jump, and
+    // a breath of air as you get there
+    const w = releaseWindow();
+    const near = Math.exp(-(((charge.tau - 0.5) / (w * 1.6)) ** 2));
+    glint.material.opacity = near;
+    glint.visible = near > 0.02;
+    glint.position.copy(ball.p).add(glintOffset());
+    if (!charge.peaked && charge.tau >= 0.5) {
+      charge.peaked = true;
+      sound.whoosh(0.18);
+    }
     // held all the way down: it goes up anyway, late
     if (charge.tau >= 1) release();
   };

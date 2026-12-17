@@ -348,9 +348,9 @@ function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
         ["Streak", "Every make moves you farther back."],
       ]
     : [
-        ["Aim", "Move the mouse. The small ring on the rim is where you're aiming."],
-        ["Hold", "Press and hold to jump. A ring closes in on the hoop."],
-        ["Release", "Let go as the rings meet. Green means a clean shot."],
+        ["Aim", "Move the mouse to face where you want to shoot."],
+        ["Hold", "Press and hold to jump."],
+        ["Release", "Let go at the top of your jump, as the ball glints."],
       ];
   return (
     <div
