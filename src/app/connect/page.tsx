@@ -37,7 +37,7 @@ export default function ConnectPage() {
                 <div className="text-ink-secondary">
                   <p>
                     Away from the screen, you’ll find me walking my dogs, Archie
-                    and Wyatt, stalking Zillow for mid&#8209;century houses to
+                    and Wyatt, browsing Zillow for mid&#8209;century houses to
                     renovate and playing sports and video games.
                   </p>
                   {/* Ben Dec 17: the hoops line on its own line. */}
