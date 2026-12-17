@@ -7,13 +7,13 @@ type View = "slides" | "grid";
 const KEY = "bh-work-view";
 
 /**
- * Home work views (Ben Dec 15): "slides" (default) shows each project as a
+ * Home work views (Ben Dec 15; grid is the default since Ben Dec 17): "slides" shows each project as a
  * full-width 16:9 slide; the grid icon switches to the two-column grid, the
  * (Ben Dec 15: the index view was removed.)
  * The choice is kept for the visit; switching animates (Ben Dec 15).
  */
 export function WorkView({ children }: { children: React.ReactNode }) {
-  const [view, setView] = useState<View>("slides");
+  const [view, setView] = useState<View>("grid");
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(KEY);
