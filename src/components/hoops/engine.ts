@@ -83,6 +83,8 @@ export function createHoops(
   const scenery = createScenery(renderer, scene);
   if (opts.reduceMotion) scenery.settle();
 
+  const grassSway = { value: 0 };
+
   // --- court: green park asphalt, white lines, a chain-link fence -----------
   const BASE = BOARD_Z - 1.2; // baseline
   const COURT_HALF_W = 7.6;
@@ -262,6 +264,73 @@ export function createHoops(
     strip(px * 2 + 1.1, 1.1, 0, pz);
     for (const side of [-1, 1])
       strip(1.1, FENCE.front - pz, side * px, (FENCE.front + pz) / 2);
+    // tall grass in tufts, painted like the hill's foliage (gold where the
+    // sun catches it, deep green in shadow), swaying a little in the wind.
+    // Kept off the path and away from the fence line.
+    {
+      const tuftGeo = new THREE.PlaneGeometry(1, 1, 1, 3);
+      tuftGeo.translate(0, 0.5, 0);
+      const crossed = mergeCross(tuftGeo);
+      const tuftMat = new THREE.MeshBasicMaterial({
+        map: tuftTexture(),
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+      });
+      tuftMat.onBeforeCompile = (sh) => {
+        sh.uniforms.uSway = grassSway;
+        sh.vertexShader = sh.vertexShader
+          .replace(
+            "#include <common>",
+            "#include <common>\nuniform float uSway;",
+          )
+          .replace(
+            "#include <begin_vertex>",
+            `#include <begin_vertex>
+            #ifdef USE_INSTANCING
+            vec4 wp = instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
+            #else
+            vec4 wp = vec4( 0.0 );
+            #endif
+            float bend = position.y * position.y;
+            transformed.x += sin( uSway * 1.3 + wp.x * 0.7 + wp.z * 0.4 ) * 0.09 * bend;
+            transformed.z += cos( uSway * 0.9 + wp.x * 0.5 ) * 0.04 * bend;`,
+          );
+      };
+      const spots: THREE.Matrix4[] = [];
+      const q = new THREE.Quaternion();
+      const e = new THREE.Euler();
+      const v = new THREE.Vector3();
+      const sc = new THREE.Vector3();
+      const add = (x: number, z: number) => {
+        const h = 0.45 + Math.random() * 0.4;
+        q.setFromEuler(e.set(0, Math.random() * Math.PI, 0));
+        sc.set(
+          h * (1.2 + Math.random() * 0.6),
+          h,
+          h * (1.2 + Math.random() * 0.6),
+        );
+        spots.push(new THREE.Matrix4().compose(v.set(x, -0.02, z), q, sc));
+      };
+      const bandOK = (d: number) => d > 0.35 && (d < 1.0 || d > 2.25);
+      for (let i = 0; i < 900; i++) {
+        const d = Math.random() * VERGE; // distance past the fence
+        if (!bandOK(d)) continue;
+        const r = Math.random();
+        if (r < 0.45)
+          add((Math.random() * 2 - 1) * (FENCE.side + VERGE), FENCE.back - d);
+        else
+          add(
+            (r < 0.725 ? -1 : 1) * (FENCE.side + d),
+            FENCE.back -
+              VERGE +
+              Math.random() * (FENCE.front - FENCE.back + VERGE),
+          );
+      }
+      const tufts = new THREE.InstancedMesh(crossed, tuftMat, spots.length);
+      spots.forEach((m, i) => tufts.setMatrixAt(i, m));
+      tufts.frustumCulled = false;
+      scene.add(tufts);
+    }
     // the slope down, past the grass's edge
     const fall = (w: number, x: number, z: number, yaw: number) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 9), grass);
@@ -756,7 +825,10 @@ export function createHoops(
     }
     chargeTick(now);
     writeNet();
-    if (ambient) scenery.update(now / 1000);
+    if (ambient) {
+      scenery.update(now / 1000);
+      grassSway.value = now / 1000;
+    }
     renderer.render(scene, camera);
     updateArc();
     // the fog keeps drifting while the court is open (not with reduced motion)
@@ -1132,6 +1204,63 @@ function courtTexture() {
   t.anisotropy = 8;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(3, 4);
+  return t;
+}
+
+/** Two planes crossed at right angles, so a tuft reads from any side. */
+function mergeCross(g: THREE.PlaneGeometry) {
+  const b = g.clone().rotateY(Math.PI / 2);
+  const pos = [g, b].flatMap((x) => Array.from(x.attributes.position.array));
+  const uv = [g, b].flatMap((x) => Array.from(x.attributes.uv.array));
+  const n = g.attributes.position.count;
+  const idx = Array.from(g.index!.array);
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  out.setIndex([...idx, ...idx.map((i) => i + n)]);
+  return out;
+}
+
+/**
+ * A tuft of long grass, painted: tapered blades in a few flat greens, the
+ * tips catching gold light like the hill's trees at golden hour.
+ */
+function tuftTexture() {
+  const W = 256;
+  const H = 256;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  const base = ["#3f5236", "#4b5e3b", "#56693f", "#5f7148"];
+  const lit = ["#b4845f", "#c99a5e", "#e4b688", "#8f8a4e"];
+  for (let i = 0; i < 46; i++) {
+    const x0 = W * (0.3 + Math.random() * 0.4);
+    const lean = (Math.random() - 0.5) * W * 0.7;
+    const h = H * (0.55 + Math.random() * 0.43);
+    const w = 5 + Math.random() * 6;
+    const grd = g.createLinearGradient(0, H, 0, H - h);
+    const b = base[i % base.length];
+    grd.addColorStop(0, "#2f3d2b");
+    grd.addColorStop(0.35, b);
+    grd.addColorStop(0.7, b);
+    grd.addColorStop(1, Math.random() < 0.6 ? lit[i % lit.length] : b);
+    g.fillStyle = grd;
+    g.beginPath();
+    g.moveTo(x0 - w, H);
+    g.quadraticCurveTo(
+      x0 - w * 0.6 + lean * 0.3,
+      H - h * 0.6,
+      x0 + lean,
+      H - h,
+    );
+    g.quadraticCurveTo(x0 + w * 0.6 + lean * 0.3, H - h * 0.6, x0 + w, H);
+    g.closePath();
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   return t;
 }
 
