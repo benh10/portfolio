@@ -25,7 +25,11 @@ export function ContactSlide({ aside }: { aside?: React.ReactNode }) {
       </div>
       <ul className="flex flex-wrap items-start gap-x-[1em] gap-y-[0.4em]">
         <li>
-          <CopyEmail email="bholland655@gmail.com" arrow={false} />
+          <CopyEmail
+            email="bholland655@gmail.com"
+            arrow={false}
+            label="Email"
+          />
         </li>
         {LINKS.map((link) => (
           <li key={link.label}>
