@@ -6,6 +6,9 @@ import { CAP, layout, type Part } from "./glyphs";
 export const TF_ACCENT = "#3fb8ae";
 // The orange from Ben's Case Study deck (final design slide).
 export const TF_ORANGE = "#f85a00";
+// The yellow and blue panels from the same deck (HELLO, MID MOD).
+export const TF_YELLOW = "#fda517";
+export const TF_BLUE = "#006bb0";
 
 /**
  * A word set in Ben's Case Study typeface. Each letter builds from its
@@ -127,7 +130,7 @@ function Grid({ letters }: { letters: ReturnType<typeof layout>["letters"] }) {
                 y={0}
                 width={10}
                 height={CAP}
-                fill={TF_ORANGE}
+                fill={TF_BLUE}
                 opacity={0.22}
               />
             ))}
@@ -137,7 +140,7 @@ function Grid({ letters }: { letters: ReturnType<typeof layout>["letters"] }) {
               width={w}
               height={CAP}
               fill="none"
-              stroke={TF_ORANGE}
+              stroke={TF_BLUE}
               strokeOpacity={0.5}
               strokeWidth={1.5}
             />
@@ -148,7 +151,7 @@ function Grid({ letters }: { letters: ReturnType<typeof layout>["letters"] }) {
                 x2={w}
                 y1={y}
                 y2={y}
-                stroke={TF_ORANGE}
+                stroke={TF_BLUE}
                 strokeOpacity={0.5}
                 strokeWidth={1.5}
                 strokeDasharray="6 6"

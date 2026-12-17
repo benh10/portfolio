@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { GLYPHS, layout } from "./glyphs";
-import { TF_ORANGE, TypeWord } from "./TypeWord";
+import { TF_BLUE, TF_ORANGE, TF_YELLOW, TypeWord } from "./TypeWord";
 
 const ALPHABET = Object.keys(GLYPHS).sort();
 const DEMO = ["C", "A", "S", "E", "M", "Y"];
@@ -187,7 +187,8 @@ function Inspiration() {
   );
 }
 
-/** Ben's final slide: HEY, then CALI HOUSE on an orange panel. */
+/** Ben's final slides: HEY, CALI HOUSE on orange with the black bar, then
+ * HELLO on yellow and MID MOD on blue. */
 function Final() {
   const [ref, round] = useInView<HTMLElement>();
   return (
@@ -202,26 +203,43 @@ function Final() {
         <Lines lines={["CALI", "HOUSE"]} replay={`ch${round}`} stagger={90} />
       </div>
       <div className="h-[max(10px,1.1vw)] bg-ink" />
+      <div className="mt-[max(32px,4vw)] grid gap-(--bm-gap) md:grid-cols-2">
+        <div
+          className="flex items-center px-[12%] py-[max(48px,6vw)] text-[#111]"
+          style={{ background: TF_YELLOW }}
+        >
+          <div className="w-full">
+            <Lines lines={["HELLO"]} replay={`he${round}`} stagger={90} />
+          </div>
+        </div>
+        <div
+          className="flex items-center justify-center px-[12%] py-[max(48px,6vw)] text-white"
+          style={{ background: TF_BLUE }}
+        >
+          <div className="w-[62%]">
+            <Lines lines={["MID", "MOD"]} replay={`mm${round}`} stagger={90} />
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
 const BLACK = "#111111";
-// Words the 15 letters can set, in the deck's three colors.
+// Words the 15 letters can set, in the deck's five colors.
 const SPECIMENS: { word: string[]; bg: string; fg: string; wide?: boolean }[] =
   [
-    { word: ["EAMES"], bg: TF_ORANGE, fg: "#ffffff" },
-    { word: ["STAHL"], bg: BLACK, fg: "#ffffff" },
-    { word: ["FLAT", "ROOF"], bg: "#ffffff", fg: BLACK },
-    { word: ["DREAM", "HOUSE"], bg: BLACK, fg: TF_ORANGE, wide: true },
-    { word: ["SOCAL"], bg: "#ffffff", fg: TF_ORANGE },
-    { word: ["MOTEL"], bg: TF_ORANGE, fg: BLACK },
-    { word: ["STAY", "COOL"], bg: BLACK, fg: "#ffffff" },
-    { word: ["HOME"], bg: TF_ORANGE, fg: "#ffffff" },
-    { word: ["SUMMER"], bg: "#ffffff", fg: BLACK, wide: true },
+    { word: ["EAMES"], bg: TF_BLUE, fg: "#ffffff" },
+    { word: ["STAHL"], bg: BLACK, fg: TF_YELLOW },
+    { word: ["FLAT", "ROOF"], bg: TF_YELLOW, fg: BLACK },
+    { word: ["DREAM", "HOUSE"], bg: TF_ORANGE, fg: "#ffffff", wide: true },
+    { word: ["SOCAL"], bg: "#ffffff", fg: TF_BLUE },
+    { word: ["MOTEL"], bg: TF_YELLOW, fg: TF_BLUE },
+    { word: ["STAY", "COOL"], bg: TF_BLUE, fg: TF_YELLOW },
+    { word: ["HOME"], bg: BLACK, fg: TF_ORANGE },
+    { word: ["SUMMER"], bg: TF_YELLOW, fg: TF_ORANGE, wide: true },
     { word: ["CHAIR"], bg: TF_ORANGE, fg: BLACK },
   ];
-
 /** Example words, each tile building as it scrolls in. */
 function Specimens() {
   return (
@@ -301,7 +319,7 @@ function Tester() {
         onChange={(e) => setText(e.target.value.slice(0, 14))}
         aria-label="Type a word in Case Study"
         className="w-full max-w-[28ch] border-b border-hairline bg-transparent pb-2 text-(length:--bm-bio) text-ink uppercase outline-none focus:border-ink"
-        style={{ caretColor: TF_ORANGE }}
+        style={{ caretColor: TF_BLUE }}
       />
       <div className="text-ink">
         <TypeWord word={text || " "} build={false} missing />
