@@ -12,7 +12,7 @@ import { HoopsEasterEgg } from "@/components/hoops/HoopsEasterEgg";
 import { TypefaceEasterEgg } from "@/components/typeface/TypefaceEasterEgg";
 
 export const metadata: Metadata = {
-  title: "Contact · Ben Holland",
+  title: "About · Ben Holland",
   description: "Ben Holland, a design engineer in San Francisco.",
 };
 
