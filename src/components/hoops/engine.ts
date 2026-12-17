@@ -481,8 +481,8 @@ export function createHoops(
 
   // --- the speaker: sits on the court left of the post, plays Ben's playlist
   const speaker = createSpeaker();
-  speaker.group.position.set(-1.25, speaker.group.position.y, -0.55);
-  speaker.group.rotation.y = 0.35;
+  speaker.group.position.set(-0.42, speaker.group.position.y, -1.45);
+  speaker.group.rotation.y = 0.2;
   scene.add(speaker.group);
   let music = false;
   let speakerBusy = false;
