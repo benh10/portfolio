@@ -431,3 +431,50 @@
     transform: scaleX(1);
   }
 }
+
+/* A photographed object that is a link (SceneLink): on hover a copy of it
+   lifts off the turf, growing a little with a deeper shadow under it.
+   The sticker leans like the SoccerFours bars (slant 0.211 ~ 12deg). */
+.scene-link .scene-lift {
+  opacity: 0;
+  transition:
+    opacity 120ms linear,
+    scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 0 0 rgb(0 0 0 / 0);
+}
+.scene-link:hover .scene-lift,
+.scene-link:focus-visible .scene-lift {
+  opacity: 1;
+  scale: 1.06;
+  translate: 0 -2.5%;
+  box-shadow: 0 1.6vw 2.2vw -0.4vw rgb(0 0 0 / 0.6);
+}
+.scene-link:focus-visible {
+  outline: none;
+}
+.scene-link:focus-visible .scene-sticker {
+  outline: 2px solid #f5f0e6;
+  outline-offset: 2px;
+}
+.scene-sticker {
+  transform: skewX(-12deg) rotate(-2deg);
+  transform-origin: left center;
+  box-shadow: 0 0.25vw 0.5vw rgb(0 0 0 / 0.45);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scene-link:hover .scene-sticker {
+  transform: skewX(-12deg) rotate(-2deg) translate(0.3em, 0.15em);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-link .scene-lift,
+  .scene-sticker {
+    transition: none;
+  }
+  .scene-link:hover .scene-lift,
+  .scene-link:focus-visible .scene-lift {
+    scale: 1;
+    translate: 0 0;
+  }
+}

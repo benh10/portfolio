@@ -12,6 +12,7 @@
  */
 
 import { asset, assetSrc } from "./assets";
+import type { SceneLinkSpec } from "@/components/project/SceneLink";
 
 export type Img = {
   src: string;
@@ -76,6 +77,9 @@ export type ProjectSlide =
       /** A silent looping video that plays in place of the image, which
        *  becomes its poster (Ben Dec 16: SPIL hall loop). */
       video?: string;
+      /** A real object in the photo that is also a link (Ben Dec 17: the
+       *  House Rules phone opens the playlist). */
+      link?: SceneLinkSpec;
       /** An animated overlay drawn in code over the image (Ben Dec 16:
        *  the SF closer badge plays like the deck). */
       badge?: "soccer-fours";
@@ -225,6 +229,17 @@ export const PROJECTS: Project[] = [
         ),
         // The phone cycles the three playlists (Ben Dec 16); the still is the poster.
         video: assetSrc("soccer-fours/house-rules-loop"),
+        // The phone is the link to the playlist, done as a real object
+        // rather than a button (Ben Dec 17). Box measured on the loop's
+        // 2560 x 1440 frame. Warm Up is the real playlist that's live.
+        link: {
+          href: "https://open.spotify.com/playlist/2o3dYpxTl7LxMK8K6pLWaB",
+          label: "Listen to the Soccer Fours Warm Up playlist on Spotify",
+          sticker: "Listen",
+          box: [64.1, 39.1, 8.2, 24.8],
+          rotate: 4,
+          radius: 16,
+        },
       } as ProjectSlide,
       shot(
         "Identity · Color",

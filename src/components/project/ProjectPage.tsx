@@ -9,6 +9,7 @@ import { StoriesRibbon } from "@/components/project/StoriesRibbon";
 import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
 import { LoopVideo } from "@/components/project/LoopVideo";
+import { SceneLink, type SceneLinkSpec } from "@/components/project/SceneLink";
 
 /**
  * A case study in one column (Ben Dec 15): a quiet concept image first,
@@ -220,7 +221,7 @@ function SectionBody({
           ) : slide.motion === "ps-app" ? (
             <PsAppLoop alt={slide.image.alt} />
           ) : slide.video ? (
-            <Loop src={slide.video} image={slide.image} />
+            <Loop src={slide.video} image={slide.image} link={slide.link} />
           ) : (
             <Picture image={slide.image} sizes={FULL} />
           )}
@@ -301,14 +302,23 @@ function Picture({
  * A silent loop that plays as soon as the page opens (Ben Dec 16), with the
  * image as its poster. Phones crop it to 4:3 like the other wide images.
  */
-function Loop({ src, image }: { src: string; image: Img }) {
+function Loop({
+  src,
+  image,
+  link,
+}: {
+  src: string;
+  image: Img;
+  link?: SceneLinkSpec;
+}) {
   // phone: false keeps the whole frame on phones (e.g. the SF closer logo).
   const whole = image.phone === false;
   return (
     <div
-      className={
-        whole ? undefined : "max-md:aspect-[4/3] max-md:overflow-hidden"
-      }
+      data-scene={link ? "" : undefined}
+      className={`${link ? "relative" : ""} ${
+        whole ? "" : "max-md:aspect-[4/3] max-md:overflow-hidden"
+      }`}
     >
       <LoopVideo
         src={src}
@@ -319,6 +329,14 @@ function Loop({ src, image }: { src: string; image: Img }) {
         className={`block h-auto w-full ${whole ? "" : "max-md:h-full max-md:object-cover"}`}
         style={{ objectPosition: image.phone || "center" }}
       />
+      {link && (
+        <SceneLink
+          link={link}
+          video={src}
+          poster={image.src}
+          cropped={!whole}
+        />
+      )}
     </div>
   );
 }
