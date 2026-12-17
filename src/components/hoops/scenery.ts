@@ -420,8 +420,6 @@ function clearBoardAndGooseneck() {
   bar(w, t, 0, bottom + h - t / 2);
   bar(t, h, -w / 2 + t / 2, cy);
   bar(t, h, w / 2 - t / 2, cy);
-  bar(t * 0.8, h, 0, cy);
-  bar(w, t * 0.8, 0, cy + 0.1);
   // the inner box over the rim
   const bx = 0.62, byB = 3.07, byT = 3.55;
   bar(bx, t * 0.7, 0, byB);
