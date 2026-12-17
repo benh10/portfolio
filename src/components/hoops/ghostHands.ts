@@ -157,6 +157,8 @@ function celMaterials() {
   const fade = `float s = dot(vW - uWrist, uDir);
         float a = smoothstep(-0.005, 0.04, s) * uAlpha;`;
   const head = `#include <common>
+        #define HAND_ALPHA 0.6
+        #define EDGE_ALPHA 0.75
         varying vec3 vW; varying vec3 vN;
         uniform vec3 uWrist; uniform vec3 uDir; uniform float uAlpha;
         uniform vec3 uLit; uniform vec3 uMid; uniform vec3 uShade;`;
@@ -178,7 +180,7 @@ function celMaterials() {
         float l = dot(N, normalize(vec3(0.35, 1.0, 0.45)));
         vec3 col = l > 0.35 ? uLit : l > -0.15 ? uMid : uShade;
         ${fade}
-        gl_FragColor = vec4(col, a);`,
+        gl_FragColor = vec4(col, a * HAND_ALPHA);`,
       );
   };
 
@@ -204,10 +206,16 @@ function celMaterials() {
         // starts later than the body's fade, so the open wrist never shows
         // the inside of the outline
         float s = dot(vW - uWrist, uDir);
-        gl_FragColor.a *= smoothstep(0.03, 0.06, s) * uAlpha;`,
+        gl_FragColor.a *= smoothstep(0.03, 0.06, s) * uAlpha * EDGE_ALPHA;`,
       );
   };
-  return { body, ink, uniforms };
+  // drawn with the see-through things (after the ball), color off
+  const depthOnly = new THREE.MeshBasicMaterial({
+    colorWrite: false,
+    transparent: true,
+    side: THREE.DoubleSide,
+  });
+  return { body, ink, depthOnly, uniforms };
 }
 
 export async function loadGhostHands(base = "/hoops/hands/") {
@@ -225,7 +233,7 @@ export async function loadGhostHands(base = "/hoops/hands/") {
 function makeHand(scene: THREE.Object3D, side: "left" | "right"): GhostHand {
   const root = new THREE.Group();
   root.add(scene);
-  const { body, ink, uniforms } = celMaterials();
+  const { body, ink, depthOnly, uniforms } = celMaterials();
   const skinned: THREE.SkinnedMesh[] = [];
   scene.traverse((o) => {
     if ((o as THREE.SkinnedMesh).isSkinnedMesh)
@@ -240,6 +248,13 @@ function makeHand(scene: THREE.Object3D, side: "left" | "right"): GhostHand {
     edge.frustumCulled = false;
     edge.renderOrder = 5;
     mesh.parent!.add(edge);
+    // see-through hands (Ben: less prominent): a depth-only pass first, so
+    // only the nearest surface draws and fingers never stack up inside
+    const depth = new THREE.SkinnedMesh(mesh.geometry, depthOnly);
+    depth.bind(mesh.skeleton, mesh.bindMatrix);
+    depth.frustumCulled = false;
+    depth.renderOrder = 4;
+    mesh.parent!.add(depth);
   }
   const get = (n: string): Joint => {
     const o = scene.getObjectByName(n)!;
