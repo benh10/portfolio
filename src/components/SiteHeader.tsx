@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useHome } from "@/components/home/HomeMemory";
 
-// Work is the home grid; Connect is the bio + contact page (Ben Dec 16).
+// Work is the home grid; Contact is the bio + contact page (Ben Dec 16).
 const NAV = [
   { label: "Work", href: (home: string) => home },
-  { label: "Connect", href: () => "/connect" },
+  { label: "Contact", href: () => "/contact" },
 ];
 
 /**
  * The site bar (Ben Dec 15, latest): always visible, floating over the page
  * and minimal: just the name on the left (back to whichever home page this
- * visitor came in on) and Work / Connect on the right, on a
+ * visitor came in on) and Work / Contact on the right, on a
  * translucent paper backdrop.
  */
 export function SiteHeader() {
