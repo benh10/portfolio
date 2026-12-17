@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 };
 
 // Connect (Ben Dec 16: About and Contact as one page). Hierarchy (Ben Dec
-// 16, 10:52 PM): Hello!, then what I'm looking for in white with the links
-// right under it, then the personal line in grey. /about redirects here.
+// 16, option M): Hello!, then what I'm looking for in white, the personal
+// line in grey under it, then the links in a row. /about redirects here.
 export default function ConnectPage() {
   return (
     <>
@@ -29,18 +29,18 @@ export default function ConnectPage() {
             style={{ "--delay": "0.2s" } as React.CSSProperties}
             className="load-in bm-text scroll-mt-6"
           >
-            <ContactSlide />
+            {/* Ben's own words (Dec 16), grey under the white role line. */}
+            <ContactSlide
+              aside={
+                <p className="text-ink-secondary">
+                  Away from the screen, you’ll find me walking my dogs, Archie
+                  and Wyatt, stalking Zillow for mid&#8209;century houses to
+                  renovate and playing sports and video games. I also shoot
+                  hoops every day; it’s my version of meditation.
+                </p>
+              }
+            />
           </div>
-          {/* Ben's own words (Dec 16), grey under the white role line. */}
-          <p
-            style={{ "--delay": "0.3s" } as React.CSSProperties}
-            className="load-in max-w-[24em] text-[clamp(18px,1.7vw,32px)] leading-[1.15] font-medium tracking-[-0.02em] text-ink-secondary"
-          >
-            Away from the screen, you’ll find me walking my dogs, Archie and
-            Wyatt, stalking Zillow for mid&#8209;century houses to renovate and
-            playing sports and video games. I also shoot hoops every day; it’s
-            my version of meditation.
-          </p>
         </section>
       </main>
     </>
