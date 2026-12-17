@@ -5,32 +5,32 @@
     "h": 626
   },
   "engineering/meta/instagram-web": {
-    "src": "/work/engineering/meta/instagram-web.0f9e8119.mp4",
+    "src": "/work/engineering/meta/instagram-web.715f4e4c.mp4",
     "w": 3840,
     "h": 2160
   },
   "engineering/meta/instagram-web-poster": {
-    "src": "/work/engineering/meta/instagram-web-poster.a47b4a3b.webp",
+    "src": "/work/engineering/meta/instagram-web-poster.8eb961f4.webp",
     "w": 3840,
     "h": 2160
   },
   "engineering/meta/qr-restore": {
-    "src": "/work/engineering/meta/qr-restore.c0a3c815.mp4",
+    "src": "/work/engineering/meta/qr-restore.e8152754.mp4",
     "w": 3840,
     "h": 2160
   },
   "engineering/meta/qr-restore-poster": {
-    "src": "/work/engineering/meta/qr-restore-poster.ebab0c86.webp",
+    "src": "/work/engineering/meta/qr-restore-poster.dd40f45f.webp",
     "w": 3840,
     "h": 2160
   },
   "engineering/meta/safer-dms": {
-    "src": "/work/engineering/meta/safer-dms.d6871ad5.mp4",
+    "src": "/work/engineering/meta/safer-dms.497f37f5.mp4",
     "w": 3840,
     "h": 2160
   },
   "engineering/meta/safer-dms-poster": {
-    "src": "/work/engineering/meta/safer-dms-poster.49a20dd6.webp",
+    "src": "/work/engineering/meta/safer-dms-poster.7714b34d.webp",
     "w": 3840,
     "h": 2160
   },
@@ -38,6 +38,26 @@
     "src": "/work/engineering/oculus.55ff0d08.webp",
     "w": 3840,
     "h": 2160
+  },
+  "engineering/oculus/quill-adventurers": {
+    "src": "/work/engineering/oculus/quill-adventurers.b50de184.mp4",
+    "w": 1920,
+    "h": 1080
+  },
+  "engineering/oculus/quill-adventurers-poster": {
+    "src": "/work/engineering/oculus/quill-adventurers-poster.43315c65.webp",
+    "w": 1920,
+    "h": 1080
+  },
+  "engineering/oculus/venice-360": {
+    "src": "/work/engineering/oculus/venice-360.fb438db3.mp4",
+    "w": 1920,
+    "h": 1080
+  },
+  "engineering/oculus/venice-360-poster": {
+    "src": "/work/engineering/oculus/venice-360-poster.95a1b775.webp",
+    "w": 1920,
+    "h": 1080
   },
   "engineering/roblox": {
     "src": "/work/engineering/roblox.fa6ff5dc.webp",

@@ -76,6 +76,29 @@ export const ENG_COMPANIES: EngCompany[] = [
       { title: "Instagram web", video: "engineering/meta/instagram-web" },
     ],
   },
+  {
+    slug: "oculus",
+    name: "Oculus",
+    years: "2018–2021",
+    role: "Front End Engineer",
+    color: "#000000",
+    ink: "#ffffff",
+    roleOpacity: 0.5,
+    sections: [
+      {
+        title: "Quill art in Oculus TV",
+        video: "engineering/oculus/quill-adventurers",
+        credit: {
+          text: "Quill art: Adventurers at Rest by Nick Ladd (CC BY 4.0)",
+          href: "https://sketchfab.com/3d-models/quill-adventurers-at-rest-ad346009f1654a968784d67acf52eac8",
+        },
+      },
+      {
+        title: "Immersive video",
+        video: "engineering/oculus/venice-360",
+      },
+    ],
+  },
 ];
 
 export function engCompany(slug: string) {
