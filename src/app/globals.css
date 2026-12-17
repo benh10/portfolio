@@ -597,3 +597,76 @@
     display: none;
   }
 }
+
+/* Connect page typeface easter egg (Ben Dec 17): the card rises, then each
+   letter of the word builds from its parts, walls up first, roofs and
+   floors sliding on from the right. */
+.tf-card {
+  animation: tf-card 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tf-wall {
+  animation: tf-wall 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tf-strut {
+  animation: tf-fade 380ms ease-out both;
+}
+.tf-plane {
+  animation: tf-plane 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tf-card {
+  from { opacity: 0; transform: translateY(0.4em); }
+}
+@keyframes tf-wall {
+  from { transform: scaleY(0); }
+}
+@keyframes tf-plane {
+  from { opacity: 0; transform: translateX(60px); }
+}
+@keyframes tf-fade {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-card, .tf-wall, .tf-strut, .tf-plane { animation: none; }
+}
+
+/* The Case Study typeface page uses Ben's deck palette in either theme. */
+:root .tf-page,
+:root:not([data-theme="light"]) .tf-page {
+  --color-page: #ffffff;
+  --color-ink: #111111;
+  --color-ink-secondary: #1111119e;
+  --color-ink-tertiary: #11111152;
+  --color-hairline: #11111126;
+  --color-strong: #111111;
+}
+
+/* Ben Dec 17: the Connect easter eggs' dotted underline slowly marches,
+   a little movement to invite a hover; quicker while hovered. */
+.peek-dots {
+  background-image: radial-gradient(
+    circle,
+    var(--dot) 0.055em,
+    transparent 0.065em
+  );
+  background-size: 0.28em 0.16em;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  padding-bottom: 0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: peek-march 2.4s linear infinite;
+}
+.peek-dots:hover,
+.peek-dots:focus-visible {
+  animation-duration: 0.7s;
+}
+@keyframes peek-march {
+  to {
+    background-position: 0.28em 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek-dots {
+    animation: none;
+  }
+}
