@@ -21,7 +21,7 @@ export const ENGINEERING = [
   },
   {
     name: "Oculus",
-    summary: "Web apps and watching together in VR.",
+    summary: "TV, movies and immersive media in VR.",
     src: assetSrc("engineering/oculus"),
   },
 ];
