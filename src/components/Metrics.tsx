@@ -12,7 +12,12 @@ import { useEffect } from "react";
  * visitors, pages, referrers, countries, devices). On top of that:
  * - Funnel: the password gate is a rewrite, so the browser keeps the page's
  *   own URL. beforeSend reports gate views as "/gate" (and a wrong password
- *   as "/gate/wrong"), so the dashboard can read gate -> unlocked pages.
+ *   as "/gate/wrong"), and the engineering pages' NDA lock as "/gate/nda"
+ *   and "/gate/nda/wrong", so page views read gate -> unlocked pages.
+ * - Outbound clicks: any link to another site without its own data-track
+ *   sends "Outbound click" with { host }.
+ * - Hoops: closing the hidden game sends "Hoops played" with
+ *   { shots, made } (HoopsGame.tsx).
  * - Opt out: open any page with ?notrack=1 once to stop counting this
  *   browser (?notrack=0 turns it back on).
  * - Clicks: any element with `data-track="<event>"` sends that event when
@@ -29,10 +34,17 @@ export function Metrics() {
   // One click listener for the whole site.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const el = (e.target as Element | null)?.closest<HTMLElement>(
-        "[data-track]",
-      );
-      if (!el) return;
+      const target = e.target as Element | null;
+      const el = target?.closest<HTMLElement>("[data-track]");
+      if (!el) {
+        // Any link to another site, e.g. a scene link, a video credit or
+        // Shillington: "Outbound click" with the site's host name.
+        const a = target?.closest<HTMLAnchorElement>("a[href]");
+        if (a && /^https?:$/.test(a.protocol) && a.host !== location.host) {
+          track("Outbound click", { host: a.hostname.replace(/^www\./, "") });
+        }
+        return;
+      }
       const data: Record<string, string> = {};
       for (const [key, value] of Object.entries(el.dataset)) {
         if (key.startsWith("track") && key !== "track" && value) {
@@ -90,7 +102,13 @@ const beforeSend: BeforeSend = (event) => {
   const gate = document.querySelector<HTMLElement>("[data-gate]");
   if (gate) {
     const url = new URL(event.url);
-    url.pathname = gate.dataset.gate === "wrong" ? "/gate/wrong" : "/gate";
+    // "view" | "wrong" for the site lock, "nda-view" | "nda-wrong" for the
+    // engineering pages' NDA lock.
+    const [lock, state] = (gate.dataset.gate ?? "view").includes("-")
+      ? (gate.dataset.gate as string).split("-")
+      : ["", gate.dataset.gate];
+    url.pathname =
+      (lock ? "/gate/" + lock : "/gate") + (state === "wrong" ? "/wrong" : "");
     url.search = "";
     return { ...event, url: url.toString() };
   }
