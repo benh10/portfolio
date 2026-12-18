@@ -27,6 +27,9 @@ export type HoopsEvents = {
   onRing: (r: Ring | null) => void;
   /** The speaker on the court was clicked or tapped. */
   onSpeaker: () => void;
+  /** Where the top of the speaker is on screen, in canvas pixels, for the
+   * "press M" hint above it; null when it is out of view. */
+  onSpeakerSpot?: (p: { x: number; y: number } | null) => void;
 };
 
 /**
@@ -598,6 +601,26 @@ export function createHoops(
   };
   let speakerBusy = false;
   const speakerRay = new THREE.Raycaster();
+  // the top of the speaker, projected to the canvas, for the hint above it
+  const speakerTop = new THREE.Vector3();
+  const spotV = new THREE.Vector3();
+  const spotBox = new THREE.Box3();
+  let lastSpot = "";
+  const placeSpeakerSpot = () => {
+    if (!ev.onSpeakerSpot) return;
+    spotBox.setFromObject(speaker.group).getCenter(speakerTop);
+    speakerTop.y = spotBox.max.y;
+    spotV.copy(speakerTop).project(camera);
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const on = spotV.z < 1 && Math.abs(spotV.x) < 1 && Math.abs(spotV.y) < 1;
+    const x = Math.round(((spotV.x + 1) / 2) * w);
+    const y = Math.round(((1 - spotV.y) / 2) * h);
+    const key = on ? `${x},${y}` : "off";
+    if (key === lastSpot) return;
+    lastSpot = key;
+    ev.onSpeakerSpot(on ? { x, y } : null);
+  };
   const onSpeakerAt = (e: PointerEvent) => {
     const b = canvas.getBoundingClientRect();
     speakerRay.setFromCamera(
@@ -1101,6 +1124,7 @@ export function createHoops(
     updateReticle();
     speakerBusy = speaker.update(now, music);
     renderer.render(scene, camera);
+    placeSpeakerSpot();
     adapt(dt);
     // the fog keeps drifting while the court is open (not with reduced motion)
     if (

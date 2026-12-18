@@ -49,6 +49,9 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   // player loads hidden so that press plays right away.
   const [radio, setRadio] = useState<"open" | "tucked">("tucked");
   const [musicOn, setMusicOn] = useState(false);
+  // Ben Dec 18: a hint above the speaker on the court, "Press M to play",
+  // moved straight on the DOM as the view changes (no re-render per frame)
+  const speakerHint = useRef<HTMLParagraphElement>(null);
   // now playing (Ben, Dec 17): the song's title and cover, from Spotify's
   // public oEmbed for the track the player reports
   const [song, setSong] = useState<{
@@ -220,6 +223,12 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           },
           onRing: setRing,
           onSpeaker: () => musicToggle.current?.(),
+          onSpeakerSpot: (p) => {
+            const el = speakerHint.current;
+            if (!el) return;
+            el.style.visibility = p ? "" : "hidden";
+            if (p) el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+          },
         },
         {
           muted: mutedRef.current,
@@ -405,6 +414,26 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
       {loaded && nux && !started && (
         <HowToPlay touch={touch} onDone={closeNux} />
       )}
+      <p
+        ref={speakerHint}
+        aria-hidden
+        style={{ visibility: "hidden" }}
+        className={`pointer-events-none absolute top-0 left-0 transition-opacity duration-300 motion-reduce:transition-none ${loaded && !musicOn && !(nux && !started) ? "opacity-100" : "opacity-0"}`}
+      >
+        <span className="absolute bottom-[12px] left-0 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1.5 text-[13px] whitespace-nowrap text-white shadow-lg backdrop-blur-md">
+          {touch ? (
+            "Tap to play music"
+          ) : (
+            <>
+              Press{" "}
+              <kbd className="rounded-md bg-white/20 px-1.5 py-0.5 font-sans text-[12px] font-semibold">
+                M
+              </kbd>{" "}
+              to play
+            </>
+          )}
+        </span>
+      </p>
       {call && (
         <p
           key={call.n}
