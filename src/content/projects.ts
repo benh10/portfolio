@@ -20,8 +20,8 @@ export type Img = {
   h: number;
   alt: string;
   /**
-   * Phones crop wide full-width images to 4:3 (Ben Dec 15). Where to keep
-   * (CSS object-position, default "center"), or false to show it whole.
+   * Old phone-crop hint (Ben Dec 15). Unused since Dec 18: phones show
+   * every image whole.
    */
   phone?: string | false;
 };
