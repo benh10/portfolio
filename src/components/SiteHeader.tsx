@@ -18,7 +18,7 @@ const NAV = [
 export function SiteHeader() {
   const home = useHome();
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] pt-[calc(max(12px,1vw)+env(safe-area-inset-top))] text-ink backdrop-blur-md">
+    <header className="relative top-0 z-40 md:sticky flex items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] pt-[calc(max(12px,1vw)+env(safe-area-inset-top))] text-ink backdrop-blur-md">
       <Link
         href={home}
         className="font-headline text-[24px] leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
