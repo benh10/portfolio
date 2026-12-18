@@ -1164,6 +1164,9 @@ export function createHoops(
     // keep the hoop and ball in frame on tall phones
     camera.fov = w / h < 0.8 ? 64 : opts.sideView ? 54 : 44;
     camera.updateProjectionMatrix();
+    scenery.fit(
+      2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect),
+    );
     kick();
   };
 
