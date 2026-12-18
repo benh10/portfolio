@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { AiPrompt } from "@/content/ai-credits";
 
 const STAR =
@@ -118,6 +119,17 @@ export function AiTag({
                 </button>
               </header>
               <div className="flex flex-1 flex-col gap-[36px] overflow-y-auto px-[20px] py-[22px] md:px-[28px]">
+                {/* Ben Dec 18: a note on top of every prompt, linking to the
+                    AI statement. */}
+                <p className="rounded-[4px] border border-ai/40 bg-ai/[0.08] px-[12px] py-[10px] text-[14px] leading-[1.45]">
+                  AI stand-in · art direction by Ben.{" "}
+                  <Link
+                    href="/ai"
+                    className="font-medium underline decoration-ai underline-offset-[3px]"
+                  >
+                    How I use AI and my process →
+                  </Link>
+                </p>
                 {credits.map((c) => (
                   <Credit
                     key={c.title}
