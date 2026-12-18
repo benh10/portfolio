@@ -38,8 +38,7 @@ export default function AiPage() {
           graphic design intensive, where each brief ran on a tight deadline
           with no budget for photo shoots. I used AI-generated imagery as
           stand-ins to express my art direction, and I directed, selected,
-          retouched and composited each image. The concepts, identities,
-          typography, layouts, illustration and code are my own.
+          retouched and composited each image.
         </p>
         <section
           aria-label="Every AI image"
