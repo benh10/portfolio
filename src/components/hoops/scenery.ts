@@ -151,10 +151,17 @@ export function createScenery(
   const ASPECT = 992 / 396; // the loops' width / height (all three are 3328x1328, same ratio)
   const arcLen = R * SPAN;
   const bottom = -R * Math.tan(THREE.MathUtils.degToRad(15));
+  // Ben, Dec 17: the loop's top edge showed as a curved band across the sky
+  // (the dome there is lighter than the loop's own sky). So the cylinder
+  // now runs on up to 65 degrees: above the loop it carries the loop's own
+  // top-edge sky color, softly, and only melts into the dome near the
+  // zenith, where the dome matches it.
+  const loopH = arcLen / ASPECT;
+  const totalH = R * Math.tan(THREE.MathUtils.degToRad(65)) - bottom;
   const hillsGeo = new THREE.CylinderGeometry(
     R,
     R,
-    arcLen / ASPECT,
+    totalH,
     64,
     1,
     true,
@@ -176,25 +183,37 @@ export function createScenery(
   hillsMat.onBeforeCompile = (sh) => {
     sh.uniforms.uSway = sway;
     sh.uniforms.uHaze = hazeU;
+    sh.uniforms.uK = { value: totalH / loopH };
     sh.fragmentShader = sh.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform float uSway;\nuniform vec3 uHaze;",
+        "#include <common>\nuniform float uSway;\nuniform vec3 uHaze;\nuniform float uK;",
       )
       .replace(
         "#include <map_fragment>",
-        `vec4 base = texture2D( map, vMapUv );
+        `float vv = vMapUv.y * uK; // 0..1 over the loop, more above it
+        vec2 luv = vec2( vMapUv.x, min( vv, 1.0 ) );
+        vec4 base = texture2D( map, luv );
         float lum = dot( base.rgb, vec3( 0.3, 0.59, 0.11 ) );
         float leafy = smoothstep( 0.42, 0.18, lum )
           * smoothstep( -0.02, 0.05, max( base.g, base.r * 0.8 ) - base.b );
         vec2 w = vec2(
           sin( uSway * 1.1 + vMapUv.y * 90.0 + vMapUv.x * 40.0 ),
           cos( uSway * 0.8 + vMapUv.x * 70.0 )
-        ) * vec2( 0.0007, 0.0012 ) * leafy * ( 1.0 - vMapUv.y );
-        vec4 sampledDiffuseColor = texture2D( map, vMapUv + w );
+        ) * vec2( 0.0007, 0.0012 ) * leafy * ( 1.0 - luv.y );
+        vec4 sampledDiffuseColor = texture2D( map, luv + w );
+        // the sky above the loop: its own top edge, blurred wide
+        vec3 cap = vec3( 0.0 );
+        for ( int i = -4; i <= 4; i++ ) {
+          cap += texture2D( map, vec2( vMapUv.x + float( i ) * 0.02, 0.97 ) ).rgb;
+          cap += texture2D( map, vec2( vMapUv.x + float( i ) * 0.02, 0.92 ) ).rgb;
+        }
+        cap /= 18.0;
+        sampledDiffuseColor.rgb = mix(
+          sampledDiffuseColor.rgb, cap, smoothstep( 0.9, 1.0, vv ) );
         diffuseColor *= sampledDiffuseColor;
-        // the loop's sky melts into the dome at the top edge
-        diffuseColor.a *= smoothstep( 1.0, 0.95, vMapUv.y );
+        // well above the loop it melts into the dome, which matches it there
+        diffuseColor.a *= 1.0 - smoothstep( 1.0, uK * 0.92, vv );
         // and at the far left and right, so no edge ever shows
         float ex = fract( vMapUv.x );
         diffuseColor.a *= smoothstep( 0.0, 0.06, ex ) * smoothstep( 1.0, 0.94, ex );
@@ -203,7 +222,7 @@ export function createScenery(
       );
   };
   const hills = new THREE.Mesh(hillsGeo, hillsMat);
-  hills.position.y = bottom + arcLen / ASPECT / 2;
+  hills.position.y = bottom + totalH / 2;
   hills.renderOrder = -1;
   const backdrop = new THREE.Group();
   backdrop.add(hills);

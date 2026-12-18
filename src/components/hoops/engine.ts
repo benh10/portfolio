@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createSound } from "./sound";
+import { createMusic, type MusicState } from "./music";
 import { createSpeaker } from "./speaker";
 import { plantVerge } from "./flora";
 import {
@@ -27,6 +28,8 @@ export type HoopsEvents = {
   onRing: (r: Ring | null) => void;
   /** The speaker on the court was clicked or tapped. */
   onSpeaker: () => void;
+  /** The lo-fi mix started, paused or moved on to the next track. */
+  onMusic: (s: MusicState) => void;
 };
 
 /**
@@ -50,8 +53,8 @@ export type Hoops = {
   /** Start over: streak back to zero, back on the first spot (R key). */
   reset: () => void;
   setMuted: (m: boolean) => void;
-  /** Music is playing on the speaker (animates it, ducks the ambience). */
-  setMusic: (playing: boolean) => void;
+  /** Play or pause the lo-fi mix on the speaker (from a click or key). */
+  toggleMusic: () => void;
   /** Change the light: day, sunset or twilight. */
   setScene: (name: SceneName) => void;
   redraw: () => void;
@@ -104,6 +107,8 @@ export function createHoops(
     reduceMotion: boolean;
     sideView: boolean;
     scene: SceneName;
+    /** A label that floats over the speaker ("Press M to play"). */
+    speakerTag?: HTMLElement | null;
   },
 ): Hoops {
   const renderer = new THREE.WebGLRenderer({
@@ -491,6 +496,38 @@ export function createHoops(
   speaker.group.rotation.y = 0.2;
   scene.add(speaker.group);
   let music = false;
+  // the mix plays from the speaker itself (Ben, Dec 17)
+  const mix = createMusic((s) => {
+    music = s.playing;
+    sound.setDuck(s.playing);
+    ev.onMusic(s);
+    kick();
+  });
+  mix.at(
+    speaker.group.position.x,
+    speaker.group.position.y + 0.25,
+    speaker.group.position.z,
+  );
+  const tagAt = new THREE.Vector3(
+    speaker.group.position.x,
+    speaker.group.position.y + 0.62,
+    speaker.group.position.z,
+  );
+  const tagV = new THREE.Vector3();
+  const camF = new THREE.Vector3();
+  const camU = new THREE.Vector3();
+  const placeTag = () => {
+    const el = opts.speakerTag;
+    if (!el) return;
+    tagV.copy(tagAt).project(camera);
+    const vis =
+      tagV.z < 1 && Math.abs(tagV.x) < 1.05 && Math.abs(tagV.y) < 1.05;
+    el.style.visibility = vis ? "" : "hidden";
+    if (!vis) return;
+    const x = ((tagV.x + 1) / 2) * canvas.clientWidth;
+    const y = ((1 - tagV.y) / 2) * canvas.clientHeight;
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+  };
   // first-person ghost hands (desktop), posed like a real jump shot: ball on
   // the shooting hand's finger pads, under and behind it with the wrist
   // cocked, guide hand on the side; at release the arm reaches up toward
@@ -1100,6 +1137,12 @@ export function createHoops(
     updateHands(dt);
     updateReticle();
     speakerBusy = speaker.update(now, music);
+    placeTag();
+    if (music) {
+      camera.getWorldDirection(camF);
+      camU.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      mix.listen(camera.position.toArray(), camF.toArray(), camU.toArray());
+    }
     renderer.render(scene, camera);
     adapt(dt);
     // the fog keeps drifting while the court is open (not with reduced motion)
@@ -1755,11 +1798,17 @@ export function createHoops(
       resetBall();
       kick();
     },
-    setMuted: (m) => sound.setMuted(m),
-    setMusic: (p) => {
-      music = p;
-      sound.setDuck(p);
-      kick();
+    setMuted: (m) => {
+      sound.setMuted(m);
+      // the sound button silences the music too
+      if (m) mix.pause();
+    },
+    toggleMusic: () => {
+      sound.unlock();
+      const c = sound.context();
+      if (!c) return;
+      mix.attach(c);
+      mix.toggle();
     },
     setScene: (name) => {
       scenery.setScene(name);
@@ -1783,6 +1832,7 @@ export function createHoops(
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
+      mix.close();
       sound.close();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;

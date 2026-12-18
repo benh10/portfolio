@@ -1,0 +1,63 @@
+{
+  "source": "Pixabay (https://pixabay.com/music/)",
+  "license": "Pixabay Content License",
+  "tracks": [
+    {
+      "file": "01-golden-haze.mp3",
+      "title": "Golden Haze",
+      "artist": "Coma-Media",
+      "pixabay_id": 643170,
+      "license": "Pixabay Content License"
+    },
+    {
+      "file": "02-barefoot.mp3",
+      "title": "Barefoot",
+      "artist": "Coma-Media",
+      "pixabay_id": 643167,
+      "license": "Pixabay Content License"
+    },
+    {
+      "file": "03-city-stroll.mp3",
+      "title": "City Stroll",
+      "artist": "9JackJack8",
+      "pixabay_id": 642466,
+      "license": "Pixabay Content License"
+    },
+    {
+      "file": "04-jazzy-coffee-shop.mp3",
+      "title": "Jazzy Coffee Shop",
+      "artist": "alex-morgan",
+      "pixabay_id": 560036,
+      "license": "Pixabay Content License"
+    },
+    {
+      "file": "05-mellow-restaurant.mp3",
+      "title": "Mellow Restaurant",
+      "artist": "alex-morgan",
+      "pixabay_id": 560035,
+      "license": "Pixabay Content License"
+    },
+    {
+      "file": "06-rhythm-rainy-night.mp3",
+      "title": "Rhythm Rainy Night",
+      "artist": "alex-morgan",
+      "pixabay_id": 560050,
+      "license": "Pixabay Content License"
+    },
+    {
+      "file": "07-lofi-hip-hop-sub-clair.mp3",
+      "title": "Lofi Hip Hop",
+      "artist": "Sub_Clair",
+      "pixabay_id": 587051,
+      "license": "Pixabay Content License"
+    },
+    {
+      "file": "08-lofi-hip-hop-zephira.mp3",
+      "title": "Lofi Hip-Hop",
+      "artist": "ZephiraMusic",
+      "pixabay_id": 578608,
+      "license": "Pixabay Content License"
+    }
+  ],
+  "note": "Re-encoded for the web (loudness -18 LUFS, 112 kbps MP3). Pixabay Content License: free to use in this game; not for redistribution as standalone files."
+}

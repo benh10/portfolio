@@ -45,40 +45,16 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   const [started, setStarted] = useState(false);
   const mutedRef = useRef(muted);
   // Ben, Dec 17: music doesn't start by itself, but one press starts it:
-  // the Play music button, the speaker on the court, or M. The Spotify
-  // player loads hidden so that press plays right away.
-  const [radio, setRadio] = useState<"open" | "tucked">("tucked");
+  // the Play music button, the speaker on the court, or M. It's our own
+  // lo-fi mix (music.ts), playing from the speaker on the court.
   const [musicOn, setMusicOn] = useState(false);
-  // now playing (Ben, Dec 17): the song's title and cover, from Spotify's
-  // public oEmbed for the track the player reports
-  const [song, setSong] = useState<{
-    uri: string;
-    title?: string;
-    art?: string;
-  } | null>(null);
-  const trackUri = song?.uri;
-  useEffect(() => {
-    if (!trackUri) return;
-    const id = trackUri.split(":")[2];
-    let alive = true;
-    fetch(
-      `https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/track/${id}`)}`,
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { title?: string; thumbnail_url?: string } | null) => {
-        if (alive && j)
-          setSong((t) =>
-            t?.uri === trackUri
-              ? { ...t, title: j.title, art: j.thumbnail_url }
-              : t,
-          );
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [trackUri]);
-  const musicToggle = useRef<(() => void) | null>(null);
+  const [song, setSong] = useState<{ title: string; artist: string } | null>(
+    null,
+  );
+  const speakerTag = useRef<HTMLDivElement>(null);
+  const musicToggle = useRef<(() => void) | null>(() =>
+    game.current?.toggleMusic(),
+  );
   useEffect(() => {
     // M plays or pauses the music; R starts the game over
     const onKey = (e: KeyboardEvent) => {
@@ -220,12 +196,17 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           },
           onRing: setRing,
           onSpeaker: () => musicToggle.current?.(),
+          onMusic: (m) => {
+            setMusicOn(m.playing);
+            setSong({ title: m.title, artist: m.artist });
+          },
         },
         {
           muted: mutedRef.current,
           reduceMotion,
           sideView: !touch,
           scene: sceneRef.current,
+          speakerTag: speakerTag.current,
         },
       );
       game.current.ready.then(() => {
@@ -305,25 +286,32 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         </p>
       )}
       {ring && <ShotRings ring={ring} />}
-      {loaded && (
-        <SpeakerPlayer
-          open={radio === "open"}
-          muted={muted}
-          toggleRef={musicToggle}
-          onClose={() => setRadio("tucked")}
-          onStuck={() => setRadio("open")}
-          onPlaying={(p) => {
-            setMusicOn(p);
-            game.current?.setMusic(p);
-          }}
-          onTrack={(uri) => setSong({ uri })}
-        />
-      )}
+      {/* Ben, Dec 17: a hint over the speaker itself; the game moves it
+          to sit above the speaker as the view turns */}
+      <div
+        ref={speakerTag}
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-0 left-0 transition-opacity duration-500 ${loaded && !musicOn ? "opacity-100" : "opacity-0"}`}
+      >
+        <span className="hoops-tag flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-white shadow-lg backdrop-blur-md">
+          {touch ? (
+            "Tap for music"
+          ) : (
+            <>
+              Press
+              <kbd className="rounded-md bg-white px-1.5 py-0.5 font-sans text-[12px] font-bold text-black">
+                M
+              </kbd>
+              to play music
+            </>
+          )}
+        </span>
+      </div>
       <div className="absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] flex items-center gap-1.5 max-sm:top-[max(16px,env(safe-area-inset-top))] max-sm:bottom-auto">
         {/* Ben, Dec 17: on phones all the media controls sit together at
               the top left (light, sound, music); score goes bottom left */}
         <span className="flex gap-1.5 sm:hidden">{media}</span>
-        {loaded && radio !== "open" && (
+        {loaded && (
           <>
             <button
               type="button"
@@ -331,7 +319,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
               aria-pressed={musicOn}
               aria-label={
                 musicOn
-                  ? `Pause music${song?.title ? `: ${song.title}` : ""}`
+                  ? `Pause music${song ? `: ${song.title}` : ""}`
                   : "Play music"
               }
               className="flex h-11 max-w-[min(70vw,340px)] max-sm:max-w-[calc(100vw-196px)] cursor-pointer items-center gap-2 rounded-full bg-black/45 pr-3 pl-2 text-left text-[14px] font-semibold text-white shadow-lg backdrop-blur-md"
@@ -341,20 +329,16 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
               </span>
               {song ? (
                 <>
-                  {song.art && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={song.art}
-                      alt=""
-                      className="size-7 shrink-0 rounded-[5px] object-cover"
-                    />
-                  )}
                   <span className="min-w-0 leading-tight">
                     <span className="block text-[11px] font-medium text-white/60 uppercase">
                       {musicOn ? "Now playing" : "Paused"}
                     </span>
                     <span className="block truncate">
-                      {song.title ?? "Ben\u2019s court playlist"}
+                      {song.title}
+                      <span className="font-medium text-white/60">
+                        {" "}
+                        · {song.artist}
+                      </span>
                     </span>
                   </span>
                   <span
@@ -375,15 +359,6 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
                 </>
               )}
             </button>
-            {musicOn && (
-              <button
-                type="button"
-                onClick={() => setRadio("open")}
-                className="h-11 cursor-pointer rounded-full bg-black/45 px-3 text-[13px] text-white/85 backdrop-blur-md max-sm:hidden"
-              >
-                Show player
-              </button>
-            )}
           </>
         )}
       </div>
@@ -621,194 +596,6 @@ function HowToPlay({ touch, onDone }: { touch: boolean; onDone: () => void }) {
         >
           Got it
         </button>
-      </div>
-    </div>
-  );
-}
-
-const PLAYLIST = "4X5uKJV6dNENYaZKtEBdT6"; // Ben's playlist
-
-type SpotifyController = {
-  addListener: (
-    ev: "ready" | "playback_update",
-    cb: (e: { data: { isPaused: boolean; playingURI?: string } }) => void,
-  ) => void;
-  play: () => void;
-  resume: () => void;
-  pause: () => void;
-  destroy: () => void;
-};
-type SpotifyIFrameAPI = {
-  createController: (
-    el: HTMLElement,
-    o: { uri: string; width: string; height: number },
-    cb: (c: SpotifyController) => void,
-  ) => void;
-};
-declare global {
-  interface Window {
-    onSpotifyIframeApiReady?: (api: SpotifyIFrameAPI) => void;
-  }
-}
-let spotifyApiPromise: Promise<SpotifyIFrameAPI> | null = null;
-/** Spotify's embed iFrame API, loaded once per page. */
-function spotifyApi() {
-  spotifyApiPromise ??= new Promise<SpotifyIFrameAPI>((resolve, reject) => {
-    window.onSpotifyIframeApiReady = resolve;
-    const s = document.createElement("script");
-    s.src = "https://open.spotify.com/embed/iframe-api/v1";
-    s.async = true;
-    s.onerror = () => {
-      spotifyApiPromise = null;
-      reject(new Error("spotify api"));
-    };
-    document.body.appendChild(s);
-  });
-  return spotifyApiPromise;
-}
-
-/**
- * Ben's playlist in Spotify's own player (Spotify plays full songs to
- * visitors signed in to Spotify, 30-second previews to everyone else, and
- * moves on to the next track by itself). It loads hidden when the court
- * opens and waits: `toggleRef` plays or pauses it. If Spotify's player can't be
- * driven (it didn't load, or the browser held the sound back), the card
- * opens so the visitor can press play in it. The game's sound button
- * pauses it.
- */
-function SpeakerPlayer({
-  open,
-  muted,
-  toggleRef,
-  onClose,
-  onStuck,
-  onPlaying,
-  onTrack,
-}: {
-  open: boolean;
-  muted: boolean;
-  toggleRef: { current: (() => void) | null };
-  onClose: () => void;
-  onStuck: () => void;
-  onPlaying: (p: boolean) => void;
-  onTrack?: (uri: string) => void;
-}) {
-  const slot = useRef<HTMLDivElement>(null);
-  const [fallback, setFallback] = useState(false);
-  const cbs = useRef({ onPlaying, onStuck, onTrack });
-  useEffect(() => {
-    cbs.current = { onPlaying, onStuck, onTrack };
-  });
-  const ctrlRef = useRef<SpotifyController | null>(null);
-  const playing = useRef(false);
-
-  useEffect(() => {
-    let alive = true;
-    let ctrl: SpotifyController | null = null;
-    let started = false;
-    let lastUri = "";
-    let stuckT = 0;
-    const stuck = () => {
-      if (alive && !playing.current) cbs.current.onStuck();
-    };
-    // one press: play, or pause if it's playing. Without Spotify's API the
-    // card opens with the plain player and its own play button.
-    toggleRef.current = () => {
-      if (!ctrl) return stuck();
-      if (playing.current) return ctrl.pause();
-      if (started) ctrl.resume();
-      else ctrl.play();
-      started = true;
-      clearTimeout(stuckT);
-      stuckT = window.setTimeout(stuck, 2500);
-    };
-    // Spotify's API didn't come: the plain player
-    const slow = window.setTimeout(() => {
-      if (!alive || ctrl) return;
-      setFallback(true);
-    }, 6000);
-    // the plain player can't report its state: a click into it (its play
-    // button) is the best signal we get
-    const onBlur = () => {
-      const f = document.activeElement;
-      if (ctrl || !f || !slot.current?.contains(f) || playing.current) return;
-      playing.current = true;
-      cbs.current.onPlaying(true);
-    };
-    window.addEventListener("blur", onBlur);
-    spotifyApi()
-      .then((api) => {
-        if (!alive || !slot.current) return;
-        const el = document.createElement("div");
-        slot.current.appendChild(el);
-        api.createController(
-          el,
-          { uri: `spotify:playlist:${PLAYLIST}`, width: "100%", height: 152 },
-          (c) => {
-            if (!alive) return c.destroy();
-            ctrl = c;
-            ctrlRef.current = c;
-            clearTimeout(slow);
-            c.addListener("playback_update", (e) => {
-              const uri = e.data.playingURI;
-              if (uri && uri !== lastUri && uri.startsWith("spotify:track:")) {
-                lastUri = uri;
-                cbs.current.onTrack?.(uri);
-              }
-              const p = !e.data.isPaused;
-              if (p === playing.current) return;
-              playing.current = p;
-              cbs.current.onPlaying(p);
-            });
-          },
-        );
-      })
-      .catch(() => {
-        if (alive) setFallback(true);
-      });
-    return () => {
-      alive = false;
-      clearTimeout(slow);
-      clearTimeout(stuckT);
-      toggleRef.current = null;
-      window.removeEventListener("blur", onBlur);
-      cbs.current.onPlaying(false);
-      ctrl?.destroy();
-      ctrlRef.current = null;
-    };
-  }, [toggleRef]);
-
-  // the game's sound button pauses the music too
-  useEffect(() => {
-    if (muted && playing.current) ctrlRef.current?.pause();
-  }, [muted]);
-
-  return (
-    <div
-      aria-hidden={!open}
-      className={`absolute bottom-[max(16px,1.4vw)] left-[max(16px,1.4vw)] w-[min(92vw,380px)] rounded-2xl bg-black/55 p-2 shadow-2xl backdrop-blur-md transition-[opacity,translate] duration-300 motion-reduce:transition-none max-sm:bottom-[96px] ${open ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
-    >
-      <div className="flex items-center justify-between px-1 pb-2 text-[13px] text-white/80">
-        <span>Ben&rsquo;s court playlist</span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Hide the player (music keeps playing)"
-          className="grid size-7 cursor-pointer place-items-center rounded-full bg-white/15 text-white"
-        >
-          <CloseIcon />
-        </button>
-      </div>
-      <div ref={slot} className="overflow-hidden rounded-xl [&_iframe]:block">
-        {fallback && (
-          <iframe
-            title="Ben's playlist on Spotify"
-            src={`https://open.spotify.com/embed/playlist/${PLAYLIST}?utm_source=generator&theme=0`}
-            width="100%"
-            height="152"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          />
-        )}
       </div>
     </div>
   );
