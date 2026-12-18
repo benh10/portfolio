@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
-import type { Hoops, Ring } from "./engine";
+import type { Hoops, Ring, ShotMode, Stroke } from "./engine";
 import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
 /**
@@ -17,6 +17,22 @@ import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 const BEST_KEY = "bh-hoops-best";
 const MUTE_KEY = "bh-hoops-muted";
 const NUX_KEY = "bh-hoops-nux";
+const SHOT_KEY = "bh-hoops-shot";
+// Ben, Dec 18: trial shooting styles on desktop, picked with ?shotlab
+const SHOT_MODES: { id: ShotMode; label: string; hint: string }[] = [
+  { id: "hold", label: "Hold", hint: "Hold to jump, let go at the top" },
+  {
+    id: "dip",
+    label: "Dip & push",
+    hint: "Press, pull down a little, then push straight up",
+  },
+  {
+    id: "lane",
+    label: "Lane",
+    hint: "Hold and slide straight up the line to release",
+  },
+  { id: "swipe", label: "Swipe", hint: "One quick, straight swipe up" },
+];
 
 function stored(key: string) {
   try {
@@ -157,6 +173,27 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   // day, sunset or twilight, by the visitor's own clock; the button cycles
   const [scene, setScene] = useState<SceneName>(() => sceneForNow());
   const sceneRef = useRef(scene);
+  // the shot lab: only with ?shotlab in the address, desktop only
+  const [lab] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).has("shotlab"),
+  );
+  const [shotMode, setShotMode] = useState<ShotMode>(() => {
+    const m = stored(SHOT_KEY) as ShotMode | null;
+    return lab && m && SHOT_MODES.some((x) => x.id === m) ? m : "hold";
+  });
+  const shotModeRef = useRef(shotMode);
+  const [stroke, setStroke] = useState<Stroke | null>(null);
+  const pickShot = (m: ShotMode) => {
+    setShotMode(m);
+    shotModeRef.current = m;
+    game.current?.setShotMode(m);
+    try {
+      localStorage.setItem(SHOT_KEY, m);
+    } catch {}
+    canvasRef.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -195,6 +232,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
             }
           },
           onRing: setRing,
+          onStroke: setStroke,
           onSpeaker: () => musicToggle.current?.(),
           onMusic: (m) => {
             setMusicOn(m.playing);
@@ -207,6 +245,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
           sideView: !touch,
           scene: sceneRef.current,
           speakerTag: speakerTag.current,
+          shotMode: shotModeRef.current,
         },
       );
       game.current.ready.then(() => {
@@ -286,6 +325,33 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         </p>
       )}
       {ring && <ShotRings ring={ring} />}
+      {stroke && <StrokeTrace stroke={stroke} />}
+      {lab && !touch && loaded && (
+        <div className="absolute bottom-[max(16px,1.4vw)] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
+          <p className="rounded-full bg-black/45 px-3 py-1 text-[13px] font-medium text-white backdrop-blur-md">
+            {SHOT_MODES.find((m) => m.id === shotMode)?.hint}
+          </p>
+          <div
+            role="radiogroup"
+            aria-label="Shooting style"
+            className="flex gap-1 rounded-full bg-black/45 p-1 backdrop-blur-md"
+          >
+            {SHOT_MODES.map((m, i) => (
+              <button
+                key={m.id}
+                type="button"
+                role="radio"
+                aria-checked={shotMode === m.id}
+                onClick={() => pickShot(m.id)}
+                className={`h-9 cursor-pointer rounded-full px-3.5 text-[14px] font-semibold ${shotMode === m.id ? "bg-white text-black" : "text-white/80 hover:text-white"}`}
+              >
+                <span className="mr-1.5 text-[12px] opacity-50">{i + 1}</span>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {/* Ben, Dec 17: a hint over the speaker itself; the game moves it
           to sit above the speaker as the view turns */}
       <div
@@ -439,6 +505,48 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
 }
 
 /** The GTA-style release cue: a ring on the hoop and one closing in on it. */
+/** The mouse stroke for the trial shooting styles, drawn as it happens. */
+function StrokeTrace({ stroke }: { stroke: Stroke }) {
+  const pts = stroke.pts.map((p) => `${p.x},${p.y}`).join(" ");
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 size-full"
+    >
+      {stroke.mode === "lane" && (
+        <g stroke="white" strokeLinecap="round">
+          <line
+            x1={stroke.x0}
+            y1={stroke.y0}
+            x2={stroke.x0}
+            y2={stroke.y0 - stroke.lane}
+            strokeWidth={22}
+            strokeOpacity={0.14}
+          />
+          <line
+            x1={stroke.x0}
+            y1={stroke.y0}
+            x2={stroke.x0}
+            y2={stroke.y0 - stroke.lane}
+            strokeWidth={2}
+            strokeOpacity={0.6}
+            strokeDasharray="2 8"
+          />
+        </g>
+      )}
+      <polyline
+        points={pts}
+        fill="none"
+        stroke="white"
+        strokeOpacity={0.85}
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function ShotRings({ ring }: { ring: Ring }) {
   const color =
     ring.state === "good"
