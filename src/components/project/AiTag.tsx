@@ -15,6 +15,24 @@ function Star({ size = 16 }: { size?: number }) {
   );
 }
 
+function ExpandIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+    </svg>
+  );
+}
+
 const LABEL =
   "font-mono text-[11px] tracking-[0.08em] text-ink-label uppercase";
 
@@ -73,11 +91,12 @@ export function AiTag({
         >
           {hover && (
             <span className="pr-[2px] pl-[14px] font-mono text-[11px] tracking-[0.04em] whitespace-nowrap">
-              AI Imagery · {model} ↗
+              AI Imagery · {model}
             </span>
           )}
-          <span className="flex size-[32px] items-center justify-center">
-            <Star />
+          {/* Ben Dec 18: on hover the star turns into the expand icon. */}
+          <span className="pointer-events-none flex size-[32px] items-center justify-center">
+            {hover ? <ExpandIcon /> : <Star />}
           </span>
         </button>
       </div>
