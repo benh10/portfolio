@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 /**
  * The AI statement (Ben Dec 18): linked from the top of every AI prompt
  * modal. The statement is Ben's own words (his Dec 16 disclosure); under it,
- * every AI image on the site with its model and a link to its case study.
+ * every AI image on the site, linked to its case study (no captions).
  */
 export default function AiPage() {
   const images = Object.entries(AI_CREDITS).map(([id, credits]) => {
@@ -45,30 +45,19 @@ export default function AiPage() {
           style={{ "--delay": "0.3s" } as React.CSSProperties}
           className="load-in flex flex-col gap-[16px]"
         >
-          <ul className="grid grid-cols-2 gap-x-(--bm-gap) gap-y-[24px] md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-(--bm-gap) md:grid-cols-4">
             {images.map(({ id, credits, project, a }) => (
               <li key={id}>
-                <Link
-                  href={`/${project?.slug ?? ""}`}
-                  className="group flex flex-col gap-[8px]"
-                >
+                <Link href={`/${project?.slug ?? ""}`} className="group block">
                   <Image
                     src={a.src}
-                    alt=""
+                    // No captions (Ben Dec 18): the alt text names the image.
+                    alt={`${project?.title}: ${credits.length > 1 ? `${credits.length} images` : credits[0].title}, ${credits[0].model}`}
                     width={a.w ?? 1600}
                     height={a.h ?? 900}
                     sizes="(min-width: 768px) 24vw, 48vw"
                     className="aspect-[4/3] h-auto w-full object-cover transition-opacity group-hover:opacity-85"
                   />
-                  <span className="text-[14px] leading-[1.35]">
-                    {project?.title} ·{" "}
-                    {credits.length > 1
-                      ? `${credits.length} images`
-                      : credits[0].title}
-                    <span className="block font-mono text-[11px] text-ink-label">
-                      {credits[0].model}
-                    </span>
-                  </span>
                 </Link>
               </li>
             ))}
