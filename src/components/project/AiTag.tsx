@@ -254,11 +254,12 @@ export function AiTag({
                   aria-hidden
                   className="absolute top-[6px] left-1/2 h-[4px] w-[36px] -translate-x-1/2 rounded-full bg-ink/20 md:hidden"
                 />
-                <span className="flex items-center gap-[8px] font-mono text-[11px] tracking-[0.04em] md:text-[12px]">
+                {/* Ben Dec 18: "AI Imagery" alone, in the minor (label) type. */}
+                <span className={`flex items-center gap-[8px] ${LABEL}`}>
                   <span className="flex size-[22px] items-center justify-center rounded-full bg-ai text-white md:size-[24px]">
                     <Star size={11} />
                   </span>
-                  AI Imagery · How it was made
+                  AI Imagery
                 </span>
                 {/* Ben Dec 18: a bigger close icon, no text, no ring. Phones have
                     none: the sheet closes by swiping down (or the backdrop). */}
