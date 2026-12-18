@@ -72,6 +72,11 @@ export function AiTag({
   const [fresh, setFresh] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
   const model = credits[0].model;
 
   useEffect(() => {
@@ -93,6 +98,69 @@ export function AiTag({
     const d = dialog.current;
     return () => d?.close();
   }, []);
+
+  // Phones (Ben Dec 18): the sheet follows a finger pulled down from the
+  // header, or from the content when it is scrolled to the top, and
+  // closes past a distance or on a quick flick; otherwise it springs back.
+  useEffect(() => {
+    const d = dialog.current;
+    if (!open || !d || !window.matchMedia("(max-width: 767px)").matches) return;
+    let startY = 0;
+    let startT = 0;
+    let dy = 0;
+    let armed = false;
+    let dragging = false;
+    const onStart = (e: TouchEvent) => {
+      const s = scroller.current;
+      const inScroller = s?.contains(e.target as Node);
+      armed = !inScroller || (s?.scrollTop ?? 0) <= 0;
+      dragging = false;
+      dy = 0;
+      startY = e.touches[0].clientY;
+      startT = performance.now();
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!armed) return;
+      const delta = e.touches[0].clientY - startY;
+      if (!dragging) {
+        if (delta < 6) {
+          // Pulling up scrolls the content as usual.
+          if (delta < -6) armed = false;
+          return;
+        }
+        dragging = true;
+        d.style.transition = "none";
+      }
+      e.preventDefault();
+      dy = Math.max(0, delta);
+      d.style.transform = `translateY(${dy}px)`;
+    };
+    const onEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      const speed = dy / Math.max(1, performance.now() - startT);
+      if (dy > 110 || (dy > 30 && speed > 0.6)) {
+        // The close animation runs on from where the finger let go.
+        d.style.transition = "";
+        closeRef.current();
+      } else {
+        d.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+        d.style.transform = "";
+      }
+    };
+    d.addEventListener("touchstart", onStart, { passive: true });
+    d.addEventListener("touchmove", onMove, { passive: false });
+    d.addEventListener("touchend", onEnd);
+    d.addEventListener("touchcancel", onEnd);
+    return () => {
+      d.removeEventListener("touchstart", onStart);
+      d.removeEventListener("touchmove", onMove);
+      d.removeEventListener("touchend", onEnd);
+      d.removeEventListener("touchcancel", onEnd);
+      d.style.transform = "";
+      d.style.transition = "";
+    };
+  }, [open]);
 
   useEffect(() => {
     const el = frame.current;
@@ -180,7 +248,7 @@ export function AiTag({
               />
             </div>
             <div className="flex min-h-0 flex-1 flex-col">
-              <header className="relative flex shrink-0 items-center justify-between gap-[12px] border-b border-hairline py-[10px] pr-[12px] pl-[16px] md:py-[14px] md:pr-[20px] md:pl-[28px]">
+              <header className="relative flex shrink-0 items-center justify-between gap-[12px] border-b border-hairline pt-[20px] pr-[16px] pb-[12px] pl-[16px] md:py-[14px] md:pr-[20px] md:pl-[28px]">
                 {/* Phones: a grab bar, like a sheet. */}
                 <span
                   aria-hidden
@@ -192,12 +260,13 @@ export function AiTag({
                   </span>
                   AI Imagery · How it was made
                 </span>
-                {/* Ben Dec 18: a bigger close icon, no text, no ring. */}
+                {/* Ben Dec 18: a bigger close icon, no text, no ring. Phones have
+                    none: the sheet closes by swiping down (or the backdrop). */}
                 <button
                   type="button"
                   aria-label="Close"
                   onClick={close}
-                  className="flex size-[40px] cursor-pointer items-center justify-center rounded-full text-ink outline-none hover:bg-ink/[0.08] focus-visible:bg-ink/[0.12] md:size-[44px]"
+                  className="hidden size-[44px] cursor-pointer items-center justify-center rounded-full text-ink outline-none md:flex hover:bg-ink/[0.08] focus-visible:bg-ink/[0.12]"
                 >
                   <svg
                     width="22"
@@ -215,6 +284,7 @@ export function AiTag({
               </header>
               <div
                 // Focus lands here on open, not on the close button.
+                ref={scroller}
                 autoFocus
                 tabIndex={-1}
                 className="flex flex-1 flex-col gap-[24px] overflow-y-auto overscroll-contain px-[16px] pt-[16px] pb-[max(24px,env(safe-area-inset-bottom))] outline-none md:gap-[36px] md:px-[28px] md:py-[22px]"
@@ -287,14 +357,9 @@ export function AiTag({
 }
 
 function Credit({ credit }: { credit: AiPrompt }) {
+  // Ben Dec 18: the versions come first, then the full prompt.
   return (
     <section className="flex flex-col gap-[14px]">
-      <div className="flex flex-col gap-[8px]">
-        <span className={LABEL}>Prompt · {credit.model}</span>
-        <p className="rounded-[4px] bg-ink/[0.05] px-[12px] py-[10px] font-mono text-[12px] leading-[1.55]">
-          {credit.prompt}
-        </p>
-      </div>
       <div className="flex flex-col gap-[10px]">
         <span className={LABEL}>Versions</span>
         <ol className="flex flex-col">
@@ -328,6 +393,12 @@ function Credit({ credit }: { credit: AiPrompt }) {
             );
           })}
         </ol>
+      </div>
+      <div className="flex flex-col gap-[8px]">
+        <span className={LABEL}>Prompt · {credit.model}</span>
+        <p className="rounded-[4px] bg-ink/[0.05] px-[12px] py-[10px] font-mono text-[12px] leading-[1.55]">
+          {credit.prompt}
+        </p>
       </div>
     </section>
   );
