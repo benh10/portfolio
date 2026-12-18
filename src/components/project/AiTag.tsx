@@ -159,7 +159,6 @@ export function AiTag({
                 {/* Ben Dec 18: a note on top of every prompt, linking to the
                     AI statement. */}
                 <p className="rounded-[4px] border border-ai/40 bg-ai/[0.08] px-[12px] py-[10px] text-[14px] leading-[1.45]">
-                  AI stand-in · art direction by Ben.{" "}
                   <Link
                     href="/ai"
                     className="font-medium underline decoration-ai underline-offset-[3px]"

@@ -46,9 +46,6 @@ export default function AiPage() {
           style={{ "--delay": "0.3s" } as React.CSSProperties}
           className="load-in flex flex-col gap-[16px]"
         >
-          <h2 className="font-mono text-[11px] tracking-[0.08em] text-ink-label uppercase">
-            Every AI image on this site · prompts behind the ★ on each
-          </h2>
           <ul className="grid grid-cols-2 gap-x-(--bm-gap) gap-y-[24px] md:grid-cols-4">
             {images.map(({ id, credits, project, a }) => (
               <li key={id}>
