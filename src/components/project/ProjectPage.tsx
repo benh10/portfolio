@@ -330,22 +330,19 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
 }
 
 /**
- * An image at its own ratio. Wide full-width images (Ben Dec 15) are
- * cropped to 4:3 on phones so they read bigger; image.phone picks what to
- * keep, or false shows it whole. Tiles are never cropped.
+ * An image at its own ratio, always whole. (Wide images used to be cropped
+ * to 4:3 on phones; Ben Dec 18: the crops cut off the work, so no more.)
  */
 function Picture({
   image,
   sizes,
   priority = false,
-  crop = sizes === FULL,
 }: {
   image: Img;
   sizes: string;
   priority?: boolean;
-  crop?: boolean;
 }) {
-  const img = (
+  return (
     <Image
       src={image.src}
       alt={image.alt}
@@ -353,19 +350,14 @@ function Picture({
       height={image.h}
       sizes={sizes}
       priority={priority}
-      className={`block h-auto w-full ${crop ? "max-md:h-full max-md:object-cover" : ""}`}
-      style={crop ? { objectPosition: image.phone || "center" } : undefined}
+      className="block h-auto w-full"
     />
-  );
-  if (!crop || image.phone === false || image.w / image.h < 1.5) return img;
-  return (
-    <div className="max-md:aspect-[4/3] max-md:overflow-hidden">{img}</div>
   );
 }
 
 /**
  * A silent loop that plays as soon as the page opens (Ben Dec 16), with the
- * image as its poster. Phones crop it to 4:3 like the other wide images.
+ * image as its poster, whole on phones too.
  */
 function Loop({
   src,
@@ -376,14 +368,10 @@ function Loop({
   image: Img;
   link?: SceneLinkSpec;
 }) {
-  // phone: false keeps the whole frame on phones (e.g. the SF closer logo).
-  const whole = image.phone === false;
   return (
     <div
       data-scene={link ? "" : undefined}
-      className={`${link ? "relative" : ""} ${
-        whole ? "" : "max-md:aspect-[4/3] max-md:overflow-hidden"
-      }`}
+      className={link ? "relative" : undefined}
     >
       <LoopVideo
         src={src}
@@ -391,16 +379,10 @@ function Loop({
         width={image.w}
         height={image.h}
         aria-label={image.alt}
-        className={`block h-auto w-full ${whole ? "" : "max-md:h-full max-md:object-cover"}`}
-        style={{ objectPosition: image.phone || "center" }}
+        className="block h-auto w-full"
       />
       {link && (
-        <SceneLink
-          link={link}
-          video={src}
-          poster={image.src}
-          cropped={!whole}
-        />
+        <SceneLink link={link} video={src} poster={image.src} cropped={false} />
       )}
     </div>
   );
