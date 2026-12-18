@@ -305,7 +305,7 @@ export function AiTag({
                     onClick={() => setOpen(false)}
                     className="font-medium underline decoration-ai underline-offset-[3px]"
                   >
-                    How I use AI and my process →
+                    Read more about how I use AI →
                   </Link>
                 </p>
                 {credits.length === 1 ? (
