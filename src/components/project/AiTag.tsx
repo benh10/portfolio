@@ -56,36 +56,29 @@ export function AiTag({
         }}
       >
         {children}
-        <div
-          className={`absolute top-[max(10px,0.8vw)] right-[max(10px,0.8vw)] z-10 flex h-[36px] items-center rounded-full transition-colors duration-150 ${hover ? "bg-ai" : ""}`}
+        {/* One button (Ben Dec 18: no second layer of buttons): hover
+            opens the star into the credit, a click or tap opens the modal. */}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`AI Imagery, ${model}: how it was made`}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") setHover(true);
+          }}
+          onFocus={() => setHover(true)}
+          onBlur={() => setHover(false)}
+          onClick={() => setOpen(true)}
+          className="absolute top-[max(10px,0.8vw)] right-[max(10px,0.8vw)] z-10 flex h-[32px] cursor-pointer items-center rounded-full bg-ai text-white"
         >
           {hover && (
-            <>
-              <span className="pr-[6px] pl-[14px] font-mono text-[11px] tracking-[0.04em] whitespace-nowrap text-white">
-                AI Imagery · {model}
-              </span>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => setOpen(true)}
-                className="mr-[2px] h-[28px] cursor-pointer rounded-full bg-white px-[10px] font-mono text-[11px] whitespace-nowrap text-ai"
-              >
-                Expand ↗
-              </button>
-            </>
+            <span className="pr-[2px] pl-[14px] font-mono text-[11px] tracking-[0.04em] whitespace-nowrap">
+              AI Imagery · {model} ↗
+            </span>
           )}
-          <button
-            type="button"
-            aria-label={hover ? "AI imagery" : "AI imagery: show the credit"}
-            onPointerEnter={(e) => {
-              if (e.pointerType === "mouse") setHover(true);
-            }}
-            onClick={() => setHover((h) => !h)}
-            className="mx-[2px] flex size-[32px] cursor-pointer items-center justify-center rounded-full bg-ai text-white"
-          >
+          <span className="flex size-[32px] items-center justify-center">
             <Star />
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
 
       <dialog
