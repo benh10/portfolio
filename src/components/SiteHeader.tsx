@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useHome } from "@/components/home/HomeMemory";
 
 // Work is the home grid; Contact is the bio + contact page (Ben Dec 16).
@@ -17,8 +18,12 @@ const NAV = [
  */
 export function SiteHeader() {
   const home = useHome();
+  const hidden = useHideOnScrollDown();
   return (
-    <header className="relative top-0 z-40 md:sticky flex items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] pt-[calc(max(12px,1vw)+env(safe-area-inset-top))] text-ink backdrop-blur-md">
+    <header
+      data-hidden={hidden || undefined}
+      className="sticky top-0 z-40 flex transition-transform duration-300 ease-out max-md:data-hidden:-translate-y-full items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] pt-[calc(max(12px,1vw)+env(safe-area-inset-top))] text-ink backdrop-blur-md"
+    >
       <Link
         href={home}
         className="font-headline text-[24px] leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
@@ -98,3 +103,25 @@ function ThemeSwitch() {
 }
 
 export const THEME_KEY = "bh-theme";
+
+/**
+ * Phones (Ben Dec 18): the bar scrolls away going down and slides back in
+ * going up. Desktop ignores it (the hide class is max-md only).
+ */
+function useHideOnScrollDown() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setHidden(false);
+      else if (y > last + 6) setHidden(true);
+      else if (y < last - 6) setHidden(false);
+      else return;
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return hidden;
+}
