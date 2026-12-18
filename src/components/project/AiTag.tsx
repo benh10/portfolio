@@ -129,15 +129,33 @@ export function AiTag({
                   </span>
                   AI Imagery · How it was made
                 </span>
+                {/* Ben Dec 18: a bigger close icon, no text, no ring. */}
                 <button
                   type="button"
+                  aria-label="Close"
                   onClick={() => setOpen(false)}
-                  className="h-[30px] cursor-pointer rounded-full bg-ink/[0.07] px-[12px] font-mono text-[11px] hover:bg-ink/[0.12]"
+                  className="-mr-[8px] flex size-[44px] cursor-pointer items-center justify-center rounded-full text-ink outline-none hover:bg-ink/[0.08] focus-visible:bg-ink/[0.12]"
                 >
-                  Close ×
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
                 </button>
               </header>
-              <div className="flex flex-1 flex-col gap-[36px] overflow-y-auto px-[20px] py-[22px] md:px-[28px]">
+              <div
+                // Focus lands here on open, not on the close button.
+                autoFocus
+                tabIndex={-1}
+                className="flex flex-1 flex-col gap-[36px] overflow-y-auto px-[20px] py-[22px] outline-none md:px-[28px]"
+              >
                 {/* Ben Dec 18: a note on top of every prompt, linking to the
                     AI statement. */}
                 <p className="rounded-[4px] border border-ai/40 bg-ai/[0.08] px-[12px] py-[10px] text-[14px] leading-[1.45]">
@@ -149,13 +167,46 @@ export function AiTag({
                     How I use AI and my process →
                   </Link>
                 </p>
-                {credits.map((c) => (
-                  <Credit
-                    key={c.title}
-                    credit={c}
-                    titled={credits.length > 1}
-                  />
-                ))}
+                {credits.length === 1 ? (
+                  <Credit credit={credits[0]} />
+                ) : (
+                  // Several prompts (Ben Dec 18): each one collapsed to its
+                  // title; open one to read it.
+                  <div className="-mt-[14px] flex flex-col">
+                    {credits.map((c) => (
+                      <details
+                        key={c.title}
+                        className="group border-b border-hairline"
+                      >
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-[12px] py-[14px] [&::-webkit-details-marker]:hidden">
+                          <span className="text-[16px] leading-tight font-medium">
+                            {c.title}
+                            <span className="ml-[8px] font-mono text-[11px] font-normal text-ink-label">
+                              {c.model}
+                            </span>
+                          </span>
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                            className="shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
+                          >
+                            <path d="M6 9l6 6 6-6" />
+                          </svg>
+                        </summary>
+                        <div className="pb-[22px]">
+                          <Credit credit={c} />
+                        </div>
+                      </details>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -165,14 +216,9 @@ export function AiTag({
   );
 }
 
-function Credit({ credit, titled }: { credit: AiPrompt; titled: boolean }) {
+function Credit({ credit }: { credit: AiPrompt }) {
   return (
     <section className="flex flex-col gap-[14px]">
-      {titled && (
-        <h3 className="text-[17px] leading-tight font-medium">
-          {credit.title}
-        </h3>
-      )}
       <div className="flex flex-col gap-[8px]">
         <span className={LABEL}>Prompt · {credit.model}</span>
         <p className="rounded-[4px] bg-ink/[0.05] px-[12px] py-[10px] font-mono text-[12px] leading-[1.55]">
