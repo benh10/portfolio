@@ -66,6 +66,14 @@ export function AiTag({
     if (!open && d.open) d.close();
   }, [open]);
 
+  // A modal left open makes the rest of the page inert, and Next keeps a
+  // visited case study in the DOM (hidden) after navigating away, so close
+  // it whenever this page is hidden or unmounted.
+  useEffect(() => {
+    const d = dialog.current;
+    return () => d?.close();
+  }, []);
+
   return (
     <div style={style}>
       <div
@@ -161,6 +169,7 @@ export function AiTag({
                 <p className="rounded-[4px] border border-ai/40 bg-ai/[0.08] px-[12px] py-[10px] text-[14px] leading-[1.45]">
                   <Link
                     href="/ai"
+                    onClick={() => setOpen(false)}
                     className="font-medium underline decoration-ai underline-offset-[3px]"
                   >
                     How I use AI and my process →
