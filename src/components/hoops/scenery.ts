@@ -78,6 +78,8 @@ export const LOOKS: Record<SceneName, Look> = {
 export type Scenery = {
   group: THREE.Group;
   face: (yaw: number) => void;
+  /** Widen the backdrop to cover a view this wide (horizontal fov, radians). */
+  fit: (hFov: number) => void;
   /** Swap the loop and sky to another light. */
   setScene: (name: SceneName) => void;
   /** Hold the loop on its first frame (reduced motion) or let it play. */
@@ -98,7 +100,11 @@ export function createScenery(
   scene.add(group);
 
   // --- sky: a gradient dome, warmer toward the sun --------------------------
-  const skyGeo = new THREE.SphereGeometry(3800, 48, 24);
+  // Ben Dec 18: the dome showed as a sphere in the sky, a hard lighter arc
+  // where the loop's top edge met it. Now the dome takes its colour at that
+  // edge from the loop itself, eases up to the zenith with no kinks, and has
+  // enough rings that the curve never shows.
+  const skyGeo = new THREE.SphereGeometry(3800, 64, 96);
   const pos = skyGeo.attributes.position as THREE.BufferAttribute;
   const cols = new Float32Array(pos.count * 3);
   skyGeo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
@@ -113,20 +119,25 @@ export function createScenery(
   );
   sky.renderOrder = -2;
   group.add(sky);
-  const paintSky = (look: Look) => {
+  // the loop's top edge sits this high (sine of its elevation); set below
+  let edgeH = 0.39;
+  let edgeNow: THREE.Color | undefined;
+  const paintSky = (look: Look, edge?: THREE.Color) => {
     const v = new THREE.Vector3();
     const c = new THREE.Color();
     const zen = new THREE.Color(look.zenith);
-    const mid = new THREE.Color(look.mid);
-    const hor = new THREE.Color(look.horizon);
+    const band = edge ?? new THREE.Color(look.mid);
     const glow = new THREE.Color(look.glow);
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).normalize();
       const h = Math.max(0, v.y);
-      if (h < 0.33) c.copy(hor).lerp(mid, Math.pow(h / 0.33, 0.8));
-      else c.copy(mid).lerp(zen, Math.min(1, (h - 0.33) / 0.6));
+      // the loop's own sky colour up to just past its top edge, then an
+      // eased blend to the zenith
+      const k = THREE.MathUtils.smoothstep(h, edgeH - 0.02, 1);
+      c.copy(band).lerp(zen, k * (edge ? 0.6 : 1));
+      // a faint warmth toward the sun, kept off the loop's edge
       const sun = Math.max(0, v.dot(SUN_DIR));
-      c.lerp(glow, Math.pow(sun, 6) * 0.55 * (1 - h));
+      c.lerp(glow, Math.pow(sun, 8) * 0.25 * k * (1 - h));
       cols.set([c.r, c.g, c.b], i * 3);
     }
     (skyGeo.attributes.color as THREE.BufferAttribute).needsUpdate = true;
@@ -147,31 +158,31 @@ export function createScenery(
   const R = 400;
   // narrower and lower than the old painting so the hills read as far off
   // across the valley (Ben Dec 17: the backdrop felt too close)
-  const SPAN = THREE.MathUtils.degToRad(100);
+  // Ben Dec 18: in a wide window 100° didn't fill the view, so the painting
+  // showed as a lit bubble in the sky with the dome around it. In a window
+  // wider than about 16:9 it now grows, keeping its proportions, to reach
+  // past both sides of the view.
+  const MIN_SPAN = THREE.MathUtils.degToRad(100);
   const ASPECT = 992 / 396; // the loops' width / height (all three are 3328x1328, same ratio)
-  const arcLen = R * SPAN;
   const bottom = -R * Math.tan(THREE.MathUtils.degToRad(15));
-  // Ben, Dec 17: the loop's top edge showed as a curved band across the sky
-  // (the dome there is lighter than the loop's own sky). So the cylinder
-  // now runs on up to 65 degrees: above the loop it carries the loop's own
-  // top-edge sky color, softly, and only melts into the dome near the
-  // zenith, where the dome matches it.
-  const loopH = arcLen / ASPECT;
-  const totalH = R * Math.tan(THREE.MathUtils.degToRad(65)) - bottom;
-  const hillsGeo = new THREE.CylinderGeometry(
-    R,
-    R,
-    totalH,
-    64,
-    1,
-    true,
-    Math.PI - SPAN / 2,
-    SPAN,
-  );
+  let span = MIN_SPAN;
+  const hillsGeoFor = (sp: number) =>
+    new THREE.CylinderGeometry(
+      R,
+      R,
+      (R * sp) / ASPECT,
+      64,
+      1,
+      true,
+      Math.PI - sp / 2,
+      sp,
+    );
+  const hillsGeo = hillsGeoFor(span);
   // Trees sway: the dark, leafy parts of the painting (low light, more green
   // or umber than blue) wobble a pixel or two, slow, like a light wind.
   const sway = { value: 0 };
   const hazeU = { value: new THREE.Color(LOOKS[initial].horizon) };
+
   const hillsMat = new THREE.MeshBasicMaterial({
     side: THREE.BackSide,
     transparent: true,
@@ -183,37 +194,26 @@ export function createScenery(
   hillsMat.onBeforeCompile = (sh) => {
     sh.uniforms.uSway = sway;
     sh.uniforms.uHaze = hazeU;
-    sh.uniforms.uK = { value: totalH / loopH };
+
     sh.fragmentShader = sh.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform float uSway;\nuniform vec3 uHaze;\nuniform float uK;",
+        "#include <common>\nuniform float uSway;\nuniform vec3 uHaze;",
       )
       .replace(
         "#include <map_fragment>",
-        `float vv = vMapUv.y * uK; // 0..1 over the loop, more above it
-        vec2 luv = vec2( vMapUv.x, min( vv, 1.0 ) );
-        vec4 base = texture2D( map, luv );
+        `vec4 base = texture2D( map, vMapUv );
         float lum = dot( base.rgb, vec3( 0.3, 0.59, 0.11 ) );
         float leafy = smoothstep( 0.42, 0.18, lum )
           * smoothstep( -0.02, 0.05, max( base.g, base.r * 0.8 ) - base.b );
         vec2 w = vec2(
           sin( uSway * 1.1 + vMapUv.y * 90.0 + vMapUv.x * 40.0 ),
           cos( uSway * 0.8 + vMapUv.x * 70.0 )
-        ) * vec2( 0.0007, 0.0012 ) * leafy * ( 1.0 - luv.y );
-        vec4 sampledDiffuseColor = texture2D( map, luv + w );
-        // the sky above the loop: its own top edge, blurred wide
-        vec3 cap = vec3( 0.0 );
-        for ( int i = -4; i <= 4; i++ ) {
-          cap += texture2D( map, vec2( vMapUv.x + float( i ) * 0.02, 0.97 ) ).rgb;
-          cap += texture2D( map, vec2( vMapUv.x + float( i ) * 0.02, 0.92 ) ).rgb;
-        }
-        cap /= 18.0;
-        sampledDiffuseColor.rgb = mix(
-          sampledDiffuseColor.rgb, cap, smoothstep( 0.9, 1.0, vv ) );
+        ) * vec2( 0.0007, 0.0012 ) * leafy * ( 1.0 - vMapUv.y );
+        vec4 sampledDiffuseColor = texture2D( map, vMapUv + w );
         diffuseColor *= sampledDiffuseColor;
-        // well above the loop it melts into the dome, which matches it there
-        diffuseColor.a *= 1.0 - smoothstep( 1.0, uK * 0.92, vv );
+        // the loop's sky melts into the dome at the top edge
+        diffuseColor.a *= smoothstep( 1.0, 0.88, vMapUv.y );
         // and at the far left and right, so no edge ever shows
         float ex = fract( vMapUv.x );
         diffuseColor.a *= smoothstep( 0.0, 0.06, ex ) * smoothstep( 1.0, 0.94, ex );
@@ -222,11 +222,58 @@ export function createScenery(
       );
   };
   const hills = new THREE.Mesh(hillsGeo, hillsMat);
-  hills.position.y = bottom + totalH / 2;
+  const placeHills = () => {
+    const height = (R * span) / ASPECT;
+    hills.position.y = bottom + height / 2;
+    const top = bottom + height;
+    edgeH = top / Math.hypot(top, R);
+  };
+  placeHills();
   hills.renderOrder = -1;
   const backdrop = new THREE.Group();
   backdrop.add(hills);
   group.add(backdrop);
+
+  // The average colour of the loop's top rows: the dome starts from it so
+  // there is no seam where the loop fades out.
+  const edgeColor = (img: CanvasImageSource) => {
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = 64;
+      cv.height = 64;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      if (!cx) return null;
+      cx.drawImage(img, 0, 0, 64, 64);
+      // the top 8% of the picture, the band that fades into the dome
+      const d = cx.getImageData(0, 0, 64, 5).data;
+      let r = 0,
+        g = 0,
+        b = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        r += d[i];
+        g += d[i + 1];
+        b += d[i + 2];
+      }
+      const n = (d.length / 4) * 255;
+      return new THREE.Color().setRGB(
+        r / n,
+        g / n,
+        b / n,
+        THREE.SRGBColorSpace,
+      );
+    } catch {
+      return null;
+    }
+  };
+
+  const matchEdge = (img: CanvasImageSource) => {
+    const edge = edgeColor(img);
+    if (!edge) return;
+    // the haze the shader lays over the loop, so the two match exactly
+    edge.lerp(hazeU.value, 0.14);
+    edgeNow = edge;
+    paintSky(LOOKS[current], edge);
+  };
 
   // the loop: a muted, inline video; its first frame (a still) stands in
   // until it plays, and for reduced motion
@@ -255,17 +302,25 @@ export function createScenery(
   };
   const show = (name: SceneName) => {
     current = name;
+    edgeNow = undefined;
     paintSky(LOOKS[name]);
     hazeU.value.set(LOOKS[name].horizon);
     const still = loader.loadAsync(`/hoops/sky-${name}.webp`).then((t) => {
-      if (current === name && hillsMat.map !== vidTex) useMap(flip(t));
+      if (current !== name) return;
+      matchEdge(t.image as CanvasImageSource);
+      if (hillsMat.map !== vidTex) useMap(flip(t));
     });
     video.pause();
     video.src = `/hoops/sky-${name}.mp4`;
     video.oncanplay = () => {
       if (current !== name || !wantPlay) return;
       video.play().then(
-        () => current === name && useMap(vidTex),
+        () => {
+          if (current !== name) return;
+          useMap(vidTex);
+          // the loop's frames can run lighter than its still: match those
+          matchEdge(video);
+        },
         () => {},
       );
     };
@@ -322,6 +377,19 @@ export function createScenery(
     group,
     ready: firstStill,
     /** Turn the backdrop to face where the camera looks (yaw, radians). */
+    fit: (hFov: number) => {
+      // the side fades take 6% each; leave room to look around a little
+      const want = Math.max(
+        MIN_SPAN,
+        (hFov + THREE.MathUtils.degToRad(16)) / 0.88,
+      );
+      if (Math.abs(want - span) < 0.02) return;
+      span = want;
+      hills.geometry.dispose();
+      hills.geometry = hillsGeoFor(span);
+      placeHills();
+      paintSky(LOOKS[current], edgeNow);
+    },
     face: (yaw: number) => {
       backdrop.rotation.y = yaw;
     },
