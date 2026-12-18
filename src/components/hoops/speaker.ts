@@ -5,7 +5,8 @@ import { paint, outline, PALETTE } from "./paint";
 /**
  * A little portable speaker sitting on the court, painted like the rest of
  * the scene (Ben, Dec 17: "a little skeuomorphic speaker that plays
- * Spotify"). Tap it to open Ben's playlist; while music plays the two
+ * Spotify"). Tap it (or press M) for the lo-fi mix, which plays from it
+ * (music.ts); while music plays the two
  * woofers thump gently and the light on top glows.
  */
 export type Speaker = {

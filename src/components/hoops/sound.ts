@@ -25,6 +25,8 @@ export type HoopsSound = {
   make: (streak: number) => void;
   /** Music on the speaker: the birds and the city drop back under it. */
   setDuck: (d: boolean) => void;
+  /** The audio context, once a tap or key has started it. */
+  context: () => AudioContext | null;
   close: () => void;
 };
 
@@ -223,6 +225,7 @@ export function createSound(muted: boolean, scene: SceneName): HoopsSound {
 
   return {
     unlock,
+    context: () => ctx,
     setMuted: (m) => {
       isMuted = m;
       if (amb && ctx)

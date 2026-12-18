@@ -623,6 +623,21 @@
   }
 }
 
+/* hoops: the "Press M" tag over the speaker bobs gently */
+.hoops-tag {
+  animation: hoops-tag 2.4s ease-in-out infinite alternate;
+}
+@keyframes hoops-tag {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoops-tag {
+    animation: none;
+  }
+}
+
 /* hoops: the "Back to site" hint button breathes a ring so it's easy to find */
 .hoops-exit-pulse {
   animation: hoops-exit 1.6s ease-out infinite;
