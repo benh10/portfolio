@@ -22,17 +22,17 @@ const AI_BY_SRC = new Map(
 
 /** Puts the AI star on an image that came from Midjourney. */
 function Ai({
-  src,
+  image,
   style,
   children,
 }: {
-  src: string;
+  image: Img;
   style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
-  const credits = AI_BY_SRC.get(src);
+  const credits = AI_BY_SRC.get(image.src);
   return credits ? (
-    <AiTag credits={credits} style={style}>
+    <AiTag credits={credits} image={image} style={style}>
       {children}
     </AiTag>
   ) : (
@@ -144,7 +144,7 @@ function Overview({
         {project.firstVideo ? (
           <Loop src={project.firstVideo} image={project.first} />
         ) : (
-          <Ai src={project.first.src}>
+          <Ai image={project.first}>
             <Picture image={project.first} sizes={FULL} priority />
           </Ai>
         )}
@@ -170,7 +170,7 @@ function Overview({
           className="load-in"
           style={{ "--delay": "0.45s" } as React.CSSProperties}
         >
-          <Ai src={jolt.src}>
+          <Ai image={jolt}>
             <Picture image={jolt} sizes={FULL} />
           </Ai>
         </div>
@@ -293,7 +293,7 @@ function SectionBody({
             ) : (
               <Ai
                 key={item.image.src}
-                src={item.image.src}
+                image={item.image}
                 style={{ "--i": i } as React.CSSProperties}
               >
                 <Image
@@ -337,7 +337,7 @@ function SectionBody({
               color={project.liveSite.color ?? project.color}
             />
           ) : (
-            <Ai src={slide.image.src}>{picture}</Ai>
+            <Ai image={slide.image}>{picture}</Ai>
           )}
         </section>
       );
