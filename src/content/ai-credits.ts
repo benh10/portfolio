@@ -80,7 +80,7 @@ export const AI_CREDITS: Record<string, AiPrompt[]> = {
   "soccer-fours/closer-loop-poster": [
     {
       title: "Beach Chalet at dusk",
-      model: "Midjourney V8.2 edit",
+      model: "Midjourney V8.2",
       prompt:
         "Restore this photo as a clean, sharp, high-resolution professional photograph: remove the heavy film grain and noise, crisp cypress silhouettes, clean glowing floodlights, smooth deep blue dusk sky fading to a glowing orange horizon, vivid green turf. Keep the exact same composition, framing, light towers, trees and goals. --ar 16:9 --edit https://s.mj.run/xJXVoi4Mej8 --hd --v 8.2",
       versions: [
