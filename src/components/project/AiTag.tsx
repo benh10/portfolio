@@ -56,6 +56,10 @@ export function AiTag({
 }) {
   const [hover, setHover] = useState(false);
   const [open, setOpen] = useState(false);
+  // Ben Dec 18: full strength for a moment as the image scrolls in, then
+  // settle to a subtle star.
+  const [fresh, setFresh] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const model = credits[0].model;
 
@@ -74,9 +78,31 @@ export function AiTag({
     return () => d?.close();
   }, []);
 
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(timer);
+        if (entry.isIntersecting) {
+          setFresh(true);
+          timer = setTimeout(() => setFresh(false), 1200);
+        } else setFresh(false);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <div style={style}>
       <div
+        ref={frame}
         className="relative"
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse") setHover(false);
@@ -95,17 +121,20 @@ export function AiTag({
           onFocus={() => setHover(true)}
           onBlur={() => setHover(false)}
           onClick={() => setOpen(true)}
-          className="absolute top-[8px] right-[8px] z-10 flex h-[24px] cursor-pointer items-center rounded-full bg-white/60 text-[#121212] backdrop-blur-md transition-colors hover:bg-white/80 md:top-[max(10px,0.8vw)] md:right-[max(10px,0.8vw)] md:h-[32px]"
+          className={`absolute bottom-[6px] left-[6px] z-10 flex h-[28px] cursor-pointer items-center rounded-full transition-[opacity,background-color,color] duration-500 md:bottom-[max(8px,0.6vw)] md:left-[max(8px,0.6vw)] md:h-[36px] ${hover ? "bg-white/75 text-[#121212] opacity-100 backdrop-blur-md" : `text-white ${fresh ? "opacity-100" : "opacity-45"}`}`}
         >
+          {/* No circle behind the star (Ben Dec 18); on hover the star turns
+              into the expand icon and the credit opens beside it. */}
+          <span
+            className={`pointer-events-none flex size-[28px] items-center justify-center md:size-[36px] [&_svg]:size-[16px] md:[&_svg]:size-[22px] ${hover ? "" : "drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]"}`}
+          >
+            {hover ? <ExpandIcon /> : <Star />}
+          </span>
           {hover && (
-            <span className="pr-[2px] pl-[10px] font-mono text-[10px] tracking-[0.04em] whitespace-nowrap md:pl-[14px] md:text-[11px]">
+            <span className="pr-[12px] pl-[1px] font-mono text-[10px] tracking-[0.04em] whitespace-nowrap md:pr-[14px] md:text-[11px]">
               AI Imagery · {model}
             </span>
           )}
-          {/* Ben Dec 18: on hover the star turns into the expand icon. */}
-          <span className="pointer-events-none flex size-[24px] items-center justify-center md:size-[32px] [&_svg]:size-[11px] md:[&_svg]:size-[15px]">
-            {hover ? <ExpandIcon /> : <Star />}
-          </span>
         </button>
       </div>
 
