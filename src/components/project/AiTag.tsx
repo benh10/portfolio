@@ -38,7 +38,7 @@ const LABEL =
 
 /**
  * The AI star (Ben Dec 18): a small indigo star in the corner of every AI
- * image. Hover (or tap) opens it into a one-line credit, "AI Imagery ·
+ * image (Ben Dec 18: translucent white, smaller on phones). Hover (or tap) opens it into a one-line credit, "AI Imagery ·
  * Midjourney V9", with an Expand button. Expand opens a modal with the
  * image, the full Midjourney prompt and its version notes.
  */
@@ -95,15 +95,15 @@ export function AiTag({
           onFocus={() => setHover(true)}
           onBlur={() => setHover(false)}
           onClick={() => setOpen(true)}
-          className="absolute top-[max(10px,0.8vw)] right-[max(10px,0.8vw)] z-10 flex h-[32px] cursor-pointer items-center rounded-full bg-ai text-white"
+          className="absolute top-[8px] right-[8px] z-10 flex h-[24px] cursor-pointer items-center rounded-full bg-white/60 text-[#121212] backdrop-blur-md transition-colors hover:bg-white/80 md:top-[max(10px,0.8vw)] md:right-[max(10px,0.8vw)] md:h-[32px]"
         >
           {hover && (
-            <span className="pr-[2px] pl-[14px] font-mono text-[11px] tracking-[0.04em] whitespace-nowrap">
+            <span className="pr-[2px] pl-[10px] font-mono text-[10px] tracking-[0.04em] whitespace-nowrap md:pl-[14px] md:text-[11px]">
               AI Imagery · {model}
             </span>
           )}
           {/* Ben Dec 18: on hover the star turns into the expand icon. */}
-          <span className="pointer-events-none flex size-[32px] items-center justify-center">
+          <span className="pointer-events-none flex size-[24px] items-center justify-center md:size-[32px] [&_svg]:size-[11px] md:[&_svg]:size-[15px]">
             {hover ? <ExpandIcon /> : <Star />}
           </span>
         </button>
