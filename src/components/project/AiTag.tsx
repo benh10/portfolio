@@ -198,7 +198,7 @@ export function AiTag({
         <button
           type="button"
           aria-haspopup="dialog"
-          aria-label={`AI Imagery, ${model}: how it was made`}
+          aria-label={`Contains AI-generated media (${model}): how it was made`}
           onPointerEnter={(e) => {
             if (e.pointerType === "mouse") setHover(true);
           }}
@@ -216,7 +216,8 @@ export function AiTag({
           </span>
           {hover && (
             <span className="pr-[12px] pl-[1px] font-mono text-[10px] tracking-[0.04em] whitespace-nowrap md:pr-[14px] md:text-[11px]">
-              AI Imagery · {model}
+              {/* Ben Dec 18: "Contains AI-generated media" (the model is in the modal). */}
+              Contains AI-generated media
             </span>
           )}
         </button>
@@ -254,12 +255,12 @@ export function AiTag({
                   aria-hidden
                   className="absolute top-[6px] left-1/2 h-[4px] w-[36px] -translate-x-1/2 rounded-full bg-ink/20 md:hidden"
                 />
-                {/* Ben Dec 18: "AI Imagery" alone, in the minor (label) type. */}
+                {/* Ben Dec 18: the label in the minor (label) type. */}
                 <span className={`flex items-center gap-[8px] ${LABEL}`}>
                   <span className="flex size-[22px] items-center justify-center rounded-full bg-ai text-white md:size-[24px]">
                     <Star size={11} />
                   </span>
-                  AI Imagery
+                  Contains AI-generated media
                 </span>
                 {/* Ben Dec 18: a bigger close icon, no text, no ring. Phones have
                     none: the sheet closes by swiping down (or the backdrop). */}
