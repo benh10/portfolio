@@ -12,6 +12,33 @@ import { SiteShowcase } from "@/components/project/SiteShowcase";
 import { Reveal } from "@/components/project/Reveal";
 import { LoopVideo } from "@/components/project/LoopVideo";
 import { SceneLink, type SceneLinkSpec } from "@/components/project/SceneLink";
+import { AiTag } from "@/components/project/AiTag";
+import { AI_CREDITS } from "@/content/ai-credits";
+
+/** AI credits by image URL (the asset ids resolved to their files). */
+const AI_BY_SRC = new Map(
+  Object.entries(AI_CREDITS).map(([id, c]) => [assetSrc(id), c]),
+);
+
+/** Puts the AI star on an image that came from Midjourney. */
+function Ai({
+  src,
+  style,
+  children,
+}: {
+  src: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  const credits = AI_BY_SRC.get(src);
+  return credits ? (
+    <AiTag credits={credits} style={style}>
+      {children}
+    </AiTag>
+  ) : (
+    children
+  );
+}
 
 /**
  * A case study in one column (Ben Dec 15): a quiet concept image first,
@@ -117,7 +144,9 @@ function Overview({
         {project.firstVideo ? (
           <Loop src={project.firstVideo} image={project.first} />
         ) : (
-          <Picture image={project.first} sizes={FULL} priority />
+          <Ai src={project.first.src}>
+            <Picture image={project.first} sizes={FULL} priority />
+          </Ai>
         )}
       </div>
       {concept && (
@@ -141,7 +170,9 @@ function Overview({
           className="load-in"
           style={{ "--delay": "0.45s" } as React.CSSProperties}
         >
-          <Picture image={jolt} sizes={FULL} />
+          <Ai src={jolt.src}>
+            <Picture image={jolt} sizes={FULL} />
+          </Ai>
         </div>
       )}
       {project.logoBand !== false && (
@@ -260,16 +291,21 @@ function SectionBody({
                 index={i}
               />
             ) : (
-              <Image
+              <Ai
                 key={item.image.src}
-                style={{ "--i": i } as React.CSSProperties}
                 src={item.image.src}
-                alt={item.image.alt}
-                width={item.image.w}
-                height={item.image.h}
-                sizes="(min-width: 768px) 28vw, 88vw"
-                className="block aspect-square h-auto w-full rounded-[4%] object-cover"
-              />
+                style={{ "--i": i } as React.CSSProperties}
+              >
+                <Image
+                  style={{ "--i": i } as React.CSSProperties}
+                  src={item.image.src}
+                  alt={item.image.alt}
+                  width={item.image.w}
+                  height={item.image.h}
+                  sizes="(min-width: 768px) 28vw, 88vw"
+                  className="block aspect-square h-auto w-full rounded-[4%] object-cover"
+                />
+              </Ai>
             ),
           )}
         </section>
@@ -301,7 +337,7 @@ function SectionBody({
               color={project.liveSite.color ?? project.color}
             />
           ) : (
-            picture
+            <Ai src={slide.image.src}>{picture}</Ai>
           )}
         </section>
       );
