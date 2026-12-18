@@ -20,35 +20,43 @@ export function SiteHeader() {
   const home = useHome();
   const hidden = useHideOnScrollDown();
   return (
-    <header
-      data-hidden={hidden || undefined}
-      className="sticky top-0 z-40 flex transition-transform duration-300 ease-out max-md:data-hidden:-translate-y-full items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] pt-[calc(max(12px,1vw)+env(safe-area-inset-top))] text-ink backdrop-blur-md"
-    >
-      <Link
-        href={home}
-        className="font-headline text-[24px] leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
-        aria-label="Ben Holland, home"
+    <>
+      {/* Phones: the bar is fixed (sticky + transform jitters in iOS
+          Safari), so this holds its place in the page. */}
+      <div
+        aria-hidden
+        className="h-[calc(48px+env(safe-area-inset-top))] md:hidden"
+      />
+      <header
+        data-hidden={hidden || undefined}
+        className="top-0 z-40 flex will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] max-md:fixed max-md:inset-x-0 max-md:h-[calc(48px+env(safe-area-inset-top))] max-md:data-hidden:-translate-y-full md:sticky items-center justify-between gap-x-6 bg-page/85 px-(--bm-tx) py-[max(12px,1vw)] pt-[calc(max(12px,1vw)+env(safe-area-inset-top))] text-ink backdrop-blur-md"
       >
-        Ben Holland
-      </Link>
-      <nav aria-label="Site">
-        <ul className="flex items-center gap-[max(16px,1.6vw)] text-[14px] font-medium tracking-[0.02em]">
-          {NAV.map((n) => (
-            <li key={n.label}>
-              <Link
-                href={n.href(home)}
-                className="transition-opacity hover:opacity-60"
-              >
-                {n.label}
-              </Link>
+        <Link
+          href={home}
+          className="font-headline text-[24px] leading-none font-extrabold uppercase transition-opacity hover:opacity-60"
+          aria-label="Ben Holland, home"
+        >
+          Ben Holland
+        </Link>
+        <nav aria-label="Site">
+          <ul className="flex items-center gap-[max(16px,1.6vw)] text-[14px] font-medium tracking-[0.02em]">
+            {NAV.map((n) => (
+              <li key={n.label}>
+                <Link
+                  href={n.href(home)}
+                  className="transition-opacity hover:opacity-60"
+                >
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+            <li className="flex">
+              <ThemeSwitch />
             </li>
-          ))}
-          <li className="flex">
-            <ThemeSwitch />
-          </li>
-        </ul>
-      </nav>
-    </header>
+          </ul>
+        </nav>
+      </header>
+    </>
   );
 }
 
@@ -114,9 +122,12 @@ function useHideOnScrollDown() {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      // Ignore iOS rubber-band overscroll at either end.
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (y < 0 || y > max) return;
       if (y < 80) setHidden(false);
-      else if (y > last + 6) setHidden(true);
-      else if (y < last - 6) setHidden(false);
+      else if (y > last + 10) setHidden(true);
+      else if (y < last - 10) setHidden(false);
       else return;
       last = y;
     };
