@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { AiPrompt } from "@/content/ai-credits";
 
 const STAR =
@@ -10,6 +11,24 @@ function Star({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path d={STAR} fill="currentColor" />
+    </svg>
+  );
+}
+
+function ExpandIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
     </svg>
   );
 }
@@ -72,11 +91,12 @@ export function AiTag({
         >
           {hover && (
             <span className="pr-[2px] pl-[14px] font-mono text-[11px] tracking-[0.04em] whitespace-nowrap">
-              AI Imagery · {model} ↗
+              AI Imagery · {model}
             </span>
           )}
-          <span className="flex size-[32px] items-center justify-center">
-            <Star />
+          {/* Ben Dec 18: on hover the star turns into the expand icon. */}
+          <span className="pointer-events-none flex size-[32px] items-center justify-center">
+            {hover ? <ExpandIcon /> : <Star />}
           </span>
         </button>
       </div>
@@ -118,6 +138,17 @@ export function AiTag({
                 </button>
               </header>
               <div className="flex flex-1 flex-col gap-[36px] overflow-y-auto px-[20px] py-[22px] md:px-[28px]">
+                {/* Ben Dec 18: a note on top of every prompt, linking to the
+                    AI statement. */}
+                <p className="rounded-[4px] border border-ai/40 bg-ai/[0.08] px-[12px] py-[10px] text-[14px] leading-[1.45]">
+                  AI stand-in · art direction by Ben.{" "}
+                  <Link
+                    href="/ai"
+                    className="font-medium underline decoration-ai underline-offset-[3px]"
+                  >
+                    How I use AI and my process →
+                  </Link>
+                </p>
                 {credits.map((c) => (
                   <Credit
                     key={c.title}
