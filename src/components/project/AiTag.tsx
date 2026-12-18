@@ -56,6 +56,17 @@ export function AiTag({
 }) {
   const [hover, setHover] = useState(false);
   const [open, setOpen] = useState(false);
+  // Plays the close animation before the dialog goes (Ben Dec 18: smoother
+  // on phones).
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 240);
+  };
   // Ben Dec 18: full strength for a moment as the image scrolls in, then
   // settle to a subtle star.
   const [fresh, setFresh] = useState(false);
@@ -68,6 +79,11 @@ export function AiTag({
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
+    // Keep the page behind still while the modal is open (iOS scrolls it).
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
   }, [open]);
 
   // A modal left open makes the rest of the page inert, and Next keeps a
@@ -141,28 +157,38 @@ export function AiTag({
       <dialog
         ref={dialog}
         onClose={() => setOpen(false)}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
         onClick={(e) => {
           // A click on the backdrop (the dialog box itself) closes it.
-          if (e.target === e.currentTarget) setOpen(false);
+          if (e.target === e.currentTarget) close();
         }}
         aria-label="How this image was made"
-        className="m-auto h-dvh max-h-none w-full max-w-none bg-page p-0 text-ink backdrop:bg-black/70 backdrop:backdrop-blur-[6px] md:h-[min(88vh,900px)] md:w-[min(92vw,1240px)] md:rounded-[10px]"
+        className={`ai-modal mx-0 mt-auto mb-0 h-[92dvh] max-h-none w-full max-w-none overflow-hidden rounded-t-[16px] bg-page p-0 text-ink backdrop:bg-black/70 backdrop:backdrop-blur-[6px] md:m-auto md:h-[min(88vh,900px)] md:w-[min(92vw,1240px)] md:rounded-[10px] ${closing ? "is-closing" : ""}`}
       >
         {open && (
           <div className="flex h-full flex-col md:flex-row">
-            <div className="flex shrink-0 items-center justify-center bg-ink/[0.06] p-[16px] md:w-[46%] md:p-[28px]">
+            {/* Desktop: the image in its own column. */}
+            <div className="hidden items-center justify-center bg-ink/[0.06] p-[28px] md:flex md:w-[46%]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={image.src}
                 alt={image.alt}
-                className="max-h-[30vh] w-auto max-w-full object-contain md:max-h-full"
+                className="max-h-full w-auto max-w-full object-contain"
               />
             </div>
             <div className="flex min-h-0 flex-1 flex-col">
-              <header className="flex items-center justify-between gap-[12px] border-b border-hairline px-[20px] py-[14px] md:px-[28px]">
-                <span className="flex items-center gap-[8px] font-mono text-[12px] tracking-[0.04em]">
-                  <span className="flex size-[24px] items-center justify-center rounded-full bg-ai text-white">
-                    <Star size={12} />
+              <header className="relative flex shrink-0 items-center justify-between gap-[12px] border-b border-hairline py-[10px] pr-[12px] pl-[16px] md:py-[14px] md:pr-[20px] md:pl-[28px]">
+                {/* Phones: a grab bar, like a sheet. */}
+                <span
+                  aria-hidden
+                  className="absolute top-[6px] left-1/2 h-[4px] w-[36px] -translate-x-1/2 rounded-full bg-ink/20 md:hidden"
+                />
+                <span className="flex items-center gap-[8px] font-mono text-[11px] tracking-[0.04em] md:text-[12px]">
+                  <span className="flex size-[22px] items-center justify-center rounded-full bg-ai text-white md:size-[24px]">
+                    <Star size={11} />
                   </span>
                   AI Imagery · How it was made
                 </span>
@@ -170,8 +196,8 @@ export function AiTag({
                 <button
                   type="button"
                   aria-label="Close"
-                  onClick={() => setOpen(false)}
-                  className="-mr-[8px] flex size-[44px] cursor-pointer items-center justify-center rounded-full text-ink outline-none hover:bg-ink/[0.08] focus-visible:bg-ink/[0.12]"
+                  onClick={close}
+                  className="flex size-[40px] cursor-pointer items-center justify-center rounded-full text-ink outline-none hover:bg-ink/[0.08] focus-visible:bg-ink/[0.12] md:size-[44px]"
                 >
                   <svg
                     width="22"
@@ -191,8 +217,15 @@ export function AiTag({
                 // Focus lands here on open, not on the close button.
                 autoFocus
                 tabIndex={-1}
-                className="flex flex-1 flex-col gap-[36px] overflow-y-auto px-[20px] py-[22px] outline-none md:px-[28px]"
+                className="flex flex-1 flex-col gap-[24px] overflow-y-auto overscroll-contain px-[16px] pt-[16px] pb-[max(24px,env(safe-area-inset-bottom))] outline-none md:gap-[36px] md:px-[28px] md:py-[22px]"
               >
+                {/* Phones: the image scrolls with the prompt. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="block max-h-[34vh] w-full rounded-[6px] bg-ink/[0.06] object-contain md:hidden"
+                />
                 {/* Ben Dec 18: a note on top of every prompt, linking to the
                     AI statement. */}
                 <p className="rounded-[4px] border border-ai/40 bg-ai/[0.08] px-[12px] py-[10px] text-[14px] leading-[1.45]">

@@ -784,3 +784,68 @@
     animation: none;
   }
 }
+
+/* AI prompt modal (Ben Dec 18: smoother on phones). Phones: a sheet that
+   slides up from the bottom; desktop: a short fade and lift. The backdrop
+   fades with it. Closing plays the reverse (.is-closing). */
+@keyframes ai-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ai-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes ai-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+@keyframes ai-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+@keyframes ai-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ai-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.ai-modal[open] {
+  animation: ai-sheet-in 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.ai-modal[open]::backdrop {
+  animation: ai-fade-in 0.3s ease-out;
+}
+.ai-modal.is-closing {
+  animation: ai-sheet-out 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.ai-modal.is-closing::backdrop {
+  animation: ai-fade-out 0.24s ease-in forwards;
+}
+@media (min-width: 768px) {
+  .ai-modal[open] {
+    animation: ai-pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ai-modal.is-closing {
+    animation: ai-pop-out 0.2s ease-in forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-modal[open],
+  .ai-modal[open]::backdrop,
+  .ai-modal.is-closing,
+  .ai-modal.is-closing::backdrop {
+    animation: none;
+  }
+}
