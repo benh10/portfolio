@@ -1,0 +1,17 @@
+{
+  "note": "Field recordings from Wikimedia Commons (most imported from xeno-canto), cut into single calls and songs, denoised, high-passed and normalized. Recordist names to be filled in from each Commons page.",
+  "sources": {
+    "wcsp-1": { "species": "White-crowned Sparrow", "xc": "XC321716", "license": "CC BY-SA 4.0" },
+    "wcsp-2": { "species": "White-crowned Sparrow", "xc": "XC553412", "license": "CC BY-SA 4.0" },
+    "wcsp-3": { "species": "White-crowned Sparrow", "xc": "XC477752", "license": "CC BY-SA 4.0" },
+    "towhee-1": { "species": "California Towhee", "xc": "XC110260", "license": "CC BY-SA 3.0" },
+    "towhee-2": { "species": "California Towhee", "xc": "XC109663", "license": "CC BY-SA 3.0" },
+    "chickadee-1": { "species": "Chestnut-backed Chickadee", "xc": "XC109595" },
+    "junco-1": { "species": "Dark-eyed Junco", "xc": "XC104511", "license": "CC BY-SA 3.0" },
+    "junco-2": { "species": "Dark-eyed Junco", "xc": "XC382749", "license": "CC BY-SA 4.0" },
+    "hummingbird-1": { "species": "Anna's Hummingbird", "xc": "XC109651" },
+    "scrubjay-1": { "species": "California Scrub-Jay", "commons": "File:Aphelocoma californica Sound 2014-08-12.ogg", "license": "CC0" },
+    "raven-1": { "species": "Common Raven", "xc": "XC488951" },
+    "hawk-1": { "species": "Red-tailed Hawk", "xc": "XC71575" }
+  }
+}
