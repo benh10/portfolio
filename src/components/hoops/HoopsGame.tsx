@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import type { Hoops, Ring, ShotMode, Stroke } from "./engine";
+import { BIRD_CREDITS } from "./birdCredits";
 import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
 /**
@@ -185,6 +186,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   });
   const shotModeRef = useRef(shotMode);
   const [stroke, setStroke] = useState<Stroke | null>(null);
+  const [credits, setCredits] = useState(false);
   const pickShot = (m: ShotMode) => {
     setShotMode(m);
     shotModeRef.current = m;
@@ -326,6 +328,42 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
       )}
       {ring && <ShotRings ring={ring} />}
       {stroke && <StrokeTrace stroke={stroke} />}
+      {/* the bird recordings are CC BY-SA: their recordists are credited
+          here (public/hoops/birds/credits.json) */}
+      {loaded && (
+        <div className="absolute right-[max(16px,1.4vw)] bottom-[max(16px,1.4vw)] z-10 flex flex-col items-end gap-2 max-sm:bottom-[max(20px,env(safe-area-inset-bottom))]">
+          {credits && (
+            <div className="max-h-[50dvh] w-[min(320px,80vw)] overflow-y-auto rounded-xl bg-black/70 p-3 text-[12px] leading-snug text-white/85 shadow-xl backdrop-blur-md">
+              <p className="mb-2 font-semibold text-white">
+                Bird recordings from Wikimedia Commons, edited
+              </p>
+              <ul className="space-y-1">
+                {BIRD_CREDITS.map((c) => (
+                  <li key={c.url}>
+                    <a
+                      href={c.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-white/30 underline-offset-2 hover:decoration-white"
+                    >
+                      {c.species}
+                    </a>{" "}
+                    by {c.by}, {c.license}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setCredits((v) => !v)}
+            aria-expanded={credits}
+            className="cursor-pointer rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-medium text-white/70 backdrop-blur-sm hover:text-white"
+          >
+            Sound credits
+          </button>
+        </div>
+      )}
       {lab && !touch && loaded && (
         <div className="absolute bottom-[max(16px,1.4vw)] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
           <p className="rounded-full bg-black/45 px-3 py-1 text-[13px] font-medium text-white backdrop-blur-md">

@@ -1,17 +1,89 @@
 {
-  "note": "Field recordings from Wikimedia Commons (most imported from xeno-canto), cut into single calls and songs, denoised, high-passed and normalized. Recordist names to be filled in from each Commons page.",
+  "note": "Field recordings from Wikimedia Commons (most from xeno-canto), cut into single calls and songs, denoised, high-passed and normalized. Clips <source>-<n>.mp3 come from <source>.",
   "sources": {
-    "wcsp-1": { "species": "White-crowned Sparrow", "xc": "XC321716", "license": "CC BY-SA 4.0" },
-    "wcsp-2": { "species": "White-crowned Sparrow", "xc": "XC553412", "license": "CC BY-SA 4.0" },
-    "wcsp-3": { "species": "White-crowned Sparrow", "xc": "XC477752", "license": "CC BY-SA 4.0" },
-    "towhee-1": { "species": "California Towhee", "xc": "XC110260", "license": "CC BY-SA 3.0" },
-    "towhee-2": { "species": "California Towhee", "xc": "XC109663", "license": "CC BY-SA 3.0" },
-    "chickadee-1": { "species": "Chestnut-backed Chickadee", "xc": "XC109595" },
-    "junco-1": { "species": "Dark-eyed Junco", "xc": "XC104511", "license": "CC BY-SA 3.0" },
-    "junco-2": { "species": "Dark-eyed Junco", "xc": "XC382749", "license": "CC BY-SA 4.0" },
-    "hummingbird-1": { "species": "Anna's Hummingbird", "xc": "XC109651" },
-    "scrubjay-1": { "species": "California Scrub-Jay", "commons": "File:Aphelocoma californica Sound 2014-08-12.ogg", "license": "CC0" },
-    "raven-1": { "species": "Common Raven", "xc": "XC488951" },
-    "hawk-1": { "species": "Red-tailed Hawk", "xc": "XC71575" }
+    "wcsp-1": {
+      "species": "White-crowned Sparrow",
+      "recordist": "Ryan Winkleman",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zonotrichia_leucophrys_-_White-crowned_Sparrow_XC321716.mp3"
+    },
+    "wcsp-2": {
+      "species": "White-crowned Sparrow",
+      "recordist": "radrat",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zonotrichia_leucophrys_-_White-crowned_Sparrow_XC553412.mp3"
+    },
+    "wcsp-3": {
+      "species": "White-crowned Sparrow",
+      "recordist": "Kimberly Arthur",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zonotrichia_leucophrys_-_White-crowned_Sparrow_XC477752.mp3"
+    },
+    "towhee-1": {
+      "species": "California Towhee",
+      "recordist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Melozone_crissalis_-_California_Towhee_XC110260.mp3"
+    },
+    "towhee-2": {
+      "species": "California Towhee",
+      "recordist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Melozone_crissalis_-_California_Towhee_XC109663.mp3"
+    },
+    "chickadee-1": {
+      "species": "Chestnut-backed Chickadee",
+      "recordist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Poecile_rufescens_-_Chestnut-backed_Chickadee_XC109595.mp3"
+    },
+    "junco-1": {
+      "species": "Dark-eyed Junco",
+      "recordist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Junco_hyemalis_-_Dark-eyed_Junco_XC104511.mp3"
+    },
+    "junco-2": {
+      "species": "Dark-eyed Junco",
+      "recordist": "Rob Porter",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Junco_hyemalis_-_Dark-eyed_Junco_XC382749.mp3"
+    },
+    "hummingbird-1": {
+      "species": "Anna's Hummingbird",
+      "recordist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Calypte_anna_-_Anna%27s_Hummingbird_XC109651.mp3"
+    },
+    "scrubjay-1": {
+      "species": "California Scrub-Jay",
+      "recordist": "Frank Schulenburg",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Aphelocoma_californica_Sound_2014-08-12.ogg"
+    },
+    "raven-1": {
+      "species": "Common Raven",
+      "recordist": "Benjamin Mayer",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Corvus_corax_-_Northern_Raven_XC488951.mp3"
+    },
+    "hawk-1": {
+      "species": "Red-tailed Hawk",
+      "recordist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Buteo_jamaicensis_-_Red-tailed_Hawk_XC71575.mp3"
+    }
   }
 }
