@@ -1,9 +1,10 @@
 /**
  * The meditative soundscape under the game (Ben, Dec 17): nature that
- * follows the light (sparrows and finches by day, far-off gulls at sunset,
- * a quiet twilight; Ben removed the crickets Dec 17), a faint hum from the city below with the odd
+ * follows the light (Corona Heights' own birds, recorded: a busy morning
+ * chorus by day, fewer at sunset, the odd late sparrow at twilight; Ben
+ * removed the crickets Dec 17), a faint hum from the city below with the odd
  * far-off car or dog, and a soft pentatonic tone on each make that climbs
- * with the streak. All synthesized, all quiet, nothing on an audible loop.
+ * with the streak. All quiet, nothing on an audible loop.
  */
 import type { SceneName } from "./scenery";
 
@@ -11,6 +12,81 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 /** Exponential wait with a floor, so events feel random but never crowd. */
 const waitMs = (min: number, mean: number) =>
   Math.min(min + -Math.log(1 - Math.random()) * mean, min + mean * 4) * 1000;
+
+type Bird = {
+  files: string[];
+  /** how often it calls in each light (0 = not then) */
+  scenes: Record<SceneName, number>;
+  /** peak gain into the bed; clips are normalized to the same peak */
+  level: number;
+  hp: number;
+};
+// Birds that live around Corona Heights (Ben, Dec 18), cut from field
+// recordings on Wikimedia Commons (credits in public/hoops/birds/credits.json)
+const clips = (name: string, n: number) =>
+  Array.from({ length: n }, (_, i) => `${name}-${i + 1}.mp3`);
+const BIRDS: Bird[] = [
+  {
+    // white-crowned sparrow: the song of SF's hills, morning to dusk
+    files: [
+      ...clips("wcsp-1", 3).slice(1),
+      ...clips("wcsp-2", 2),
+      ...clips("wcsp-3", 2),
+    ],
+    scenes: { day: 4, sunset: 3, twilight: 1 },
+    level: 0.1,
+    hp: 900,
+  },
+  {
+    // California towhee: a sharp metallic chink from the brush
+    files: [...clips("towhee-1", 3), ...clips("towhee-2", 3)],
+    scenes: { day: 3, sunset: 2, twilight: 0 },
+    level: 0.08,
+    hp: 900,
+  },
+  {
+    // chestnut-backed chickadee chatter
+    files: clips("chickadee-1", 2),
+    scenes: { day: 2, sunset: 0, twilight: 0 },
+    level: 0.064,
+    hp: 1200,
+  },
+  {
+    // dark-eyed junco trills
+    files: [...clips("junco-1", 3), ...clips("junco-2", 3)],
+    scenes: { day: 2, sunset: 1, twilight: 0 },
+    level: 0.072,
+    hp: 1200,
+  },
+  {
+    // Anna's hummingbird chips
+    files: clips("hummingbird-1", 3),
+    scenes: { day: 1.5, sunset: 0, twilight: 0 },
+    level: 0.06,
+    hp: 1500,
+  },
+  {
+    // California scrub-jay, now and then
+    files: clips("scrubjay-1", 2),
+    scenes: { day: 0.6, sunset: 0.4, twilight: 0 },
+    level: 0.076,
+    hp: 500,
+  },
+  {
+    // a raven croaking over the hill
+    files: clips("raven-1", 3),
+    scenes: { day: 0.5, sunset: 1, twilight: 0 },
+    level: 0.08,
+    hp: 300,
+  },
+  {
+    // a red-tailed hawk, high and far, rarely
+    files: clips("hawk-1", 1),
+    scenes: { day: 0.3, sunset: 0, twilight: 0 },
+    level: 0.06,
+    hp: 300,
+  },
+];
 
 export type Nature = {
   setScene: (s: SceneName) => void;
@@ -54,94 +130,55 @@ export function createNature(
     return g;
   };
 
-  // --- day: sparrows and finches ------------------------------------------
-  const chirp = (
-    into: AudioNode,
-    t: number,
-    f0: number,
-    f1: number,
-    d: number,
-    a: number,
-  ) => {
-    const o = c.createOscillator();
-    o.type = "sine";
-    o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f1, t + d);
-    // a fast warble, as a syrinx does
-    const lfo = c.createOscillator();
-    lfo.frequency.value = rnd(40, 90);
-    const depth = c.createGain();
-    depth.gain.value = f0 * rnd(0.02, 0.06);
-    lfo.connect(depth).connect(o.frequency);
-    const env = c.createGain();
-    env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(a, t + d * 0.2);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(env).connect(into);
-    o.start(t);
-    lfo.start(t);
-    o.stop(t + d + 0.02);
-    lfo.stop(t + d + 0.02);
-  };
-  const songbird = () => {
-    const into = voice(rnd(-0.8, 0.8), rnd(0.012, 0.03), rnd(5000, 8000));
-    let t = c.currentTime + 0.05;
-    const base = rnd(3200, 5200);
-    const kind = Math.random();
-    const notes = 2 + Math.floor(Math.random() * 6);
-    for (let i = 0; i < notes; i++) {
-      if (kind < 0.4) {
-        // a sparrow's quick repeated chips
-        chirp(into, t, base * 1.1, base * 0.8, 0.05, 1);
-        t += rnd(0.08, 0.12);
-      } else if (kind < 0.75) {
-        // a finch's rising and falling twitter
-        const up = i % 2 === 0;
-        chirp(
-          into,
-          t,
-          up ? base * 0.8 : base * 1.3,
-          up ? base * 1.3 : base * 0.9,
-          rnd(0.07, 0.12),
-          1,
-        );
-        t += rnd(0.1, 0.16);
-      } else {
-        // a single clear whistle, sometimes two
-        chirp(into, t, base * 0.7, base * 0.62, rnd(0.25, 0.4), 0.8);
-        t += rnd(0.45, 0.7);
-        if (i > 0) break;
-      }
+  // --- birds: real recordings of the birds of Corona Heights -------------
+  // Ben, Dec 18: "look up native birds in Corona Heights Park and replace
+  // the bird sounds with that". Species from the park's bird records; the
+  // recordings are field recordings from Wikimedia Commons (most from
+  // xeno-canto), cut into single calls and songs. Credits and licenses:
+  // public/hoops/birds/credits.json.
+  const cache = new Map<string, Promise<AudioBuffer | null>>();
+  const load = (file: string) => {
+    let p = cache.get(file);
+    if (!p) {
+      p = fetch(`/hoops/birds/${file}`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then((b) => c.decodeAudioData(b))
+        .catch(() => null);
+      cache.set(file, p);
     }
+    return p;
   };
-
-  // --- sunset: gulls far over the hill -------------------------------------
-  const gull = () => {
-    const into = voice(rnd(-0.9, 0.9), rnd(0.008, 0.016), 2400, 0.9);
-    let t = c.currentTime + 0.05;
-    const calls = 2 + Math.floor(Math.random() * 3);
-    const f = rnd(1000, 1400);
-    for (let i = 0; i < calls; i++) {
-      const d = i === 0 ? rnd(0.45, 0.6) : rnd(0.18, 0.3);
-      const o = c.createOscillator();
-      o.type = "sawtooth";
-      o.frequency.setValueAtTime(f * 1.15, t);
-      o.frequency.linearRampToValueAtTime(f * 1.25, t + d * 0.3);
-      o.frequency.exponentialRampToValueAtTime(f * 0.75, t + d);
-      const bp = c.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = f * 1.6;
-      bp.Q.value = 1.4;
-      const env = c.createGain();
-      env.gain.setValueAtTime(0, t);
-      env.gain.linearRampToValueAtTime(1, t + 0.04);
-      env.gain.exponentialRampToValueAtTime(0.001, t + d);
-      o.connect(bp).connect(env).connect(into);
-      o.start(t);
-      o.stop(t + d + 0.02);
-      t += d + rnd(0.08, 0.2);
-    }
+  const sing = (b: Bird) => {
+    const file = b.files[Math.floor(Math.random() * b.files.length)];
+    void load(file).then((buf) => {
+      if (!buf) return;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      // a touch of pitch spread so a repeat never sounds identical
+      src.playbackRate.value = rnd(0.97, 1.03);
+      // field recordings carry wind and traffic: keep only the bird
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = b.hp;
+      const far = rnd(0, 1);
+      const into = voice(
+        rnd(-0.85, 0.85),
+        b.level * (1 - far * 0.55),
+        9000 - far * 4500,
+        0.35 + far * 0.4,
+      );
+      src.connect(hp).connect(into);
+      src.start();
+    });
   };
+  const pickBird = () => {
+    const pool = BIRDS.filter((b) => b.scenes[current] > 0);
+    let r = Math.random() * pool.reduce((n, b) => n + b.scenes[current], 0);
+    for (const b of pool) if ((r -= b.scenes[current]) <= 0) return b;
+    return pool[0];
+  };
+  // warm the cache for this light's birds
+  for (const b of BIRDS) if (b.scenes[current] > 0) b.files.forEach(load);
 
   // --- the city below ------------------------------------------------------
   const hum = c.createBufferSource();
@@ -212,12 +249,16 @@ export function createNature(
 
   // --- schedulers ------------------------------------------------------------
   const birds = () => {
-    if (current === "day") songbird();
-    else if (current === "sunset") {
-      if (Math.random() < 0.6) gull();
-      else songbird();
-    }
-    later(birds, current === "day" ? waitMs(2, 6) : waitMs(6, 14));
+    const b = pickBird();
+    if (b) sing(b);
+    later(
+      birds,
+      current === "day"
+        ? waitMs(3, 7)
+        : current === "sunset"
+          ? waitMs(5, 11)
+          : waitMs(14, 26),
+    );
   };
   later(birds, rnd(1500, 4000));
   const city = () => {
@@ -271,6 +312,7 @@ export function createNature(
     setScene: (s) => {
       if (s === current) return;
       current = s;
+      for (const b of BIRDS) if (b.scenes[current] > 0) b.files.forEach(load);
     },
     make: (streak) => {
       const t = c.currentTime + 0.12; // just after the swish

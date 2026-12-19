@@ -963,8 +963,18 @@ export function createHoops(
     ball.p.copy(c).addScaledVector(n, min);
     const vn = ball.v.dot(n);
     if (vn < 0) {
-      ball.v.addScaledVector(n, -vn * 1.55); // restitution 0.55
-      ball.v.multiplyScalar(0.94);
+      // Ben, Dec 18: a softer, friendlier rim, so shots that catch iron
+      // drop in about twice as often (was restitution 0.55, damping 0.94)
+      ball.v.addScaledVector(n, -vn * 1.4); // restitution 0.4
+      ball.v.multiplyScalar(0.88);
+      // a shooter's touch: on top of the rim, a small roll toward the middle
+      if (ball.p.y > RIM_Y - 0.03) {
+        const h = Math.hypot(ball.p.x, ball.p.z);
+        if (h > 1e-4) {
+          ball.v.x -= (ball.p.x / h) * 0.15;
+          ball.v.z -= (ball.p.z / h) * 0.15;
+        }
+      }
       const hit = Math.min(1, -vn / 4);
       if (-vn > 0.4) {
         sound.rim(hit);
@@ -987,8 +997,10 @@ export function createHoops(
     ) {
       ball.p.z = front;
       const hit = Math.min(1, -ball.v.z / 6);
-      ball.v.z = -ball.v.z * 0.6;
-      ball.v.x *= 0.9;
+      // softer glass that also squares the ball up, so bank shots go in
+      // (Ben, Dec 18; was 0.6 and 0.9)
+      ball.v.z = -ball.v.z * 0.45;
+      ball.v.x *= 0.7;
       ball.v.y *= 0.9;
       sound.board(hit);
       touchedBoard = true;

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import type { Hoops, Ring } from "./engine";
+import { BIRD_CREDITS } from "./birdCredits";
 import { SCENE_NAMES, sceneForNow, type SceneName } from "./scenes";
 
 /**
@@ -157,6 +158,7 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
   // day, sunset or twilight, by the visitor's own clock; the button cycles
   const [scene, setScene] = useState<SceneName>(() => sceneForNow());
   const sceneRef = useRef(scene);
+  const [credits, setCredits] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -286,6 +288,42 @@ export function HoopsGame({ onClose }: { onClose?: () => void }) {
         </p>
       )}
       {ring && <ShotRings ring={ring} />}
+      {/* the bird recordings are CC BY-SA: their recordists are credited
+          here (public/hoops/birds/credits.json) */}
+      {loaded && (
+        <div className="absolute right-[max(16px,1.4vw)] bottom-[max(16px,1.4vw)] z-10 flex flex-col items-end gap-2 max-sm:bottom-[max(20px,env(safe-area-inset-bottom))]">
+          {credits && (
+            <div className="max-h-[50dvh] w-[min(320px,80vw)] overflow-y-auto rounded-xl bg-black/70 p-3 text-[12px] leading-snug text-white/85 shadow-xl backdrop-blur-md">
+              <p className="mb-2 font-semibold text-white">
+                Bird recordings from Wikimedia Commons, edited
+              </p>
+              <ul className="space-y-1">
+                {BIRD_CREDITS.map((c) => (
+                  <li key={c.url}>
+                    <a
+                      href={c.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-white/30 underline-offset-2 hover:decoration-white"
+                    >
+                      {c.species}
+                    </a>{" "}
+                    by {c.by}, {c.license}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setCredits((v) => !v)}
+            aria-expanded={credits}
+            className="cursor-pointer rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-medium text-white/70 backdrop-blur-sm hover:text-white"
+          >
+            Sound credits
+          </button>
+        </div>
+      )}
       {/* Ben, Dec 17: a hint over the speaker itself; the game moves it
           to sit above the speaker as the view turns */}
       <div
