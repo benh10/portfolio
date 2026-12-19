@@ -30,21 +30,6 @@ export type HoopsEvents = {
   onSpeaker: () => void;
   /** The lo-fi mix started, paused or moved on to the next track. */
   onMusic: (s: MusicState) => void;
-  /** Trial shot modes: the mouse stroke so far, for the overlay; null hides it. */
-  onStroke?: (s: Stroke | null) => void;
-};
-
-/** Desktop shooting, on trial (Ben, Dec 18: "include the motion and keeping
- * your arm straight"). hold = hold and release at the top (the original);
- * dip = pull down, then push straight up; lane = hold to jump and slide up a
- * guide line; swipe = one quick upward swipe. */
-export type ShotMode = "hold" | "dip" | "lane" | "swipe";
-export type Stroke = {
-  mode: ShotMode;
-  x0: number;
-  y0: number;
-  pts: { x: number; y: number }[];
-  lane: number;
 };
 
 /**
@@ -70,7 +55,6 @@ export type Hoops = {
   setMuted: (m: boolean) => void;
   /** Play or pause the lo-fi mix on the speaker (from a click or key). */
   toggleMusic: () => void;
-  setShotMode: (m: ShotMode) => void;
   /** Change the light: day, sunset or twilight. */
   setScene: (name: SceneName) => void;
   redraw: () => void;
@@ -125,7 +109,6 @@ export function createHoops(
     scene: SceneName;
     /** A label that floats over the speaker ("Press M to play"). */
     speakerTag?: HTMLElement | null;
-    shotMode?: ShotMode;
   },
 ): Hoops {
   const renderer = new THREE.WebGLRenderer({
@@ -1155,7 +1138,6 @@ export function createHoops(
       }
     }
     chargeTick(now);
-    strokeTick();
     moveTick(dt);
     writeNet();
     if (ambient) {
@@ -1667,7 +1649,6 @@ export function createHoops(
 
   const onMouseMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
-    if (stroke) return strokeMove(e);
     touchMode = false;
     hovering = true;
     const r = canvas.getBoundingClientRect();
@@ -1724,26 +1705,14 @@ export function createHoops(
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     engaged = true;
-    camBase = camera.position.clone();
-    if (shotMode !== "hold") {
-      const p = local(e);
-      stroke = { x0: p.x, y0: p.y, pts: [p], low: p, pushing: false };
-      if (shotMode === "lane")
-        charge = { t0: performance.now(), p: 0, tau: 0, peaked: false };
-      emitStroke();
-      return kick();
-    }
     charge = { t0: performance.now(), p: 0, tau: 0, peaked: false };
+    camBase = camera.position.clone();
     kick();
   };
-  const release = (cancel = false, yawExtra = 0, powerMul = 1) => {
+  const release = (cancel = false) => {
     if (!charge) return;
     const tau = charge.tau;
     charge = null;
-    if (stroke) {
-      stroke = null;
-      emitStroke();
-    }
     if (cancel) {
       ringNow = null;
       resetBall();
@@ -1756,162 +1725,9 @@ export function createHoops(
       ? 0
       : (Math.random() < 0.5 ? -1 : 1) *
         Math.min(0.05, Math.abs(tau - 0.5) * 0.25);
-    launch(
-      off + aimYaw() + yawExtra,
-      (good ? 1 : releasePower(tau)) * powerMul,
-    );
+    launch(off + aimYaw(), good ? 1 : releasePower(tau));
   };
-  const onMouseUp = (e: PointerEvent) => {
-    if (stroke) return strokeUp(e.type === "pointercancel");
-    release(e.type === "pointercancel");
-  };
-
-  // --- trial shot modes (Ben, Dec 18) --------------------------------------
-  let shotMode: ShotMode = opts.shotMode ?? "hold";
-  type SP = { x: number; y: number; t: number };
-  let stroke: {
-    x0: number;
-    y0: number;
-    pts: SP[];
-    low: SP;
-    pushing: boolean;
-  } | null = null;
-  const PUSH_PX = 150; // dip: how far up the push goes before the ball leaves
-  const LANE_PX = 170; // lane: the length of the guide line
-  const emitStroke = () =>
-    ev.onStroke?.(
-      stroke
-        ? {
-            mode: shotMode,
-            x0: stroke.x0,
-            y0: stroke.y0,
-            pts: stroke.pts.slice(-80),
-            lane: LANE_PX,
-          }
-        : null,
-    );
-  const clampN = (v: number, a: number, b: number) =>
-    Math.max(a, Math.min(b, v));
-  // how far a stroke strays from the straight line between two points
-  const wobble = (pts: SP[], a: SP, b: SP) => {
-    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    let w = 0;
-    for (const q of pts)
-      w = Math.max(
-        w,
-        Math.abs((b.x - a.x) * (a.y - q.y) - (a.x - q.x) * (b.y - a.y)) / len,
-      );
-    return w;
-  };
-  const endStroke = () => {
-    stroke = null;
-    emitStroke();
-  };
-  // dip: the push is a release. Speed sets the power (a comfortable push is
-  // right; slow falls short, frantic sails long), the sideways drift and any
-  // wobble pull it off line, like a bent elbow would
-  const fireDip = (p: SP) => {
-    const s = stroke!;
-    const push = s.pts.filter((q) => q.t >= s.low.t);
-    const up = s.low.y - p.y;
-    const dt = Math.max(0.03, (p.t - s.low.t) / 1000);
-    const speed = up / dt;
-    const k = clampN((speed - 950) / 950, -1, 1);
-    let power = Math.abs(k) < 0.3 ? 1 : 1 + (k - Math.sign(k) * 0.3) * 0.16;
-    if (s.y0 + 25 > s.low.y) power *= 0.96; // no dip: a flat set shot
-    const side = p.x - s.low.x;
-    const yaw =
-      -Math.atan2(side, up) * 0.35 +
-      (Math.random() < 0.5 ? -1 : 1) * wobble(push, s.low, p) * 0.0015;
-    endStroke();
-    launch(aimYaw() + yaw, power);
-  };
-  const fireSwipe = () => {
-    const pts = stroke!.pts;
-    const a = pts[0];
-    let top = a;
-    for (const q of pts) if (q.y < top.y) top = q;
-    const up = a.y - top.y;
-    endStroke();
-    if (up < 40) return resetBall();
-    let speed = 0;
-    for (let j = 1, i = 0; j < pts.length; j++) {
-      while (i < j - 1 && pts[j].t - pts[i].t > 110) i++;
-      const dt = Math.max(0.016, (pts[j].t - pts[i].t) / 1000);
-      const d = Math.hypot(pts[j].x - pts[i].x, pts[i].y - pts[j].y);
-      if (pts[i].y > pts[j].y) speed = Math.max(speed, d / dt);
-    }
-    const n = speed / (canvas.clientHeight * 2.4);
-    const power =
-      n < 0.5
-        ? 1 - (0.5 - n) * 0.5
-        : n > 1.8
-          ? 1 + (n - 1.8) * 0.12
-          : 1 + (n - 1) * 0.008;
-    const side = top.x - a.x;
-    const yaw =
-      -Math.max(-0.3, Math.min(0.3, Math.atan2(side, up) * 0.4)) +
-      (Math.random() < 0.5 ? -1 : 1) * wobble(pts, a, top) * 0.0012;
-    launch(aimYaw() + yaw, power);
-  };
-  // lane: the jump is the timing (as with hold); the slide up the line is
-  // the arm. Off the line, the shot hooks that way; short of the top, short
-  const fireLane = (full: boolean) => {
-    const s = stroke!;
-    const last = s.pts[s.pts.length - 1];
-    let dev = 0;
-    for (const q of s.pts) dev += q.x - s.x0;
-    dev /= s.pts.length;
-    const frac = clampN((s.y0 - last.y) / LANE_PX, 0, 1);
-    release(false, -dev * 0.004, full ? 1 : 0.86 + 0.14 * frac);
-  };
-  const strokeMove = (e: PointerEvent) => {
-    const s = stroke!;
-    const p = local(e);
-    s.pts.push(p);
-    if (!s.pushing) {
-      if (p.y >= s.low.y) s.low = p;
-      else if (s.low.y - p.y > 12) s.pushing = true;
-    }
-    emitStroke();
-    if (shotMode === "dip" && s.pushing && s.low.y - p.y >= PUSH_PX)
-      return fireDip(p);
-    if (shotMode === "lane" && s.y0 - p.y >= LANE_PX) return fireLane(true);
-    kick();
-  };
-  const strokeUp = (cancel: boolean) => {
-    const s = stroke!;
-    if (cancel) {
-      charge = null;
-      endStroke();
-      return resetBall();
-    }
-    if (shotMode === "swipe") return fireSwipe();
-    if (shotMode === "lane") return fireLane(false);
-    // dip let go mid-push: shoot what's there, if it was a real push
-    const last = s.pts[s.pts.length - 1];
-    if (s.pushing && s.low.y - last.y > 50) return fireDip(last);
-    endStroke();
-    resetBall();
-  };
-  // the ball (and the hands on it) follow the stroke
-  const strokeTick = () => {
-    if (!stroke || flying) return;
-    const s = stroke;
-    const last = s.pts[s.pts.length - 1];
-    const base = charge ? ball.p.clone() : holdPos();
-    const dx = clampN((last.x - s.x0) * 0.0009, -0.22, 0.22);
-    const dy = clampN((s.y0 - last.y) * 0.0011, -0.28, 0.24);
-    ball.p.copy(base).addScaledVector(aimRight(), dx);
-    ball.p.y = base.y + dy;
-    ballMesh.position.copy(ball.p);
-    if (shotMode === "dip" && s.pushing) {
-      const frac = clampN((s.low.y - last.y) / PUSH_PX, 0, 1);
-      camera.position
-        .copy(camBase)
-        .setY(camBase.y + JUMP_H * Math.sin(frac * 1.4));
-    }
-  };
+  const onMouseUp = (e: PointerEvent) => release(e.type === "pointercancel");
   const chargeTick = (now: number) => {
     if (!charge) return;
     charge.tau = Math.min(1, (now - charge.t0) / JUMP);
@@ -2004,9 +1820,6 @@ export function createHoops(
       sound.setMuted(m);
       // the sound button silences the music too
       if (m) mix.pause();
-    },
-    setShotMode: (m) => {
-      shotMode = m;
     },
     toggleMusic: () => {
       sound.unlock();
